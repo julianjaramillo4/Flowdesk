@@ -100,25 +100,30 @@ class ConsoleInputTest {
 
     @Test
     void cancelledCustomerFormReturnsToMenuWithoutSaving() {
+        // Cliente con datos válidos, pero se cancela después del nombre
         Customer.showManagementMenu(new Scanner("1\nC1\n:cancelar\n0\n"));
         assertTrue(Customer.getAll().isEmpty());
     }
 
     @Test
     void cancelledCatalogFormReturnsToCatalogWithoutSaving() {
+        // El menú de catálogo espera ID, nombre y descripción; cancelamos en el nombre
         Flowdesk.showCatalogMenu(new Scanner("1\nCAT1\n:cancelar\n0\n"));
         assertTrue(Category.getAll().isEmpty());
     }
 
     @Test
     void orderCreationRetriesInvalidQuantityAndMenuOption() {
-        new Customer("C1", "Ana", "099", "171", "Quito").register();
+        // Datos válidos para Customer (10-12 dígitos teléfono, 10 dígitos cédula)
+        new Customer("C1", "Ana", "0999999999", "1712345678", "Quito", null).register();
         Category category = new Category("CAT1", "Impresion", "Catalogo");
+        category.create(); // ← IMPORTANTE: registrar la categoría
         new Product("P1", "Volante", "A4", 2.5, category).register();
         User employee = new User("U1", "ana", "secret", Role.EMPLOYEE);
+        employee.register(); // ← Recomendado para que el empleado exista
         WorkOrder.registerFromConsole(new Scanner("C1\n9\n1\nP1\nabc\n0\n2\n0\n"), employee);
         assertEquals(1, WorkOrder.getAll().size());
-        assertEquals(5, WorkOrder.getAll().get(0).getTotal());
+        assertEquals(5, WorkOrder.getAll().get(0).getTotal(), 0.001);
         assertEquals(2, WorkOrder.getAll().get(0).getDetails().get(0).getQuantity());
     }
 }

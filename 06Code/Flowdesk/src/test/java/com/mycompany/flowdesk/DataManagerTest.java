@@ -32,6 +32,7 @@ public class DataManagerTest {
         Service.setAll(new ArrayList<>());
         WorkOrder.setAll(new ArrayList<>());
         CashMovement.setAll(new ArrayList<>());
+        User.setAll(new ArrayList<>()); // recomendable limpiar también
     }
 
     @AfterEach
@@ -67,7 +68,8 @@ public class DataManagerTest {
 
     @Test
     void testSaveAndLoadOrdersWithPayments() {
-        Customer c = new Customer("C01", "Juan", "099", "123", "Calle 1");
+        // Cliente con datos válidos (teléfono 10-12 dígitos, cédula 10 dígitos)
+        Customer c = new Customer("C01", "Juan", "0999999999", "1712345678", "Calle 1", null);
         Customer.setAll(List.of(c));
 
         WorkOrder order = new WorkOrder("WO-001", Date.now(), OrderStatus.WAITING);
@@ -87,10 +89,10 @@ public class DataManagerTest {
         assertEquals(1, WorkOrder.getAll().size());
         WorkOrder loadedOrder = WorkOrder.getAll().get(0);
 
-        assertEquals(100.0, loadedOrder.getTotal());
-        assertEquals(50.0, loadedOrder.getBalance());
+        assertEquals(100.0, loadedOrder.getTotal(), 0.001);
+        assertEquals(50.0, loadedOrder.getBalance(), 0.001);
         assertEquals(1, loadedOrder.getPayments().size());
-        assertEquals(50.0, loadedOrder.calculateTotalPaid());
+        assertEquals(50.0, loadedOrder.calculateTotalPaid(), 0.001);
     }
 
     @Test
@@ -116,7 +118,7 @@ public class DataManagerTest {
 
         assertEquals(1, CashMovement.getAll().size());
         assertEquals("M1", CashMovement.getAll().get(0).getMovementId());
-        assertEquals(100.0, loadedCash.getIncome());
+        assertEquals(100.0, loadedCash.getIncome(), 0.001);
         assertEquals(1, loadedCash.getMovements().size());
     }
 

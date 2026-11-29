@@ -3,73 +3,63 @@ package reports;
 import enums.OrderStatus;
 import models.WorkOrder;
 import java.util.List;
-import java.util.ArrayList;
 
 public class Dashboard {
-    
-    private List<WorkOrder> orders;
+    private List<WorkOrder> reportOrders;
 
     public Dashboard() {
-        this.orders = new ArrayList<>();
+        reportOrders = null;
+    }
+
+    public List<WorkOrder> getOrders() {
+        return reportOrders;
     }
 
     public void setOrders(List<WorkOrder> orders) {
-        this.orders = orders;
-    }
-    
-    public List<WorkOrder> getOrders() {
-        return this.orders;
+        this.reportOrders = orders;
     }
 
-    @Override
-    public String toString() {
-        if (orders == null || orders.isEmpty()) {
-            return "No hay ordenes de trabajo registradas.";
+    public void showDashboard() {
+        System.out.println("\n=============================================");
+        System.out.println("       DASHBOARD DE ORDENES (US003)          ");
+        System.out.println("=============================================");
+
+        if (reportOrders == null || reportOrders.isEmpty()) {
+            System.out.println("La lista de ordenes esta vacia.");
+            System.out.println("=============================================\n");
+            return;
         }
 
-        int waitingCount = 0;
-        int approvedCount = 0;
-        int inProgressCount = 0;
-        int completedCount = 0;
-        int deliveredCount = 0;
+        System.out.println("Total de ordenes en el sistema: " + reportOrders.size());
 
-        for (WorkOrder order : orders) {
-            if (order.getStatus() != null) {
-                switch (order.getStatus()) {
-                    case WAITING -> waitingCount++;
-                    case APPROVED -> approvedCount++;
-                    case IN_PROGRESS -> inProgressCount++;
-                    case COMPLETED -> completedCount++;
-                    case DELIVERED -> deliveredCount++;
-                }
+        int[] counts = new int[5];
+        for (WorkOrder o : reportOrders) {
+            if (o.getStatus() != null) {
+                counts[o.getStatus().ordinal()]++;
             }
         }
+        System.out.println("En espera: " + counts[OrderStatus.WAITING.ordinal()] + " orden(es)");
+        System.out.println("Aprobada: " + counts[OrderStatus.APPROVED.ordinal()] + " orden(es)");
+        System.out.println(
+                "En proceso: " + counts[OrderStatus.IN_PROGRESS.ordinal()] + " orden(es)");
+        System.out.println("Completada: " + counts[OrderStatus.COMPLETED.ordinal()] + " orden(es)");
+        System.out.println("Entregada: " + counts[OrderStatus.DELIVERED.ordinal()] + " orden(es)");
 
-        int totalOrders = orders.size();
-
-        StringBuilder sb = new StringBuilder();
-        sb.append("\n==========================================\n");
-        sb.append("          DASHBOARD DE ÓRDENES            \n");
-        sb.append("==========================================\n");
-        sb.append(" Total de Órdenes Registradas: ").append(totalOrders).append("\n");
-        sb.append(" ----------------------------------------\n");
-        sb.append("  [WAITING]     En espera   : ").append(waitingCount).append("\n");
-        sb.append("  [APPROVED]    Aprobadas   : ").append(approvedCount).append("\n");
-        sb.append("  [IN_PROGRESS] En proceso  : ").append(inProgressCount).append("\n");
-        sb.append("  [COMPLETED]   Completadas : ").append(completedCount).append("\n");
-        sb.append("  [DELIVERED]   Entregadas  : ").append(deliveredCount).append("\n");
-        sb.append(" ----------------------------------------\n");
-        sb.append("          DETALLE DE ÓRDENES             \n");
-        sb.append(" ----------------------------------------\n");
-        
-        for (WorkOrder order : orders) {
-            sb.append(order.toString()).append("\n");
+        System.out.println("\n--- ORDENES PENDIENTES ---");
+        for (WorkOrder o : reportOrders) {
+            String customerName =
+                    o.getCustomer() != null ? o.getCustomer().getName() : "Sin cliente";
+            System.out.println(
+                    "["
+                            + o.getOrderId()
+                            + "] Cliente: "
+                            + customerName
+                            + " | Estado: "
+                            + o.getStatus()
+                            + " | "
+                            + o.getProgressBar());
         }
-        
-        sb.append("==========================================");
-        return sb.toString();
-    }
-    public void showDashboard() {
-        System.out.println(this.toString());
+
+        System.out.println("=============================================\n");
     }
 }

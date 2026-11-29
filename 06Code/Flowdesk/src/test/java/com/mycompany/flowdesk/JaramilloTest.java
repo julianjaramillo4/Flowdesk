@@ -2,7 +2,6 @@ package com.mycompany.flowdesk;
 
 import enums.OrderStatus;
 import enums.PaymentMethod;
-import enums.ReportType;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.lang.reflect.Field;
@@ -51,7 +50,7 @@ public class JaramilloTest {
         try {
             Field field = WorkOrder.class.getDeclaredField("customer");
             field.setAccessible(true);
-            field.set(order, new Customer("C1", "Ana", "099", "171", "Quito"));
+            field.set(order, new Customer("C1", "Ana", "0991111111", "1711111111", "Quito", null));
         } catch (ReflectiveOperationException ex) {
             throw new AssertionError(ex);
         }
@@ -75,18 +74,15 @@ public class JaramilloTest {
     @Test
     public void testDashboardStartsWithoutOrders() {
         Dashboard dashboard = new Dashboard();
-        List<WorkOrder> expResult = null;
-        List<WorkOrder> result = dashboard.getOrders();
-        assertEquals(expResult, result);
+        assertNull(dashboard.getOrders());
     }
 
     @Test
     public void testDashboardAcceptsOrderList() {
         Dashboard dashboard = new Dashboard();
-        List<WorkOrder> expResult = new ArrayList<>();
-        dashboard.setOrders(expResult);
-        List<WorkOrder> result = dashboard.getOrders();
-        assertSame(expResult, result);
+        List<WorkOrder> list = new ArrayList<>();
+        dashboard.setOrders(list);
+        assertSame(list, dashboard.getOrders());
     }
 
     @Test
@@ -165,8 +161,12 @@ public class JaramilloTest {
 
     @Test
     public void testReportRejectsUnknownOption() {
+        // Elige opción 9 (reintenta), luego 0 (vuelve sin generar reporte)
+        // Pero readOption con rango 0-3 imprime "Opcion no valida" internamente. El mensaje
+        // de readOption dice: "Opcion no valida. Ingrese un numero entre 0 y 3."
         String result = reportOutput("9\n0", new CashRegister());
         assertTrue(result.contains("Opcion no valida"));
+        assertFalse(result.contains("REPORTE")); // No se generó ningún reporte
     }
 
     @Test
@@ -177,24 +177,24 @@ public class JaramilloTest {
 
     @Test
     public void testReportCountsCompletedAndDeliveredOrders() {
-        order("C1", OrderStatus.COMPLETED, 10).create();
-        order("D1", OrderStatus.DELIVERED, 20).create();
+        order("WO-1", OrderStatus.COMPLETED, 10).create();
+        order("WO-2", OrderStatus.DELIVERED, 20).create();
         String result = reportOutput("2", new CashRegister());
         assertTrue(result.contains("Ordenes terminadas: 2"));
     }
 
     @Test
     public void testReportCountsPendingOrders() {
-        order("W1", OrderStatus.WAITING, 10).create();
-        order("A1", OrderStatus.APPROVED, 20).create();
+        order("WO-1", OrderStatus.WAITING, 10).create();
+        order("WO-2", OrderStatus.APPROVED, 20).create();
         String result = reportOutput("2", new CashRegister());
         assertTrue(result.contains("Ordenes pendientes: 2"));
     }
 
     @Test
     public void testReportCalculatesOutstandingBalance() {
-        order("W1", OrderStatus.WAITING, 25).create();
-        order("W2", OrderStatus.WAITING, 15).create();
+        order("WO-1", OrderStatus.WAITING, 25).create();
+        order("WO-2", OrderStatus.WAITING, 15).create();
         String result = reportOutput("1", new CashRegister());
         assertTrue(result.contains("Dinero por cobrar (Saldos): $40.0"));
     }
@@ -214,73 +214,57 @@ public class JaramilloTest {
     @Test
     public void testPaymentAmountGetter() {
         Payment payment = new Payment("P1", 12.5, new Date(26, 10, 2026), PaymentMethod.CASH);
-        double expResult = 12.5;
-        double result = payment.getAmount();
-        assertEquals(expResult, result, 0.001);
+        assertEquals(12.5, payment.getAmount(), 0.001);
     }
 
     @Test
     public void testPaymentIdGetter() {
         Payment payment = new Payment("PAY-42", 10, new Date(26, 10, 2026), PaymentMethod.CASH);
-        String expResult = "PAY-42";
-        String result = payment.getPaymentId();
-        assertEquals(expResult, result);
+        assertEquals("PAY-42", payment.getPaymentId());
     }
 
     @Test
     public void testPaymentMethodGetter() {
         Payment payment = new Payment("P1", 10, new Date(26, 10, 2026), PaymentMethod.TRANSFER);
-        PaymentMethod expResult = PaymentMethod.TRANSFER;
-        PaymentMethod result = payment.getPaymentMethod();
-        assertEquals(expResult, result);
+        assertEquals(PaymentMethod.TRANSFER, payment.getPaymentMethod());
     }
 
     @Test
     public void testValidCashPaymentAmount() {
-        WorkOrder order = order("W1", OrderStatus.APPROVED, 50);
+        WorkOrder order = order("WO-1", OrderStatus.APPROVED, 50);
         Payment payment = new Payment("P1", 20, new Date(26, 10, 2026), PaymentMethod.CASH);
         payment.setWorkOrder(order);
-        boolean expResult = true;
-        boolean result = payment.validateAmount();
-        assertEquals(expResult, result);
+        assertTrue(payment.validateAmount());
     }
 
     @Test
     public void testPaymentAmountZeroIsInvalid() {
-        WorkOrder order = order("W1", OrderStatus.APPROVED, 50);
+        WorkOrder order = order("WO-1", OrderStatus.APPROVED, 50);
         Payment payment = new Payment("P1", 0, new Date(26, 10, 2026), PaymentMethod.CASH);
         payment.setWorkOrder(order);
-        boolean expResult = false;
-        boolean result = payment.validateAmount();
-        assertEquals(expResult, result);
+        assertFalse(payment.validateAmount());
     }
 
     @Test
     public void testNegativePaymentAmountIsInvalid() {
-        WorkOrder order = order("W1", OrderStatus.APPROVED, 50);
+        WorkOrder order = order("WO-1", OrderStatus.APPROVED, 50);
         Payment payment = new Payment("P1", -5, new Date(26, 10, 2026), PaymentMethod.CASH);
         payment.setWorkOrder(order);
-        boolean expResult = false;
-        boolean result = payment.validateAmount();
-        assertEquals(expResult, result);
+        assertFalse(payment.validateAmount());
     }
 
     @Test
     public void testPaymentExceedingBalanceIsInvalid() {
-        WorkOrder order = order("W1", OrderStatus.APPROVED, 50);
+        WorkOrder order = order("WO-1", OrderStatus.APPROVED, 50);
         Payment payment = new Payment("P1", 51, new Date(26, 10, 2026), PaymentMethod.CASH);
         payment.setWorkOrder(order);
-        boolean expResult = false;
-        boolean result = payment.validateAmount();
-        assertEquals(expResult, result);
+        assertFalse(payment.validateAmount());
     }
 
     @Test
     public void testPaymentWithoutWorkOrderIsInvalid() {
         Payment payment = new Payment("P1", 10, new Date(26, 10, 2026), PaymentMethod.CASH);
-        boolean expResult = false;
-        boolean result = payment.validateAmount();
-        assertEquals(expResult, result);
+        assertFalse(payment.validateAmount());
     }
 
     @Test

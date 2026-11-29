@@ -14,6 +14,11 @@ import org.junit.jupiter.params.provider.ValueSource;
 import static org.junit.jupiter.api.Assertions.*;
 
 class RequiredFieldsValidationTest {
+
+    // Valores válidos para los campos que NO estamos probando
+    private static final String VALID_PHONE = "0991111111";
+    private static final String VALID_NATIONAL_ID = "1711111111";
+
     private Category category() {
         return new Category("CAT1", "Impresion", "Catalogo");
     }
@@ -23,26 +28,36 @@ class RequiredFieldsValidationTest {
     @ValueSource(strings = {" ", "\t", "\n"})
     void everyCustomerTextFieldRejectsMissingValue(String missing) {
         assertAll(
+                // customerId
                 () ->
                         assertThrowsExactly(
                                 ValidationException.class,
-                                () -> new Customer(missing, "Ana", "099", "171", "Quito")),
+                                () -> new Customer(
+                                        missing, "Ana", VALID_PHONE, VALID_NATIONAL_ID, "Quito", null)),
+                // name
                 () ->
                         assertThrowsExactly(
                                 ValidationException.class,
-                                () -> new Customer("C1", missing, "099", "171", "Quito")),
+                                () -> new Customer(
+                                        "C1", missing, VALID_PHONE, VALID_NATIONAL_ID, "Quito", null)),
+                // phone (missing vacío → ValidationException por phone regex)
                 () ->
                         assertThrowsExactly(
                                 ValidationException.class,
-                                () -> new Customer("C1", "Ana", missing, "171", "Quito")),
+                                () -> new Customer(
+                                        "C1", "Ana", missing, VALID_NATIONAL_ID, "Quito", null)),
+                // idNumber
                 () ->
                         assertThrowsExactly(
                                 ValidationException.class,
-                                () -> new Customer("C1", "Ana", "099", missing, "Quito")),
+                                () -> new Customer(
+                                        "C1", "Ana", VALID_PHONE, missing, "Quito", null)),
+                // address
                 () ->
                         assertThrowsExactly(
                                 ValidationException.class,
-                                () -> new Customer("C1", "Ana", "099", "171", missing)));
+                                () -> new Customer(
+                                        "C1", "Ana", VALID_PHONE, VALID_NATIONAL_ID, missing, null)));
     }
 
     @ParameterizedTest
