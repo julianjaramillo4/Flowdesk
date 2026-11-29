@@ -1,6 +1,6 @@
 [
   {
-    "movementId": "DEMO-M001",
+    "movementId": "CM001",
     "type": "INCOME",
     "amount": 100.0,
     "date": {
@@ -12,7 +12,7 @@
     "paymentMethod": "CASH"
   },
   {
-    "movementId": "DEMO-M002",
+    "movementId": "CM002",
     "type": "EXPENSE",
     "amount": 12.0,
     "date": {
@@ -34,5 +34,29 @@
     },
     "reason": "Pago Orden WO-1",
     "paymentMethod": "CASH"
+  },
+  {
+    "movementId": "CM003",
+    "type": "INCOME",
+    "amount": 126.8,
+    "date": {
+      "day": 29,
+      "month": 11,
+      "year": 2026
+    },
+    "reason": "- 5x Diseno grafico ($15,00 c/u) \u003d $75,00\n- 9x Tarjetas de presentacion ($0,20 c/u) \u003d $1,80\n- Otro: YAY \u003d $50,00\n",
+    "paymentMethod": "CASH"
+  },
+  {
+    "movementId": "MOV-P-1795932484222",
+    "type": "INCOME",
+    "amount": 15.0,
+    "date": {
+      "day": 29,
+      "month": 11,
+      "year": 2026
+    },
+    "reason": "Pago Orden WO1",
+    "paymentMethod": "TRANSFER"
   }
 ]

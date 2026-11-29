@@ -1,13 +1,13 @@
 [
   {
-    "orderId": "WO-1",
+    "orderId": "WO1",
     "date": {
       "day": 28,
       "month": 10,
       "year": 2026
     },
     "total": 35.0,
-    "balance": 25.0,
+    "balance": 10.0,
     "status": "IN_PROGRESS",
     "customer": {
       "customerId": "DEMO-C001",
@@ -57,11 +57,34 @@
           "reason": "Pago Orden WO-1",
           "paymentMethod": "CASH"
         }
+      },
+      {
+        "paymentId": "P-1795932484222",
+        "amount": 15.0,
+        "date": {
+          "day": 29,
+          "month": 11,
+          "year": 2026
+        },
+        "paymentMethod": "TRANSFER",
+        "orderId": "WO1",
+        "cashMovement": {
+          "movementId": "MOV-P-1795932484222",
+          "type": "INCOME",
+          "amount": 15.0,
+          "date": {
+            "day": 29,
+            "month": 11,
+            "year": 2026
+          },
+          "reason": "Pago Orden WO1",
+          "paymentMethod": "TRANSFER"
+        }
       }
     ]
   },
   {
-    "orderId": "WO-2",
+    "orderId": "WO2",
     "date": {
       "day": 28,
       "month": 10,
@@ -90,7 +113,7 @@
     "payments": []
   },
   {
-    "orderId": "WO-3",
+    "orderId": "WO3",
     "date": {
       "day": 28,
       "month": 10,

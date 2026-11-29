@@ -22,5 +22,23 @@
     "username": "dsadsa",
     "password": "dsadas",
     "role": "EMPLOYEE"
+  },
+  {
+    "userId": "U_MANAGER_1795921714444",
+    "username": "1",
+    "password": "4",
+    "role": "MANAGER"
+  },
+  {
+    "userId": "U_CASHIER_1795922498453",
+    "username": "2",
+    "password": "2",
+    "role": "CASHIER"
+  },
+  {
+    "userId": "U_CASHIER_1795922560709",
+    "username": "s",
+    "password": "x",
+    "role": "CASHIER"
   }
 ]
