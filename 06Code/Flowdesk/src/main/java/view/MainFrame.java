@@ -183,7 +183,10 @@ public class MainFrame extends JFrame {
         navButtonsPanel.repaint();
     }
 
-    protected void onAppContextReady(AppContext context) {}
+    protected void onAppContextReady(AppContext context) {
+        registerWorkspaceView(
+                new CustomerCrudPanel(context.getCustomerController()), "Clientes (CRUD)");
+    }
 
     private void initializeBackendInBackground() {
         SwingWorker<AppContext, Void> worker =
