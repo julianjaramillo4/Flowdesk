@@ -17,7 +17,7 @@ E:\GIT\Flowdesk\06Code\Flowdesk\src\main\java\graphicInterface\LogInInterface.ja
 E:\GIT\Flowdesk\06Code\Flowdesk\src\main\java\graphicInterface\ManagerInterface.java
 E:\GIT\Flowdesk\06Code\Flowdesk\src\main\java\graphicInterface\RegisterCashMovement.java
 E:\GIT\Flowdesk\06Code\Flowdesk\src\main\java\graphicInterface\RegisterOrderPayment.java
-E:\GIT\Flowdesk\06Code\Flowdesk\src\main\java\graphicInterface\SplitInterface.java
+E:\GIT\Flowdesk\06Code\Flowdesk\src\main\java\graphicInterface\SplashInterface.java
 E:\GIT\Flowdesk\06Code\Flowdesk\src\main\java\models\CashMovement.java
 E:\GIT\Flowdesk\06Code\Flowdesk\src\main\java\models\CashRegister.java
 E:\GIT\Flowdesk\06Code\Flowdesk\src\main\java\models\CatalogItem.java
@@ -33,6 +33,12 @@ E:\GIT\Flowdesk\06Code\Flowdesk\src\main\java\reports\CsvExporter.java
 E:\GIT\Flowdesk\06Code\Flowdesk\src\main\java\reports\Dashboard.java
 E:\GIT\Flowdesk\06Code\Flowdesk\src\main\java\reports\Report.java
 E:\GIT\Flowdesk\06Code\Flowdesk\src\main\java\reports\ReportGenerator.java
+E:\GIT\Flowdesk\06Code\Flowdesk\src\main\java\utils\ChipPanel.java
+E:\GIT\Flowdesk\06Code\Flowdesk\src\main\java\utils\CircleAvatar.java
 E:\GIT\Flowdesk\06Code\Flowdesk\src\main\java\utils\ConsoleInput.java
 E:\GIT\Flowdesk\06Code\Flowdesk\src\main\java\utils\Date.java
+E:\GIT\Flowdesk\06Code\Flowdesk\src\main\java\utils\GradientPanel.java
+E:\GIT\Flowdesk\06Code\Flowdesk\src\main\java\utils\IconBlock.java
+E:\GIT\Flowdesk\06Code\Flowdesk\src\main\java\utils\RoundedButton.java
+E:\GIT\Flowdesk\06Code\Flowdesk\src\main\java\utils\RoundedPanel.java
 E:\GIT\Flowdesk\06Code\Flowdesk\src\main\java\utils\Validation.java
