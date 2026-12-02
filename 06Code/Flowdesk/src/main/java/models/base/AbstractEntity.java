@@ -3,11 +3,6 @@ package models.base;
 import models.contracts.IEntity;
 import utils.Validation;
 
-/**
- * Base abstraction for FlowDesk domain entities.
- * Encapsulates common identifier matching and forces concrete subclasses to provide
- * validation, type metadata, and display summaries.
- */
 public abstract class AbstractEntity implements IEntity {
 
     public boolean hasSameId(String otherId) {

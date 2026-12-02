@@ -2,10 +2,11 @@ package reports;
 
 import enums.OrderStatus;
 import enums.ReportType;
+import java.util.Locale;
+import java.util.Scanner;
 import models.CashRegister;
 import models.WorkOrder;
 import utils.ConsoleInput;
-import java.util.Scanner;
 
 public class Report {
     private String title;
@@ -22,7 +23,7 @@ public class Report {
     }
 
     public static void generateFromConsole(Scanner scanner, CashRegister cashRegister) {
-        System.out.println("\n--- GENERACION DE REPORTES ---");
+        System.out.println("\n--- MENU DE INFORMES ---");
         System.out.println("1. Diario");
         System.out.println("2. Semanal");
         System.out.println("3. Mensual");
@@ -63,12 +64,15 @@ public class Report {
         System.out.println("Ordenes pendientes: " + pendingCount);
 
         double outstanding = orders.stream().mapToDouble(WorkOrder::getBalance).sum();
-        System.out.printf("Dinero por cobrar (Saldos): $%.1f\n", outstanding);
+        System.out.printf(Locale.US, "Dinero por cobrar (Saldos): $%.1f%n", outstanding);
 
         if (cashRegister != null) {
-            System.out.printf("Ingresos totales: $%.1f\n", cashRegister.calculateIncome());
-            System.out.printf("Egresos totales: $%.1f\n", cashRegister.calculateExpenses());
-            System.out.printf("Balance neto:     $%.1f\n", cashRegister.calculateBalance());
+            System.out.printf(
+                    Locale.US, "Ingresos totales: $%.1f%n", cashRegister.calculateIncome());
+            System.out.printf(
+                    Locale.US, "Egresos totales: $%.1f%n", cashRegister.calculateExpenses());
+            System.out.printf(
+                    Locale.US, "Balance neto:     $%.1f%n", cashRegister.calculateBalance());
         }
         System.out.println("=======================================\n");
     }

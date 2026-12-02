@@ -2,31 +2,64 @@ package models;
 
 import enums.MovementType;
 import enums.PaymentMethod;
-import utils.Date;
-import java.util.Scanner;
-import utils.ConsoleInput;
-import utils.Validation;
 import exceptions.InvalidPaymentException;
+import java.util.Scanner;
+import models.base.AbstractTransaction;
+import utils.ConsoleInput;
+import utils.Date;
+import utils.Validation;
 
-public class Payment {
+public class Payment extends AbstractTransaction {
 
     private String paymentId;
-    private double amount;
-    private Date date;
-    private PaymentMethod paymentMethod;
     private String orderId;
     private CashMovement cashMovement;
     private transient boolean registered;
-
     private transient WorkOrder workOrderRef;
 
-    public Payment() {}
+    public Payment() {
+        super();
+    }
 
     public Payment(String paymentId, double amount, Date date, PaymentMethod paymentMethod) {
+        super(amount, date, paymentMethod);
         this.paymentId = paymentId;
-        this.amount = amount;
-        this.date = date;
-        this.paymentMethod = paymentMethod;
+    }
+
+    @Override
+    public String getId() {
+        return paymentId;
+    }
+
+    @Override
+    public String getEntityType() {
+        return "PAGO";
+    }
+
+    @Override
+    public double getSignedAmount() {
+        return Math.abs(amount);
+    }
+
+    @Override
+    public String getTransactionCategory() {
+        return "Pago de Orden";
+    }
+
+    @Override
+    public String getTransactionDetail() {
+        return "Orden " + (orderId == null ? "Sin asignar" : orderId);
+    }
+
+    @Override
+    public void validate() {
+        if (paymentId == null || paymentId.isBlank() || date == null || paymentMethod == null) {
+            throw new InvalidPaymentException(
+                    "El pago requiere identificador, fecha y metodo de pago.");
+        }
+        if (!Double.isFinite(amount) || amount <= 0) {
+            throw new InvalidPaymentException("El monto debe ser finito y mayor a 0.");
+        }
     }
 
     public void setWorkOrder(WorkOrder workOrder) {
@@ -152,14 +185,7 @@ public class Payment {
                 ConsoleInput.readRequiredText(
                         scanner, "Ingrese el numero de orden a pagar (ej. WO-001): ");
 
-        WorkOrder order = null;
-
-        for (WorkOrder wo : WorkOrder.getAll()) {
-            if (Validation.sameIdentifier(wo.getOrderId(), orderIdInput)) {
-                order = wo;
-                break;
-            }
-        }
+        WorkOrder order = WorkOrder.search(orderIdInput);
 
         if (order == null) {
             System.out.println("Error: Orden no encontrada.");
@@ -177,9 +203,9 @@ public class Payment {
         System.out.println("Total de la Orden: $" + order.getTotal());
         System.out.println("Saldo Pendiente: $" + order.getBalance());
 
-        double amount = ConsoleInput.readPositiveAmount(scanner, "\nMonto a pagar ahora: $");
+        double amountInput = ConsoleInput.readPositiveAmount(scanner, "\nMonto a pagar ahora: $");
 
-        if (amount > order.getBalance()) {
+        if (amountInput > order.getBalance()) {
             System.out.println(
                     "Error: El monto excede el saldo pendiente ($" + order.getBalance() + ").");
             return;
@@ -203,7 +229,7 @@ public class Payment {
 
         String newPaymentId = "P-" + System.currentTimeMillis();
 
-        Payment newPayment = new Payment(newPaymentId, amount, Date.now(), method);
+        Payment newPayment = new Payment(newPaymentId, amountInput, Date.now(), method);
         newPayment.setWorkOrder(order);
 
         newPayment.registerPayment(cashRegister);
@@ -226,26 +252,14 @@ public class Payment {
         this.paymentId = paymentId;
     }
 
-    public double getAmount() {
-        return amount;
-    }
-
     public void setAmount(double amount) {
         requireEditable();
         this.amount = amount;
     }
 
-    public Date getDate() {
-        return date;
-    }
-
     public void setDate(Date date) {
         requireEditable();
         this.date = date;
-    }
-
-    public PaymentMethod getPaymentMethod() {
-        return paymentMethod;
     }
 
     public void setPaymentMethod(PaymentMethod paymentMethod) {

@@ -4,9 +4,6 @@ import java.util.List;
 import models.CashMovement;
 import models.WorkOrder;
 
-/**
- * Polymorphic contract for exporting business reports in different output formats.
- */
 public interface IReportExporter {
     String getFormatName();
 

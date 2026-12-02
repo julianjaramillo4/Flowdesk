@@ -2,9 +2,6 @@ package models.contracts;
 
 import exceptions.ValidationException;
 
-/**
- * Contract for domain objects capable of validating their internal invariants.
- */
 public interface IValidatable {
     void validate();
 

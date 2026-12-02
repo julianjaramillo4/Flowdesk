@@ -5,10 +5,6 @@ import java.util.Locale;
 import utils.Date;
 import utils.Validation;
 
-/**
- * Abstract financial transaction shared by payments and cash movements.
- * Demonstrates abstraction and runtime polymorphism via getSignedAmount().
- */
 public abstract class AbstractTransaction extends AbstractEntity {
     protected double amount;
     protected Date date;

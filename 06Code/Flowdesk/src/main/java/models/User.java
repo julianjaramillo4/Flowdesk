@@ -2,13 +2,14 @@ package models;
 
 import enums.Role;
 import exceptions.ValidationException;
-import utils.Validation;
-import utils.ConsoleInput;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
+import models.base.AbstractEntity;
+import utils.ConsoleInput;
+import utils.Validation;
 
-public class User {
+public class User extends AbstractEntity {
     private String userId;
     private String username;
     private String password;
@@ -33,11 +34,27 @@ public class User {
         validate();
     }
 
+    @Override
     public void validate() {
         Validation.requireText(userId, "identificador de usuario");
         Validation.requireText(username, "nombre de usuario");
         Validation.requireText(password, "contrasena");
         Validation.requireValue(role, "rol");
+    }
+
+    @Override
+    public String getId() {
+        return userId;
+    }
+
+    @Override
+    public String getEntityType() {
+        return "USUARIO";
+    }
+
+    @Override
+    public String getDisplaySummary() {
+        return username + " (" + role + ")";
     }
 
     public String getUserId() {
@@ -57,11 +74,10 @@ public class User {
     }
 
     public void setUserId(String userId) {
+        Validation.requireText(userId, "identificador de usuario");
         if (users.contains(this)) {
             for (User existing : users) {
-                if (existing != this
-                        && existing.getUserId() != null
-                        && existing.getUserId().equals(userId)) {
+                if (existing != this && Validation.sameIdentifier(existing.getUserId(), userId)) {
                     throw new ValidationException("Ya existe un usuario con ese ID.");
                 }
             }
@@ -70,11 +86,11 @@ public class User {
     }
 
     public void setUsername(String username) {
+        Validation.requireText(username, "nombre de usuario");
         if (users.contains(this)) {
             for (User existing : users) {
                 if (existing != this
-                        && existing.getUsername() != null
-                        && existing.getUsername().equalsIgnoreCase(username)) {
+                        && Validation.sameIdentifier(existing.getUsername(), username)) {
                     throw new ValidationException("Ya existe un usuario con ese nombre.");
                 }
             }
@@ -83,10 +99,12 @@ public class User {
     }
 
     public void setPassword(String password) {
+        Validation.requireText(password, "contrasena");
         this.password = password;
     }
 
     public void setRole(Role role) {
+        Validation.requireValue(role, "rol");
         this.role = role;
     }
 
@@ -95,11 +113,10 @@ public class User {
 
         for (User existing : users) {
             if (existing != this) {
-                if (existing.getUserId() != null && existing.getUserId().equals(this.userId)) {
+                if (Validation.sameIdentifier(existing.getUserId(), this.userId)) {
                     throw new ValidationException("Ya existe un usuario con ese ID.");
                 }
-                if (existing.getUsername() != null
-                        && existing.getUsername().equalsIgnoreCase(this.username)) {
+                if (Validation.sameIdentifier(existing.getUsername(), this.username)) {
                     throw new ValidationException(
                             "Ya existe un usuario con ese nombre de usuario.");
                 }
@@ -109,6 +126,19 @@ public class User {
         if (!users.contains(this)) {
             users.add(this);
         }
+    }
+
+    public static User findByCredentials(String username, String password) {
+        if (username == null || password == null) {
+            return null;
+        }
+        String cleanUsername = username.trim();
+        for (User user : users) {
+            if (user.validateCredentials(cleanUsername, password)) {
+                return user;
+            }
+        }
+        return null;
     }
 
     public void login() {
@@ -165,7 +195,7 @@ public class User {
         String newUserId = "U_" + role.name();
 
         for (User u : users) {
-            if (u.getUserId() != null && u.getUserId().equals(newUserId)) {
+            if (Validation.sameIdentifier(u.getUserId(), newUserId)) {
                 newUserId = newUserId + "_" + System.currentTimeMillis();
                 break;
             }

@@ -104,9 +104,7 @@ public class GuanunaTest {
     @Test
     public void testCustomerConsoleRejectsDuplicateId() {
         customer("C1", "Ana", "0991111111", "1711111111", "Quito").register();
-        // El flujo de registro pide: nombre, teléfono, cédula, dirección, fecha nacimiento
-        // Como ya existe el ID, se detecta al final al registrar. Usamos :cancelar para salir rápido
-        Scanner scanner = new Scanner("1\nAna2\n0992222222\n1722222222\nGuayaquil\n1990-01-01\n0\n");
+        Scanner scanner = new Scanner("1\nAna2\n0992222222\n1711111111\nGuayaquil\n1990-01-01\n0\n");
         capture(() -> Customer.showManagementMenu(scanner));
         assertEquals(1, Customer.getAll().size());
     }

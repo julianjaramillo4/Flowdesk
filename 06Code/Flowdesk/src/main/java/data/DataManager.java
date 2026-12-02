@@ -29,6 +29,8 @@ public class DataManager {
                 String type = jsonObject.get("type").getAsString();
                 if ("PRODUCTO".equals(type)) return context.deserialize(jsonObject, Product.class);
                 if ("SERVICIO".equals(type)) return context.deserialize(jsonObject, Service.class);
+                if ("PERSONALIZADO".equals(type))
+                    return context.deserialize(jsonObject, CustomItem.class);
                 throw new JsonParseException("Tipo desconocido: " + type);
             };
 

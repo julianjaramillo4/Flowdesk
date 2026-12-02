@@ -2,9 +2,6 @@ package models.contracts;
 
 import models.CashRegister;
 
-/**
- * Persistence abstraction that localizes storage design decisions behind an interface.
- */
 public interface IDataRepository {
     void initialize();
 

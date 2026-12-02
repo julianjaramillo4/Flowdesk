@@ -1,11 +1,11 @@
 package models;
 
+import exceptions.ValidationException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 import utils.ConsoleInput;
 import utils.Validation;
-import exceptions.ValidationException;
 
 public class Product extends CatalogItem {
 
@@ -26,8 +26,13 @@ public class Product extends CatalogItem {
         return "PRODUCTO";
     }
 
+    @Override
+    public String getCatalogBadge() {
+        return "[PROD]";
+    }
+
     public static void setAll(List<Product> newItems) {
-        products = newItems;
+        products = newItems == null ? new ArrayList<>() : new ArrayList<>(newItems);
     }
 
     public void register() {
@@ -40,8 +45,13 @@ public class Product extends CatalogItem {
         products.add(this);
     }
 
-    public void validate() {
-        validateCommon();
+    public static Product search(String id) {
+        for (Product product : products) {
+            if (Validation.sameIdentifier(product.getId(), id)) {
+                return product;
+            }
+        }
+        return null;
     }
 
     public static List<Product> getAll() {
