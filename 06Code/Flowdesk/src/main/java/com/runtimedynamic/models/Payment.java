@@ -1,7 +1,8 @@
 package com.runtimedynamic.models;
 
+import com.runtimedynamic.utils.*;
+
 import java.util.Scanner;
-import com.runtimedynamic.controller.ConsoleInput;
 
 public class Payment extends AbstractTransaction {
 

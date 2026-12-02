@@ -1,61 +1,56 @@
 package com.runtimedynamic.controller;
 
-import com.runtimedynamic.models.*;
-
-import com.runtimedynamic.models.ValidationException;
-import java.util.List;
+import com.runtimedynamic.dao.IGenericDAO;
 import com.runtimedynamic.models.Customer;
-import com.runtimedynamic.models.ICrudRepository;
-import com.runtimedynamic.models.Validation;
+import com.runtimedynamic.models.ValidationException;
+import com.runtimedynamic.utils.Validation;
+import java.util.List;
 
-public class CustomerController extends AbstractController<Customer> {
+public class CustomerController {
 
-    public CustomerController(ICrudRepository<Customer> customerRepository) {
-        super(customerRepository);
+    private final IGenericDAO<Customer> customerDAO;
+
+    public CustomerController(IGenericDAO<Customer> customerDAO) {
+        this.customerDAO = customerDAO;
     }
 
     public Customer createCustomer(
             String name, String phone, String idNumber, String address, String birthDate) {
-        String cleanName = sanitize(name);
-        String cleanPhone = sanitize(phone);
-        String cleanIdNumber = sanitize(idNumber);
-        String cleanAddress = sanitize(address);
-        String cleanBirthDate = sanitizeOptional(birthDate);
         String generatedId = generateNextCustomerId();
         Customer customer =
                 new Customer(
                         generatedId,
-                        cleanName,
-                        cleanPhone,
-                        cleanIdNumber,
-                        cleanAddress,
-                        cleanBirthDate);
-        repository.create(customer);
+                        sanitize(name),
+                        sanitize(phone),
+                        sanitize(idNumber),
+                        sanitize(address),
+                        sanitizeOptional(birthDate));
+        customerDAO.create(customer);
         return customer;
     }
 
     public Customer createConsumidorFinal() {
-        for (Customer existing : repository.findAll()) {
+        for (Customer existing : customerDAO.findAll()) {
             if (Validation.sameIdentifier(existing.getIdNumber(), "9999999999")) {
                 throw new ValidationException("El Consumidor Final ya se encuentra registrado.");
             }
         }
         Customer consumidorFinal =
                 new Customer("C-000", "Consumidor Final", "0000000000", "9999999999", "N/A", null);
-        repository.create(consumidorFinal);
+        customerDAO.create(consumidorFinal);
         return consumidorFinal;
     }
 
     public List<Customer> getAllCustomers() {
-        return repository.findAll();
+        return customerDAO.findAll();
     }
 
     public Customer findById(String customerId) {
-        return repository.findById(customerId);
+        return customerDAO.findById(customerId);
     }
 
     public List<Customer> searchCustomers(String query) {
-        return repository.search(query);
+        return customerDAO.search(query);
     }
 
     public Customer updateCustomer(
@@ -65,7 +60,7 @@ public class CustomerController extends AbstractController<Customer> {
             String idNumber,
             String address,
             String birthDate) {
-        Validation.requireText(customerId, "identificador del cliente");
+        Validation.requireText(customerId, "codigo del cliente");
         Customer updated =
                 new Customer(
                         customerId.strip(),
@@ -74,28 +69,18 @@ public class CustomerController extends AbstractController<Customer> {
                         sanitize(idNumber),
                         sanitize(address),
                         sanitizeOptional(birthDate));
-        repository.update(updated);
+        customerDAO.update(updated);
         return updated;
     }
 
     public boolean deleteCustomer(String customerId) {
-        Validation.requireText(customerId, "identificador del cliente");
-        return repository.delete(customerId.strip());
-    }
-
-    public int countCustomersWithBirthDate() {
-        int count = 0;
-        for (Customer customer : repository.findAll()) {
-            if (customer.getBirthDate() != null && !customer.getBirthDate().isBlank()) {
-                count++;
-            }
-        }
-        return count;
+        Validation.requireText(customerId, "codigo del cliente");
+        return customerDAO.delete(customerId.strip());
     }
 
     private String generateNextCustomerId() {
         int maxNumber = 0;
-        for (Customer customer : repository.findAll()) {
+        for (Customer customer : customerDAO.findAll()) {
             String id = customer.getCustomerId();
             if (id != null && id.startsWith("C-")) {
                 try {
@@ -108,7 +93,7 @@ public class CustomerController extends AbstractController<Customer> {
             }
         }
         String candidate = String.format("C-%03d", maxNumber + 1);
-        while (repository.findById(candidate) != null) {
+        while (customerDAO.findById(candidate) != null) {
             maxNumber++;
             candidate = String.format("C-%03d", maxNumber + 1);
         }
@@ -124,10 +109,5 @@ public class CustomerController extends AbstractController<Customer> {
             return null;
         }
         return value.strip();
-    }
-
-    @Override
-    public int countRecords() {
-        return repository.findAll().size();
     }
 }

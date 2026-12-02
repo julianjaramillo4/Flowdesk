@@ -14,7 +14,7 @@ import com.runtimedynamic.models.WorkOrder;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
-import com.runtimedynamic.models.Date;
+import com.runtimedynamic.utils.Date;
 
 public class LanchimbaTest {
 

@@ -1,8 +1,9 @@
 package com.runtimedynamic.view;
 
 import com.runtimedynamic.controller.AuthController;
-import com.runtimedynamic.models.Role;
 import com.runtimedynamic.models.PersistenceException;
+import com.runtimedynamic.models.Role;
+import com.runtimedynamic.models.User;
 import com.runtimedynamic.models.ValidationException;
 import java.awt.BorderLayout;
 import java.awt.Component;
@@ -20,7 +21,6 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
-import com.runtimedynamic.models.User;
 
 public class LoginPanel extends AbstractViewPanel {
 
@@ -32,14 +32,13 @@ public class LoginPanel extends AbstractViewPanel {
 
     private final JLabel formTitleLabel;
     private final JLabel formSubtitleLabel;
-    private final JLabel storageInfoLabel;
     private final JTextField usernameField;
     private final JPasswordField passwordField;
     private final JComboBox<Role> roleComboBox;
     private final JPanel roleRowPanel;
     private final JCheckBox showPasswordCheckBox;
-    private final BrandButton primaryActionButton;
-    private final BrandButton switchModeButton;
+    private final BrandTheme.StyledButton primaryActionButton;
+    private final BrandTheme.StyledButton switchModeButton;
 
     private boolean registerMode;
     private char defaultEchoChar;
@@ -55,7 +54,7 @@ public class LoginPanel extends AbstractViewPanel {
         centerWrapper.setBackground(BrandTheme.BACKGROUND);
 
         JPanel splitCard = new JPanel(new GridLayout(1, 2, 0, 0));
-        splitCard.setPreferredSize(new Dimension(820, 520));
+        splitCard.setPreferredSize(new Dimension(820, 510));
         splitCard.setBorder(BorderFactory.createLineBorder(BrandTheme.BORDER, 1));
 
         JPanel brandSide = new JPanel(new BorderLayout());
@@ -67,58 +66,58 @@ public class LoginPanel extends AbstractViewPanel {
         brandContent.setOpaque(false);
         brandContent.setBorder(BorderFactory.createEmptyBorder(36, 32, 32, 32));
 
-        ImprentaLogoPanel logo = new ImprentaLogoPanel(true, true);
+        JPanel logo = BrandTheme.createLogoPanel(true, true);
         logo.setAlignmentX(Component.LEFT_ALIGNMENT);
         brandContent.add(logo);
-        brandContent.add(Box.createVerticalStrut(24));
+        brandContent.add(Box.createVerticalStrut(26));
 
-        JLabel welcomeTitle = new JLabel("Acceso Seguro FlowDesk");
+        JLabel welcomeTitle = new JLabel("Bienvenido a FlowDesk");
         welcomeTitle.setFont(BrandTheme.FONT_TITLE);
         welcomeTitle.setForeground(BrandTheme.TEXT_ON_DARK);
         welcomeTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
         brandContent.add(welcomeTitle);
-        brandContent.add(Box.createVerticalStrut(10));
+        brandContent.add(Box.createVerticalStrut(12));
 
         JLabel welcomeText =
                 new JLabel(
-                        "<html><div style='width:290px;'>Sistema de gestion para Imprenta Tumbaco. Sus credenciales se validan con cifrado SHA-256 con salt directamente contra la base de datos.</div></html>");
+                        "<html><div style='width:290px;'>Inicia sesion con tu cuenta para consultar, registrar y mantener actualizado el directorio de clientes de Imprenta Tumbaco.</div></html>");
         welcomeText.setFont(BrandTheme.FONT_BODY);
         welcomeText.setForeground(BrandTheme.TEXT_ON_DARK_MUTED);
         welcomeText.setAlignmentX(Component.LEFT_ALIGNMENT);
         brandContent.add(welcomeText);
         brandContent.add(Box.createVerticalStrut(28));
 
-        JPanel securityCard = new JPanel();
-        securityCard.setLayout(new BoxLayout(securityCard, BoxLayout.Y_AXIS));
-        securityCard.setBackground(BrandTheme.PRIMARY_DARK);
-        securityCard.setBorder(
+        JPanel infoCard = new JPanel();
+        infoCard.setLayout(new BoxLayout(infoCard, BoxLayout.Y_AXIS));
+        infoCard.setBackground(BrandTheme.PRIMARY_DARK);
+        infoCard.setBorder(
                 BorderFactory.createCompoundBorder(
                         BorderFactory.createLineBorder(BrandTheme.PRIMARY_LIGHT, 1),
                         BorderFactory.createEmptyBorder(14, 16, 14, 16)));
-        securityCard.setAlignmentX(Component.LEFT_ALIGNMENT);
-        securityCard.setMaximumSize(new Dimension(330, 120));
+        infoCard.setAlignmentX(Component.LEFT_ALIGNMENT);
+        infoCard.setMaximumSize(new Dimension(330, 110));
 
-        JLabel secTitle = new JLabel("Seguridad y Persistencia");
-        secTitle.setFont(BrandTheme.FONT_LABEL);
-        secTitle.setForeground(BrandTheme.ACCENT_YELLOW);
-        securityCard.add(secTitle);
-        securityCard.add(Box.createVerticalStrut(6));
+        JLabel cardTitle = new JLabel("Imprenta Tumbaco");
+        cardTitle.setFont(BrandTheme.FONT_LABEL);
+        cardTitle.setForeground(BrandTheme.ACCENT_YELLOW);
+        infoCard.add(cardTitle);
+        infoCard.add(Box.createVerticalStrut(6));
 
-        JLabel encLabel = new JLabel("Cifrado: SHA-256 + Salt aleatorio");
-        encLabel.setFont(BrandTheme.FONT_SMALL);
-        encLabel.setForeground(BrandTheme.TEXT_ON_DARK);
-        securityCard.add(encLabel);
-        securityCard.add(Box.createVerticalStrut(4));
+        JLabel lineOne = new JLabel("Av. Oswaldo Guayasamin Km 16 y Rosa Zarate");
+        lineOne.setFont(BrandTheme.FONT_SMALL);
+        lineOne.setForeground(BrandTheme.TEXT_ON_DARK);
+        infoCard.add(lineOne);
+        infoCard.add(Box.createVerticalStrut(4));
 
-        storageInfoLabel = new JLabel("Origen: Conectando...");
-        storageInfoLabel.setFont(BrandTheme.FONT_SMALL);
-        storageInfoLabel.setForeground(BrandTheme.TEXT_ON_DARK_MUTED);
-        securityCard.add(storageInfoLabel);
+        JLabel lineTwo = new JLabel("Atencion al cliente y gestion interna");
+        lineTwo.setFont(BrandTheme.FONT_SMALL);
+        lineTwo.setForeground(BrandTheme.TEXT_ON_DARK_MUTED);
+        infoCard.add(lineTwo);
 
-        brandContent.add(securityCard);
+        brandContent.add(infoCard);
         brandContent.add(Box.createVerticalGlue());
 
-        JLabel footerText = new JLabel("Imprenta Tumbaco · Servicio de Calidad");
+        JLabel footerText = new JLabel("Servicio de Calidad · Quito - Ecuador");
         footerText.setFont(BrandTheme.FONT_SMALL);
         footerText.setForeground(BrandTheme.TEXT_ON_DARK_MUTED);
         footerText.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -140,7 +139,7 @@ public class LoginPanel extends AbstractViewPanel {
         formTitleLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
         formStack.add(formTitleLabel);
 
-        formSubtitleLabel = new JLabel("Ingrese su usuario y contrasena registrados");
+        formSubtitleLabel = new JLabel("Ingresa tu usuario y contrasena");
         formSubtitleLabel.setFont(BrandTheme.FONT_SMALL);
         formSubtitleLabel.setForeground(BrandTheme.TEXT_MUTED);
         formSubtitleLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -190,7 +189,7 @@ public class LoginPanel extends AbstractViewPanel {
         roleRowPanel.setBackground(BrandTheme.SURFACE);
         roleRowPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
         roleRowPanel.add(Box.createVerticalStrut(12));
-        roleRowPanel.add(BrandTheme.createFieldLabel("Rol de la Cuenta", true));
+        roleRowPanel.add(BrandTheme.createFieldLabel("Cargo", true));
         roleRowPanel.add(Box.createVerticalStrut(6));
         roleComboBox = new JComboBox<>(Role.values());
         BrandTheme.styleComboBox(roleComboBox);
@@ -202,7 +201,7 @@ public class LoginPanel extends AbstractViewPanel {
 
         formStack.add(Box.createVerticalStrut(22));
 
-        primaryActionButton = new BrandButton("Ingresar", BrandButton.Variant.PRIMARY);
+        primaryActionButton = BrandTheme.createButton("Ingresar", BrandTheme.ButtonVariant.PRIMARY);
         primaryActionButton.setAlignmentX(Component.LEFT_ALIGNMENT);
         primaryActionButton.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
         primaryActionButton.addActionListener(event -> submitForm());
@@ -214,12 +213,14 @@ public class LoginPanel extends AbstractViewPanel {
         secondaryRow.setBackground(BrandTheme.SURFACE);
         secondaryRow.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        switchModeButton = new BrandButton("Crear Cuenta", BrandButton.Variant.SECONDARY);
-        switchModeButton.setPreferredSize(new Dimension(165, 36));
+        switchModeButton =
+                BrandTheme.createButton("Nueva Cuenta", BrandTheme.ButtonVariant.SECONDARY);
+        switchModeButton.setPreferredSize(new Dimension(156, 36));
         switchModeButton.addActionListener(event -> toggleMode());
         secondaryRow.add(switchModeButton);
 
-        BrandButton backButton = new BrandButton("Volver", BrandButton.Variant.SECONDARY);
+        BrandTheme.StyledButton backButton =
+                BrandTheme.createButton("Volver", BrandTheme.ButtonVariant.SECONDARY);
         backButton.setPreferredSize(new Dimension(110, 36));
         backButton.addActionListener(
                 event -> {
@@ -239,25 +240,22 @@ public class LoginPanel extends AbstractViewPanel {
 
     public void setAuthController(AuthController authController) {
         this.authController = authController;
-        if (authController != null) {
-            storageInfoLabel.setText("Origen: " + authController.getStorageSource());
-        }
     }
 
     private void toggleMode() {
         registerMode = !registerMode;
         clearStatus();
         if (registerMode) {
-            formTitleLabel.setText("Crear Nueva Cuenta");
-            formSubtitleLabel.setText("La contrasena se almacenara cifrada con SHA-256");
-            primaryActionButton.setText("Registrar Cuenta");
+            formTitleLabel.setText("Nueva Cuenta");
+            formSubtitleLabel.setText("Completa tus datos para registrarte");
+            primaryActionButton.setText("Crear Cuenta");
             switchModeButton.setText("Ya tengo cuenta");
             roleRowPanel.setVisible(true);
         } else {
             formTitleLabel.setText("Iniciar Sesion");
-            formSubtitleLabel.setText("Ingrese su usuario y contrasena registrados");
+            formSubtitleLabel.setText("Ingresa tu usuario y contrasena");
             primaryActionButton.setText("Ingresar");
-            switchModeButton.setText("Crear Cuenta");
+            switchModeButton.setText("Nueva Cuenta");
             roleRowPanel.setVisible(false);
         }
         revalidate();
@@ -266,7 +264,7 @@ public class LoginPanel extends AbstractViewPanel {
 
     private void submitForm() {
         if (authController == null) {
-            showError("El servicio de autenticacion aun se esta inicializando.");
+            showError("Espere un momento mientras el sistema termina de iniciar.");
             return;
         }
         clearStatus();
@@ -280,10 +278,7 @@ public class LoginPanel extends AbstractViewPanel {
                 passwordField.setText("");
                 toggleMode();
                 usernameField.setText(created.getUsername());
-                showSuccess(
-                        "Cuenta '"
-                                + created.getUsername()
-                                + "' creada y cifrada correctamente. Ahora inicie sesion.");
+                showSuccess("Cuenta creada correctamente. Ya puedes iniciar sesion.");
             } else {
                 User authenticated = authController.login(username, password);
                 passwordField.setText("");

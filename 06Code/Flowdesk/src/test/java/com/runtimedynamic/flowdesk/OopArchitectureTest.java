@@ -22,10 +22,9 @@ import com.runtimedynamic.models.AbstractTransaction;
 import com.runtimedynamic.models.IBillable;
 import com.runtimedynamic.models.IEntity;
 import com.runtimedynamic.models.IIdentifiable;
-import com.runtimedynamic.models.IValidatable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import com.runtimedynamic.models.Date;
+import com.runtimedynamic.utils.Date;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class OopArchitectureTest {
@@ -45,8 +44,7 @@ public class OopArchitectureTest {
     void entityImplementsInterfaceHierarchy() {
         Category category = new Category("CAT-1", "Papeleria", "Tarjetas y hojas");
         assertTrue(category instanceof IIdentifiable);
-        assertTrue(category instanceof IValidatable);
-        assertTrue(category instanceof IEntity);
+                assertTrue(category instanceof IEntity);
         assertTrue(category instanceof AbstractEntity);
         assertTrue(category.isValid());
         assertEquals("CAT-1", category.getId());

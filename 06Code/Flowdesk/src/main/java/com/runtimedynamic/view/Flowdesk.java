@@ -1,6 +1,8 @@
 package com.runtimedynamic.view;
 
-import com.runtimedynamic.controller.DataManager;
+import com.runtimedynamic.controller.CsvExporter;
+
+import com.runtimedynamic.dao.DataManager;
 import com.runtimedynamic.models.Role;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
@@ -8,8 +10,7 @@ import java.util.NoSuchElementException;
 import java.util.Scanner;
 import com.runtimedynamic.models.*;
 import com.runtimedynamic.controller.Dashboard;
-import com.runtimedynamic.controller.ReportGenerator;
-import com.runtimedynamic.controller.ConsoleInput;
+import com.runtimedynamic.utils.ConsoleInput;
 import com.runtimedynamic.models.PersistenceException;
 import com.google.gson.JsonParseException;
 
@@ -169,9 +170,10 @@ public class Flowdesk {
 
     private static void executeManagerOption(int option) {
         switch (option) {
-            case 1 ->
-                    ReportGenerator.generateGeneralReport(
-                            WorkOrder.getAll(), cashRegister.getMovements());
+            case 1 -> {
+                CsvExporter.exportOrdersToCsv(WorkOrder.getAll());
+                CsvExporter.exportMovementsToCsv(cashRegister.getMovements());
+            }
             case 2 -> cashRegister.printStatus();
         }
     }

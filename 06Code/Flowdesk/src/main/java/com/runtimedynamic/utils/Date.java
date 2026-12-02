@@ -1,4 +1,4 @@
-package com.runtimedynamic.models;
+package com.runtimedynamic.utils;
 
 import java.time.LocalDate;
 

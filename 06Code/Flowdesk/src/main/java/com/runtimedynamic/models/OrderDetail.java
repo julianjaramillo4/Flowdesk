@@ -1,5 +1,7 @@
 package com.runtimedynamic.models;
 
+import com.runtimedynamic.utils.*;
+
 import java.util.Locale;
 
 public class OrderDetail extends AbstractEntity implements IBillable {

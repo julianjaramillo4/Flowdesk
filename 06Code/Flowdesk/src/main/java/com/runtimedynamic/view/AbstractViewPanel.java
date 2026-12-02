@@ -6,7 +6,7 @@ import javax.swing.BorderFactory;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 
-public abstract class AbstractViewPanel extends JPanel implements IViewPanel {
+public abstract class AbstractViewPanel extends JPanel {
 
     private final JPanel statusBanner;
     private final JLabel statusLabel;
@@ -24,24 +24,26 @@ public abstract class AbstractViewPanel extends JPanel implements IViewPanel {
         statusBanner.add(statusLabel, BorderLayout.CENTER);
     }
 
+    public abstract String getViewKey();
+
+    public abstract String getViewTitle();
+
+    public void refreshData() {}
+
     protected JPanel getStatusBanner() {
         return statusBanner;
     }
 
     protected void showSuccess(String message) {
-        displayStatus("[OK] " + message, BrandTheme.SUCCESS_BG, BrandTheme.SUCCESS);
+        displayStatus(message, BrandTheme.SUCCESS_BG, BrandTheme.SUCCESS);
     }
 
     protected void showError(String message) {
-        displayStatus("[ERROR] " + message, BrandTheme.DANGER_BG, BrandTheme.DANGER);
-    }
-
-    protected void showInfo(String message) {
-        displayStatus("[INFO] " + message, BrandTheme.INFO_BG, BrandTheme.INFO);
+        displayStatus(message, BrandTheme.DANGER_BG, BrandTheme.DANGER);
     }
 
     protected void showWarning(String message) {
-        displayStatus("[AVISO] " + message, BrandTheme.WARNING_BG, BrandTheme.WARNING);
+        displayStatus(message, BrandTheme.WARNING_BG, BrandTheme.WARNING);
     }
 
     private void displayStatus(String text, Color background, Color foreground) {
@@ -57,12 +59,8 @@ public abstract class AbstractViewPanel extends JPanel implements IViewPanel {
         repaint();
     }
 
-    @Override
     public void clearStatus() {
         statusBanner.setVisible(false);
         statusLabel.setText("");
     }
-
-    @Override
-    public void refreshData() {}
 }

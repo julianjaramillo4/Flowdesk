@@ -16,8 +16,8 @@ import com.runtimedynamic.models.WorkOrder;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import com.runtimedynamic.controller.ConsoleInput;
-import com.runtimedynamic.models.Date;
+import com.runtimedynamic.utils.ConsoleInput;
+import com.runtimedynamic.utils.Date;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PaymentConsoleTest {

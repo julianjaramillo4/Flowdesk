@@ -1,8 +1,9 @@
-package com.runtimedynamic.models;
+package com.runtimedynamic.dao;
 
+import com.runtimedynamic.models.IEntity;
 import java.util.List;
 
-public interface ICrudRepository<T extends IEntity> {
+public interface IGenericDAO<T extends IEntity> {
     void create(T entity);
 
     List<T> findAll();
@@ -14,6 +15,4 @@ public interface ICrudRepository<T extends IEntity> {
     void update(T entity);
 
     boolean delete(String id);
-
-    String getStorageSource();
 }

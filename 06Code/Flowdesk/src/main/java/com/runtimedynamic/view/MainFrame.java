@@ -1,6 +1,7 @@
 package com.runtimedynamic.view;
 
 import com.runtimedynamic.controller.AppContext;
+import com.runtimedynamic.models.User;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Component;
@@ -16,8 +17,9 @@ import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
-import com.runtimedynamic.models.User;
+import javax.swing.UIManager;
 
 public class MainFrame extends JFrame {
 
@@ -36,10 +38,9 @@ public class MainFrame extends JFrame {
     private final JPanel navButtonsPanel;
     private final JLabel activeUserNameLabel;
     private final JLabel activeUserRoleLabel;
-    private final JLabel sidebarStorageLabel;
 
-    private final Map<String, IViewPanel> workspaceViews = new LinkedHashMap<>();
-    private final Map<String, BrandButton> sidebarButtons = new LinkedHashMap<>();
+    private final Map<String, AbstractViewPanel> workspaceViews = new LinkedHashMap<>();
+    private final Map<String, BrandTheme.StyledButton> sidebarButtons = new LinkedHashMap<>();
 
     private AppContext appContext;
 
@@ -64,9 +65,8 @@ public class MainFrame extends JFrame {
         navButtonsPanel.setLayout(new BoxLayout(navButtonsPanel, BoxLayout.Y_AXIS));
         navButtonsPanel.setOpaque(false);
 
-        activeUserNameLabel = new JLabel("Sin sesion");
+        activeUserNameLabel = new JLabel("");
         activeUserRoleLabel = new JLabel("");
-        sidebarStorageLabel = new JLabel("BD: Conectando...");
 
         JPanel workspaceShell = buildWorkspaceShell();
 
@@ -98,7 +98,7 @@ public class MainFrame extends JFrame {
 
         JPanel sidebar = new JPanel(new BorderLayout());
         sidebar.setBackground(BrandTheme.PRIMARY);
-        sidebar.setPreferredSize(new Dimension(252, 700));
+        sidebar.setPreferredSize(new Dimension(248, 700));
         sidebar.add(BrandTheme.createCmykRibbon(4), BorderLayout.NORTH);
 
         JPanel sidebarBody = new JPanel();
@@ -106,7 +106,7 @@ public class MainFrame extends JFrame {
         sidebarBody.setOpaque(false);
         sidebarBody.setBorder(BorderFactory.createEmptyBorder(20, 16, 20, 16));
 
-        ImprentaLogoPanel logo = new ImprentaLogoPanel(true, true);
+        JPanel logo = BrandTheme.createLogoPanel(true, true);
         logo.setAlignmentX(Component.LEFT_ALIGNMENT);
         sidebarBody.add(logo);
         sidebarBody.add(Box.createVerticalStrut(20));
@@ -119,7 +119,7 @@ public class MainFrame extends JFrame {
                         BorderFactory.createLineBorder(BrandTheme.PRIMARY_LIGHT, 1),
                         BorderFactory.createEmptyBorder(12, 14, 12, 14)));
         userCard.setAlignmentX(Component.LEFT_ALIGNMENT);
-        userCard.setMaximumSize(new Dimension(220, 82));
+        userCard.setMaximumSize(new Dimension(216, 78));
 
         activeUserNameLabel.setFont(BrandTheme.FONT_SUBTITLE);
         activeUserNameLabel.setForeground(BrandTheme.TEXT_ON_DARK);
@@ -131,7 +131,7 @@ public class MainFrame extends JFrame {
         sidebarBody.add(userCard);
         sidebarBody.add(Box.createVerticalStrut(24));
 
-        JLabel navTitle = new JLabel("MODULOS");
+        JLabel navTitle = new JLabel("MENU");
         navTitle.setFont(BrandTheme.FONT_SMALL);
         navTitle.setForeground(BrandTheme.TEXT_ON_DARK_MUTED);
         navTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -142,15 +142,17 @@ public class MainFrame extends JFrame {
         sidebarBody.add(navButtonsPanel);
         sidebarBody.add(Box.createVerticalGlue());
 
-        sidebarStorageLabel.setFont(BrandTheme.FONT_SMALL);
-        sidebarStorageLabel.setForeground(BrandTheme.TEXT_ON_DARK_MUTED);
-        sidebarStorageLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        sidebarBody.add(sidebarStorageLabel);
-        sidebarBody.add(Box.createVerticalStrut(14));
+        JLabel companyFooter = new JLabel("Imprenta Tumbaco");
+        companyFooter.setFont(BrandTheme.FONT_SMALL);
+        companyFooter.setForeground(BrandTheme.TEXT_ON_DARK_MUTED);
+        companyFooter.setAlignmentX(Component.LEFT_ALIGNMENT);
+        sidebarBody.add(companyFooter);
+        sidebarBody.add(Box.createVerticalStrut(12));
 
-        BrandButton logoutButton = new BrandButton("Cerrar Sesion", BrandButton.Variant.DANGER);
+        BrandTheme.StyledButton logoutButton =
+                BrandTheme.createButton("Cerrar Sesion", BrandTheme.ButtonVariant.DANGER);
         logoutButton.setAlignmentX(Component.LEFT_ALIGNMENT);
-        logoutButton.setMaximumSize(new Dimension(220, 38));
+        logoutButton.setMaximumSize(new Dimension(216, 38));
         logoutButton.addActionListener(event -> handleLogout());
         sidebarBody.add(logoutButton);
 
@@ -165,10 +167,11 @@ public class MainFrame extends JFrame {
         workspaceViews.put(key, panel);
         workspaceContentPanel.add(panel, key);
 
-        BrandButton navButton = new BrandButton(menuLabel, BrandButton.Variant.SIDEBAR);
+        BrandTheme.StyledButton navButton =
+                BrandTheme.createButton(menuLabel, BrandTheme.ButtonVariant.SIDEBAR);
         navButton.setHorizontalAlignment(SwingConstants.LEFT);
         navButton.setAlignmentX(Component.LEFT_ALIGNMENT);
-        navButton.setMaximumSize(new Dimension(220, 42));
+        navButton.setMaximumSize(new Dimension(216, 42));
         navButton.addActionListener(event -> showWorkspaceView(key));
 
         sidebarButtons.put(key, navButton);
@@ -176,11 +179,6 @@ public class MainFrame extends JFrame {
         navButtonsPanel.add(Box.createVerticalStrut(8));
         navButtonsPanel.revalidate();
         navButtonsPanel.repaint();
-    }
-
-    protected void onAppContextReady(AppContext context) {
-        registerWorkspaceView(
-                new CustomerCrudPanel(context.getCustomerController()), "Clientes (CRUD)");
     }
 
     private void initializeBackendInBackground() {
@@ -196,16 +194,12 @@ public class MainFrame extends JFrame {
                         try {
                             appContext = get();
                             loginPanel.setAuthController(appContext.getAuthController());
-                            sidebarStorageLabel.setText(
-                                    appContext.isMongoActive()
-                                            ? "BD: MongoDB Atlas"
-                                            : "BD: JSON Local");
-                            onAppContextReady(appContext);
-                            splashPanel.markReady(
-                                    appContext.isMongoActive(), appContext.getConnectionMessage());
+                            registerWorkspaceView(
+                                    new CustomersPanel(appContext.getCustomerController()),
+                                    "Clientes");
+                            splashPanel.markReady();
                         } catch (Exception exception) {
-                            splashPanel.markReady(
-                                    false, "Error al iniciar la conexion de datos.");
+                            splashPanel.markReady();
                         }
                     }
                 };
@@ -214,11 +208,10 @@ public class MainFrame extends JFrame {
 
     private void handleLoginSuccess(User user) {
         activeUserNameLabel.setText(user.getUsername());
-        activeUserRoleLabel.setText("Rol: " + user.getRole());
+        activeUserRoleLabel.setText(user.getRole().toString());
         showRootCard(CARD_WORKSPACE);
         if (!workspaceViews.isEmpty()) {
-            String firstKey = workspaceViews.keySet().iterator().next();
-            showWorkspaceView(firstKey);
+            showWorkspaceView(workspaceViews.keySet().iterator().next());
         }
     }
 
@@ -226,7 +219,7 @@ public class MainFrame extends JFrame {
         if (appContext != null) {
             appContext.getAuthController().logout();
         }
-        activeUserNameLabel.setText("Sin sesion");
+        activeUserNameLabel.setText("");
         activeUserRoleLabel.setText("");
         showRootCard(CARD_LOGIN);
     }
@@ -242,11 +235,11 @@ public class MainFrame extends JFrame {
     }
 
     public void showWorkspaceView(String viewKey) {
-        IViewPanel target = workspaceViews.get(viewKey);
+        AbstractViewPanel target = workspaceViews.get(viewKey);
         if (target == null) {
             return;
         }
-        for (Map.Entry<String, BrandButton> entry : sidebarButtons.entrySet()) {
+        for (Map.Entry<String, BrandTheme.StyledButton> entry : sidebarButtons.entrySet()) {
             entry.getValue().setActiveSidebar(entry.getKey().equals(viewKey));
         }
         workspaceCardLayout.show(workspaceContentPanel, viewKey);
@@ -254,7 +247,15 @@ public class MainFrame extends JFrame {
         setTitle(target.getViewTitle() + " - Imprenta Tumbaco");
     }
 
-    public AppContext getAppContext() {
-        return appContext;
+    public static void main(String[] args) {
+        try {
+            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+        } catch (Exception ignored) {
+        }
+        SwingUtilities.invokeLater(
+                () -> {
+                    MainFrame frame = new MainFrame();
+                    frame.setVisible(true);
+                });
     }
 }

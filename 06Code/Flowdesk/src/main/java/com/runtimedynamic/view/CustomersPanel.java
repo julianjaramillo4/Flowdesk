@@ -1,6 +1,7 @@
 package com.runtimedynamic.view;
 
 import com.runtimedynamic.controller.CustomerController;
+import com.runtimedynamic.models.Customer;
 import com.runtimedynamic.models.PersistenceException;
 import com.runtimedynamic.models.ValidationException;
 import java.awt.BorderLayout;
@@ -25,11 +26,10 @@ import javax.swing.SwingWorker;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
-import com.runtimedynamic.models.Customer;
 
-public class CustomerCrudPanel extends AbstractViewPanel {
+public class CustomersPanel extends AbstractViewPanel {
 
-    public static final String VIEW_KEY = "CUSTOMERS_CRUD";
+    public static final String VIEW_KEY = "CUSTOMERS";
 
     private final CustomerController customerController;
 
@@ -49,10 +49,10 @@ public class CustomerCrudPanel extends AbstractViewPanel {
     private final JTextField addressField;
     private final JTextField birthDateField;
 
-    private final BrandButton createButton;
-    private final BrandButton updateButton;
-    private final BrandButton deleteButton;
-    private final BrandButton clearButton;
+    private final BrandTheme.StyledButton saveButton;
+    private final BrandTheme.StyledButton updateButton;
+    private final BrandTheme.StyledButton deleteButton;
+    private final BrandTheme.StyledButton clearButton;
 
     private final JPanel deleteConfirmBar;
     private final JLabel deleteConfirmLabel;
@@ -61,7 +61,7 @@ public class CustomerCrudPanel extends AbstractViewPanel {
     private String selectedCustomerId;
     private String pendingDeleteId;
 
-    public CustomerCrudPanel(CustomerController customerController) {
+    public CustomersPanel(CustomerController customerController) {
         this.customerController = customerController;
 
         setLayout(new BorderLayout(0, BrandTheme.SPACE_SM));
@@ -80,15 +80,12 @@ public class CustomerCrudPanel extends AbstractViewPanel {
         titleGroup.setLayout(new BoxLayout(titleGroup, BoxLayout.Y_AXIS));
         titleGroup.setBackground(BrandTheme.BACKGROUND);
 
-        JLabel titleLabel = new JLabel("Gestion de Clientes");
+        JLabel titleLabel = new JLabel("Clientes");
         titleLabel.setFont(BrandTheme.FONT_DISPLAY);
         titleLabel.setForeground(BrandTheme.PRIMARY);
         titleGroup.add(titleLabel);
 
-        JLabel subtitleLabel =
-                new JLabel(
-                        "Crear, consultar, buscar, actualizar y eliminar clientes · "
-                                + customerController.getStorageSource());
+        JLabel subtitleLabel = new JLabel("Directorio de clientes de Imprenta Tumbaco");
         subtitleLabel.setFont(BrandTheme.FONT_BODY);
         subtitleLabel.setForeground(BrandTheme.TEXT_MUTED);
         titleGroup.add(Box.createVerticalStrut(4));
@@ -99,14 +96,15 @@ public class CustomerCrudPanel extends AbstractViewPanel {
         JPanel headerActions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 4));
         headerActions.setBackground(BrandTheme.BACKGROUND);
 
-        BrandButton consumidorFinalButton =
-                new BrandButton("Consumidor Final", BrandButton.Variant.SECONDARY);
+        BrandTheme.StyledButton consumidorFinalButton =
+                BrandTheme.createButton("Consumidor Final", BrandTheme.ButtonVariant.SECONDARY);
         consumidorFinalButton.setPreferredSize(new Dimension(164, 38));
         consumidorFinalButton.addActionListener(event -> handleCreateConsumidorFinal());
         headerActions.add(consumidorFinalButton);
 
-        BrandButton refreshButton = new BrandButton("Actualizar Lista", BrandButton.Variant.SECONDARY);
-        refreshButton.setPreferredSize(new Dimension(148, 38));
+        BrandTheme.StyledButton refreshButton =
+                BrandTheme.createButton("Actualizar", BrandTheme.ButtonVariant.SECONDARY);
+        refreshButton.setPreferredSize(new Dimension(120, 38));
         refreshButton.addActionListener(event -> loadCustomersAsync(""));
         headerActions.add(refreshButton);
 
@@ -123,9 +121,10 @@ public class CustomerCrudPanel extends AbstractViewPanel {
         kpiBirthDateValue = new JLabel("0");
         kpiVisibleValue = new JLabel("0");
 
-        kpiGrid.add(createKpiCard("Clientes Registrados", kpiTotalValue, BrandTheme.PRIMARY));
-        kpiGrid.add(createKpiCard("Con Fecha de Nacimiento", kpiBirthDateValue, BrandTheme.ACCENT_CYAN));
-        kpiGrid.add(createKpiCard("Mostrados en Tabla", kpiVisibleValue, BrandTheme.ACCENT_MAGENTA));
+        kpiGrid.add(createKpiCard("Total de Clientes", kpiTotalValue, BrandTheme.PRIMARY));
+        kpiGrid.add(
+                createKpiCard("Con Fecha de Nacimiento", kpiBirthDateValue, BrandTheme.ACCENT_CYAN));
+        kpiGrid.add(createKpiCard("Resultados", kpiVisibleValue, BrandTheme.ACCENT_MAGENTA));
 
         topStack.add(kpiGrid);
         topStack.add(Box.createVerticalStrut(12));
@@ -151,12 +150,14 @@ public class CustomerCrudPanel extends AbstractViewPanel {
         JPanel confirmActions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         confirmActions.setOpaque(false);
 
-        BrandButton confirmDeleteBtn = new BrandButton("Confirmar", BrandButton.Variant.DANGER);
-        confirmDeleteBtn.setPreferredSize(new Dimension(112, 32));
+        BrandTheme.StyledButton confirmDeleteBtn =
+                BrandTheme.createButton("Si, eliminar", BrandTheme.ButtonVariant.DANGER);
+        confirmDeleteBtn.setPreferredSize(new Dimension(118, 32));
         confirmDeleteBtn.addActionListener(event -> executeConfirmedDelete());
         confirmActions.add(confirmDeleteBtn);
 
-        BrandButton cancelDeleteBtn = new BrandButton("Cancelar", BrandButton.Variant.SECONDARY);
+        BrandTheme.StyledButton cancelDeleteBtn =
+                BrandTheme.createButton("Cancelar", BrandTheme.ButtonVariant.SECONDARY);
         cancelDeleteBtn.setPreferredSize(new Dimension(104, 32));
         cancelDeleteBtn.addActionListener(event -> hideDeleteConfirmation());
         confirmActions.add(cancelDeleteBtn);
@@ -177,7 +178,7 @@ public class CustomerCrudPanel extends AbstractViewPanel {
         JPanel searchBar = new JPanel(new BorderLayout(10, 0));
         searchBar.setBackground(BrandTheme.SURFACE);
 
-        JLabel searchHint = new JLabel("Buscar por ID, cedula, nombre o telefono:");
+        JLabel searchHint = new JLabel("Buscar por nombre, cedula, telefono o codigo:");
         searchHint.setFont(BrandTheme.FONT_LABEL);
         searchHint.setForeground(BrandTheme.TEXT_PRIMARY);
         searchBar.add(searchHint, BorderLayout.NORTH);
@@ -194,12 +195,14 @@ public class CustomerCrudPanel extends AbstractViewPanel {
         JPanel searchBtns = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         searchBtns.setBackground(BrandTheme.SURFACE);
 
-        BrandButton findButton = new BrandButton("Buscar", BrandButton.Variant.PRIMARY);
-        findButton.setPreferredSize(new Dimension(102, 40));
+        BrandTheme.StyledButton findButton =
+                BrandTheme.createButton("Buscar", BrandTheme.ButtonVariant.PRIMARY);
+        findButton.setPreferredSize(new Dimension(100, 40));
         findButton.addActionListener(event -> handleSearch());
         searchBtns.add(findButton);
 
-        BrandButton showAllButton = new BrandButton("Ver Todos", BrandButton.Variant.SECONDARY);
+        BrandTheme.StyledButton showAllButton =
+                BrandTheme.createButton("Ver Todos", BrandTheme.ButtonVariant.SECONDARY);
         showAllButton.setPreferredSize(new Dimension(108, 40));
         showAllButton.addActionListener(
                 event -> {
@@ -212,7 +215,7 @@ public class CustomerCrudPanel extends AbstractViewPanel {
         searchBar.add(searchInputRow, BorderLayout.CENTER);
         tableCard.add(searchBar, BorderLayout.NORTH);
 
-        String[] columns = {"ID", "Nombre", "Cedula", "Telefono", "Direccion", "Edad"};
+        String[] columns = {"Codigo", "Nombre", "Cedula", "Telefono", "Direccion", "Edad"};
         tableModel =
                 new DefaultTableModel(columns, 0) {
                     @Override
@@ -240,13 +243,13 @@ public class CustomerCrudPanel extends AbstractViewPanel {
         formFields.setLayout(new BoxLayout(formFields, BoxLayout.Y_AXIS));
         formFields.setBackground(BrandTheme.SURFACE);
 
-        formModeLabel = new JLabel("Nuevo Cliente");
+        formModeLabel = new JLabel("Registrar Cliente");
         formModeLabel.setFont(BrandTheme.FONT_TITLE);
         formModeLabel.setForeground(BrandTheme.PRIMARY);
         formModeLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
         formFields.add(formModeLabel);
 
-        JLabel formHelper = new JLabel("Seleccione una fila para editar o eliminar");
+        JLabel formHelper = new JLabel("Haz clic en un cliente de la lista para editarlo");
         formHelper.setFont(BrandTheme.FONT_SMALL);
         formHelper.setForeground(BrandTheme.TEXT_MUTED);
         formHelper.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -254,16 +257,16 @@ public class CustomerCrudPanel extends AbstractViewPanel {
         formFields.add(formHelper);
         formFields.add(Box.createVerticalStrut(14));
 
-        idField = addFormInput(formFields, "ID (Automatico)", false);
+        idField = addFormInput(formFields, "Codigo", false);
         idField.setEditable(false);
         idField.setBackground(BrandTheme.SURFACE_ALT);
-        idField.setText("Se genera al guardar");
+        idField.setText("Automatico");
 
         nameField = addFormInput(formFields, "Nombre completo", true);
-        idNumberField = addFormInput(formFields, "Cedula / DNI (10 digitos)", true);
+        idNumberField = addFormInput(formFields, "Cedula (10 digitos)", true);
         phoneField = addFormInput(formFields, "Telefono (10 a 12 digitos)", true);
         addressField = addFormInput(formFields, "Direccion", true);
-        birthDateField = addFormInput(formFields, "Fecha nacimiento (yyyy-MM-dd)", false);
+        birthDateField = addFormInput(formFields, "Fecha de nacimiento (AAAA-MM-DD)", false);
 
         JScrollPane formScroll = new JScrollPane(formFields);
         formScroll.setBorder(null);
@@ -274,21 +277,21 @@ public class CustomerCrudPanel extends AbstractViewPanel {
         formActions.setBackground(BrandTheme.SURFACE);
         formActions.setBorder(BorderFactory.createEmptyBorder(14, 0, 0, 0));
 
-        createButton = new BrandButton("Crear Cliente", BrandButton.Variant.PRIMARY);
-        createButton.addActionListener(event -> handleCreate());
+        saveButton = BrandTheme.createButton("Guardar", BrandTheme.ButtonVariant.PRIMARY);
+        saveButton.addActionListener(event -> handleCreate());
 
-        updateButton = new BrandButton("Actualizar", BrandButton.Variant.PRIMARY);
+        updateButton = BrandTheme.createButton("Actualizar", BrandTheme.ButtonVariant.PRIMARY);
         updateButton.setEnabled(false);
         updateButton.addActionListener(event -> handleUpdate());
 
-        deleteButton = new BrandButton("Eliminar", BrandButton.Variant.DANGER);
+        deleteButton = BrandTheme.createButton("Eliminar", BrandTheme.ButtonVariant.DANGER);
         deleteButton.setEnabled(false);
         deleteButton.addActionListener(event -> requestDeleteConfirmation());
 
-        clearButton = new BrandButton("Limpiar", BrandButton.Variant.SECONDARY);
+        clearButton = BrandTheme.createButton("Limpiar", BrandTheme.ButtonVariant.SECONDARY);
         clearButton.addActionListener(event -> resetForm());
 
-        formActions.add(createButton);
+        formActions.add(saveButton);
         formActions.add(updateButton);
         formActions.add(deleteButton);
         formActions.add(clearButton);
@@ -407,11 +410,10 @@ public class CustomerCrudPanel extends AbstractViewPanel {
                             c.setForeground(BrandTheme.TEXT_PRIMARY);
                         }
                         setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 10));
-                        if (column == 0 || column == 5) {
-                            setHorizontalAlignment(SwingConstants.CENTER);
-                        } else {
-                            setHorizontalAlignment(SwingConstants.LEFT);
-                        }
+                        setHorizontalAlignment(
+                                column == 0 || column == 5
+                                        ? SwingConstants.CENTER
+                                        : SwingConstants.LEFT);
                         return c;
                     }
                 };
@@ -443,7 +445,7 @@ public class CustomerCrudPanel extends AbstractViewPanel {
     private void populateFormFromCustomer(Customer customer) {
         hideDeleteConfirmation();
         selectedCustomerId = customer.getCustomerId();
-        formModeLabel.setText("Editando: " + selectedCustomerId);
+        formModeLabel.setText("Editar Cliente");
         idField.setText(customer.getCustomerId());
         nameField.setText(customer.getName());
         idNumberField.setText(customer.getIdNumber());
@@ -451,7 +453,7 @@ public class CustomerCrudPanel extends AbstractViewPanel {
         addressField.setText(customer.getAddress());
         birthDateField.setText(customer.getBirthDate() == null ? "" : customer.getBirthDate());
 
-        createButton.setEnabled(false);
+        saveButton.setEnabled(false);
         updateButton.setEnabled(true);
         deleteButton.setEnabled(true);
     }
@@ -460,15 +462,15 @@ public class CustomerCrudPanel extends AbstractViewPanel {
         hideDeleteConfirmation();
         selectedCustomerId = null;
         customerTable.clearSelection();
-        formModeLabel.setText("Nuevo Cliente");
-        idField.setText("Se genera al guardar");
+        formModeLabel.setText("Registrar Cliente");
+        idField.setText("Automatico");
         nameField.setText("");
         idNumberField.setText("");
         phoneField.setText("");
         addressField.setText("");
         birthDateField.setText("");
 
-        createButton.setEnabled(true);
+        saveButton.setEnabled(true);
         updateButton.setEnabled(false);
         deleteButton.setEnabled(false);
         nameField.requestFocusInWindow();
@@ -492,7 +494,7 @@ public class CustomerCrudPanel extends AbstractViewPanel {
                             birthDateField.getText());
             resetForm();
             loadCustomersAsync(searchField.getText());
-            showSuccess("Cliente " + created.getCustomerId() + " registrado correctamente.");
+            showSuccess("Cliente " + created.getName() + " guardado correctamente.");
         } catch (ValidationException | PersistenceException exception) {
             showError(exception.getMessage());
         }
@@ -500,7 +502,7 @@ public class CustomerCrudPanel extends AbstractViewPanel {
 
     private void handleUpdate() {
         if (selectedCustomerId == null) {
-            showWarning("Seleccione un cliente de la tabla para actualizar.");
+            showWarning("Selecciona un cliente de la lista para actualizar.");
             return;
         }
         clearStatus();
@@ -516,7 +518,7 @@ public class CustomerCrudPanel extends AbstractViewPanel {
                             birthDateField.getText());
             resetForm();
             loadCustomersAsync(searchField.getText());
-            showSuccess("Cliente " + updated.getCustomerId() + " actualizado correctamente.");
+            showSuccess("Datos de " + updated.getName() + " actualizados correctamente.");
         } catch (ValidationException | PersistenceException exception) {
             showError(exception.getMessage());
         }
@@ -524,17 +526,15 @@ public class CustomerCrudPanel extends AbstractViewPanel {
 
     private void requestDeleteConfirmation() {
         if (selectedCustomerId == null) {
-            showWarning("Seleccione un cliente de la tabla para eliminar.");
+            showWarning("Selecciona un cliente de la lista para eliminar.");
             return;
         }
         clearStatus();
         pendingDeleteId = selectedCustomerId;
         deleteConfirmLabel.setText(
-                "Confirma eliminar permanentemente al cliente "
-                        + pendingDeleteId
-                        + " ("
+                "Deseas eliminar a "
                         + nameField.getText().trim()
-                        + ")?");
+                        + "? Esta accion no se puede deshacer.");
         deleteConfirmBar.setVisible(true);
         revalidate();
         repaint();
@@ -551,9 +551,9 @@ public class CustomerCrudPanel extends AbstractViewPanel {
             resetForm();
             loadCustomersAsync(searchField.getText());
             if (deleted) {
-                showSuccess("Cliente " + targetId + " eliminado correctamente.");
+                showSuccess("Cliente eliminado correctamente.");
             } else {
-                showWarning("No se encontro el cliente " + targetId + " para eliminar.");
+                showWarning("No se encontro el cliente seleccionado.");
             }
         } catch (ValidationException | PersistenceException exception) {
             showError(exception.getMessage());
@@ -571,7 +571,7 @@ public class CustomerCrudPanel extends AbstractViewPanel {
         try {
             customerController.createConsumidorFinal();
             loadCustomersAsync("");
-            showSuccess("Consumidor Final (C-000) registrado correctamente.");
+            showSuccess("Consumidor Final registrado correctamente.");
         } catch (ValidationException | PersistenceException exception) {
             showError(exception.getMessage());
         }
@@ -642,6 +642,6 @@ public class CustomerCrudPanel extends AbstractViewPanel {
 
     @Override
     public String getViewTitle() {
-        return "Clientes (CRUD)";
+        return "Clientes";
     }
 }

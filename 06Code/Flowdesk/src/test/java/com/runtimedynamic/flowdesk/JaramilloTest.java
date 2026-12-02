@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 import com.runtimedynamic.controller.Dashboard;
 import com.runtimedynamic.controller.Report;
-import com.runtimedynamic.models.Date;
+import com.runtimedynamic.utils.Date;
 
 public class JaramilloTest {
 

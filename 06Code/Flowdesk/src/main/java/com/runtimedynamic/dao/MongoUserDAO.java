@@ -1,19 +1,17 @@
-package com.runtimedynamic.controller;
-
-import com.runtimedynamic.models.*;
+package com.runtimedynamic.dao;
 
 import com.runtimedynamic.models.Role;
-import com.runtimedynamic.models.ValidationException;
 import com.runtimedynamic.models.User;
-import com.runtimedynamic.models.IPasswordEncryptor;
+import com.runtimedynamic.models.ValidationException;
+import com.runtimedynamic.utils.IPasswordEncryptor;
+import com.runtimedynamic.utils.Validation;
 import org.bson.Document;
-import com.runtimedynamic.models.Validation;
 
-public class MongoUserRepository extends AbstractMongoRepository<User> {
+public class MongoUserDAO extends AbstractMongoDAO<User> {
 
     private final IPasswordEncryptor passwordEncryptor;
 
-    public MongoUserRepository(MongoConnection connection, IPasswordEncryptor passwordEncryptor) {
+    public MongoUserDAO(MongoConnection connection, IPasswordEncryptor passwordEncryptor) {
         super(connection);
         this.passwordEncryptor = passwordEncryptor;
     }
@@ -34,28 +32,16 @@ public class MongoUserRepository extends AbstractMongoRepository<User> {
         user.validate();
         for (User existing : findAll()) {
             if (Validation.sameIdentifier(existing.getUserId(), user.getUserId())) {
-                throw new ValidationException("Ya existe un usuario con ese ID.");
+                throw new ValidationException("Ya existe una cuenta con ese codigo.");
             }
             if (Validation.sameIdentifier(existing.getUsername(), user.getUsername())) {
-                throw new ValidationException("Ya existe un usuario con ese nombre de usuario.");
+                throw new ValidationException("Ese nombre de usuario ya esta en uso.");
             }
         }
         String encryptedPassword = passwordEncryptor.encrypt(user.getPassword());
         User securedUser =
                 new User(user.getUserId(), user.getUsername(), encryptedPassword, user.getRole());
         super.create(securedUser);
-    }
-
-    public User findByUsername(String username) {
-        if (username == null || username.isBlank()) {
-            return null;
-        }
-        for (User user : findAll()) {
-            if (Validation.sameIdentifier(user.getUsername(), username)) {
-                return user;
-            }
-        }
-        return null;
     }
 
     @Override

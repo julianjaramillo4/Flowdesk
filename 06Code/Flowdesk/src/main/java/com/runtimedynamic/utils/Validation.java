@@ -1,4 +1,6 @@
-package com.runtimedynamic.models;
+package com.runtimedynamic.utils;
+
+import com.runtimedynamic.models.ValidationException;
 
 
 public final class Validation {

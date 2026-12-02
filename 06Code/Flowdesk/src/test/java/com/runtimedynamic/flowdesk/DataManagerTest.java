@@ -1,10 +1,10 @@
 package com.runtimedynamic.flowdesk;
 
-import com.runtimedynamic.controller.DataManager;
+import com.runtimedynamic.dao.DataManager;
 import com.runtimedynamic.models.*;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.io.TempDir;
-import com.runtimedynamic.models.Date;
+import com.runtimedynamic.utils.Date;
 import com.runtimedynamic.models.OrderStatus;
 import com.runtimedynamic.models.PaymentMethod;
 import com.runtimedynamic.models.MovementType;

@@ -1,15 +1,13 @@
-package com.runtimedynamic.controller;
+package com.runtimedynamic.dao;
 
-import com.runtimedynamic.models.*;
-
-import com.runtimedynamic.models.ValidationException;
 import com.runtimedynamic.models.Customer;
+import com.runtimedynamic.models.ValidationException;
+import com.runtimedynamic.utils.Validation;
 import org.bson.Document;
-import com.runtimedynamic.models.Validation;
 
-public class MongoCustomerRepository extends AbstractMongoRepository<Customer> {
+public class MongoCustomerDAO extends AbstractMongoDAO<Customer> {
 
-    public MongoCustomerRepository(MongoConnection connection) {
+    public MongoCustomerDAO(MongoConnection connection) {
         super(connection);
     }
 
@@ -29,10 +27,10 @@ public class MongoCustomerRepository extends AbstractMongoRepository<Customer> {
         entity.validate();
         for (Customer existing : findAll()) {
             if (Validation.sameIdentifier(existing.getCustomerId(), entity.getCustomerId())) {
-                throw new ValidationException("Ya existe un cliente con ese ID.");
+                throw new ValidationException("Ya existe un cliente con ese codigo.");
             }
             if (Validation.sameIdentifier(existing.getIdNumber(), entity.getIdNumber())) {
-                throw new ValidationException("Ya existe un cliente con esa cedula.");
+                throw new ValidationException("Ya existe un cliente registrado con esa cedula.");
             }
         }
         super.create(entity);

@@ -1,10 +1,11 @@
 package com.runtimedynamic.models;
 
+import com.runtimedynamic.utils.*;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Scanner;
-import com.runtimedynamic.controller.ConsoleInput;
 
 public class WorkOrder extends AbstractEntity {
 

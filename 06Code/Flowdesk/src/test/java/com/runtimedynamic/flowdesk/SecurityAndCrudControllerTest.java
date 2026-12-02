@@ -1,10 +1,10 @@
 package com.runtimedynamic.flowdesk;
 
+import com.runtimedynamic.dao.DataManager;
+
 import com.runtimedynamic.controller.AuthController;
 import com.runtimedynamic.controller.CustomerController;
-import com.runtimedynamic.controller.JsonCustomerRepository;
-import com.runtimedynamic.controller.JsonUserRepository;
-import com.runtimedynamic.controller.Sha256PasswordEncryptor;
+import com.runtimedynamic.utils.Sha256PasswordEncryptor;
 import com.runtimedynamic.models.Role;
 import com.runtimedynamic.models.ValidationException;
 import java.nio.file.Path;
@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import com.runtimedynamic.models.Customer;
 import com.runtimedynamic.models.User;
-import com.runtimedynamic.models.IPasswordEncryptor;
+import com.runtimedynamic.utils.IPasswordEncryptor;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -33,8 +33,8 @@ public class SecurityAndCrudControllerTest {
         User.setAll(new ArrayList<>());
         Customer.setAll(new ArrayList<>());
         encryptor = new Sha256PasswordEncryptor();
-        authController = new AuthController(new JsonUserRepository(encryptor), encryptor);
-        customerController = new CustomerController(new JsonCustomerRepository());
+        authController = new AuthController(DataManager.createJsonUserDAO(encryptor), encryptor);
+        customerController = new CustomerController(DataManager.createJsonCustomerDAO());
     }
 
     @AfterEach

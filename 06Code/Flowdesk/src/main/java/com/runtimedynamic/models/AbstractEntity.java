@@ -1,5 +1,7 @@
 package com.runtimedynamic.models;
 
+import com.runtimedynamic.utils.*;
+
 
 public abstract class AbstractEntity implements IEntity {
 

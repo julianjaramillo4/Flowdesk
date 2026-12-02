@@ -1,5 +1,7 @@
 package com.runtimedynamic.models;
 
+import com.runtimedynamic.utils.*;
+
 import java.time.LocalDate;
 import java.time.Period;
 import java.time.format.DateTimeFormatter;
@@ -7,7 +9,6 @@ import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
-import com.runtimedynamic.controller.ConsoleInput;
 
 public class Customer extends AbstractEntity {
     private String customerId;

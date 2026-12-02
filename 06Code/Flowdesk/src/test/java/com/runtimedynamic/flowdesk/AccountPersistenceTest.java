@@ -1,6 +1,6 @@
 package com.runtimedynamic.flowdesk;
 
-import com.runtimedynamic.controller.DataManager;
+import com.runtimedynamic.dao.DataManager;
 import com.runtimedynamic.models.Role;
 import com.runtimedynamic.models.PersistenceException;
 import java.nio.charset.StandardCharsets;

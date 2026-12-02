@@ -16,8 +16,8 @@ import java.util.Scanner;
 import com.runtimedynamic.models.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import com.runtimedynamic.controller.ConsoleInput;
-import com.runtimedynamic.models.Date;
+import com.runtimedynamic.utils.ConsoleInput;
+import com.runtimedynamic.utils.Date;
 import static org.junit.jupiter.api.Assertions.*;
 
 class BusinessValidationTest {

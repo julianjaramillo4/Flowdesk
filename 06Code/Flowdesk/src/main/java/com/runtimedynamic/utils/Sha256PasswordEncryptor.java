@@ -1,6 +1,4 @@
-package com.runtimedynamic.controller;
-
-import com.runtimedynamic.models.*;
+package com.runtimedynamic.utils;
 
 import com.runtimedynamic.models.PersistenceException;
 import java.nio.charset.StandardCharsets;
@@ -8,8 +6,6 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.util.HexFormat;
-import com.runtimedynamic.models.IPasswordEncryptor;
-import com.runtimedynamic.models.Validation;
 
 public class Sha256PasswordEncryptor implements IPasswordEncryptor {
 
@@ -60,7 +56,7 @@ public class Sha256PasswordEncryptor implements IPasswordEncryptor {
             byte[] hash = digest.digest(saltedInput.getBytes(StandardCharsets.UTF_8));
             return HexFormat.of().formatHex(hash);
         } catch (NoSuchAlgorithmException exception) {
-            throw new PersistenceException("No se pudo inicializar el cifrado SHA-256.", exception);
+            throw new PersistenceException("No se pudo inicializar el cifrado.", exception);
         }
     }
 }

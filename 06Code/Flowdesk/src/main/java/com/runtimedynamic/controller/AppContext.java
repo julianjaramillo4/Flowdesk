@@ -1,34 +1,28 @@
 package com.runtimedynamic.controller;
 
-import com.runtimedynamic.models.*;
-
+import com.runtimedynamic.dao.DataManager;
+import com.runtimedynamic.dao.IGenericDAO;
+import com.runtimedynamic.dao.MongoConnection;
+import com.runtimedynamic.dao.MongoCustomerDAO;
+import com.runtimedynamic.dao.MongoUserDAO;
 import com.runtimedynamic.models.Customer;
 import com.runtimedynamic.models.User;
-import com.runtimedynamic.models.ICrudRepository;
-import com.runtimedynamic.models.IPasswordEncryptor;
+import com.runtimedynamic.utils.IPasswordEncryptor;
+import com.runtimedynamic.utils.Sha256PasswordEncryptor;
 
 public final class AppContext implements AutoCloseable {
 
     private final MongoConnection mongoConnection;
-    private final IPasswordEncryptor passwordEncryptor;
     private final AuthController authController;
     private final CustomerController customerController;
-    private final boolean mongoActive;
-    private final String connectionMessage;
 
     private AppContext(
             MongoConnection mongoConnection,
-            IPasswordEncryptor passwordEncryptor,
             AuthController authController,
-            CustomerController customerController,
-            boolean mongoActive,
-            String connectionMessage) {
+            CustomerController customerController) {
         this.mongoConnection = mongoConnection;
-        this.passwordEncryptor = passwordEncryptor;
         this.authController = authController;
         this.customerController = customerController;
-        this.mongoActive = mongoActive;
-        this.connectionMessage = connectionMessage;
     }
 
     public static AppContext initialize() {
@@ -36,29 +30,26 @@ public final class AppContext implements AutoCloseable {
         MongoConnection connection = MongoConnection.getInstance();
         boolean connected = connection.connect();
 
-        ICrudRepository<User> userRepository;
-        ICrudRepository<Customer> customerRepository;
-        String message;
+        IGenericDAO<User> userDAO;
+        IGenericDAO<Customer> customerDAO;
 
         if (connected) {
-            MongoCollectionSeeder seeder = new MongoCollectionSeeder(connection, encryptor);
-            seeder.seedAllCollections();
-            userRepository = new MongoUserRepository(connection, encryptor);
-            customerRepository = new MongoCustomerRepository(connection);
-            message = "Conectado a MongoDB Atlas (" + connection.getDatabaseName() + ")";
+            connection.initializeDataIfEmpty(encryptor);
+            userDAO = new MongoUserDAO(connection, encryptor);
+            customerDAO = new MongoCustomerDAO(connection);
         } else {
             try {
                 DataManager.loadAll();
             } catch (RuntimeException ignored) {
             }
-            userRepository = new JsonUserRepository(encryptor);
-            customerRepository = new JsonCustomerRepository();
-            message = "Modo respaldo JSON local (MongoDB no disponible)";
+            userDAO = DataManager.createJsonUserDAO(encryptor);
+            customerDAO = DataManager.createJsonCustomerDAO();
         }
 
-        AuthController auth = new AuthController(userRepository, encryptor);
-        CustomerController customers = new CustomerController(customerRepository);
-        return new AppContext(connection, encryptor, auth, customers, connected, message);
+        return new AppContext(
+                connection,
+                new AuthController(userDAO, encryptor),
+                new CustomerController(customerDAO));
     }
 
     public AuthController getAuthController() {
@@ -67,18 +58,6 @@ public final class AppContext implements AutoCloseable {
 
     public CustomerController getCustomerController() {
         return customerController;
-    }
-
-    public IPasswordEncryptor getPasswordEncryptor() {
-        return passwordEncryptor;
-    }
-
-    public boolean isMongoActive() {
-        return mongoActive;
-    }
-
-    public String getConnectionMessage() {
-        return connectionMessage;
     }
 
     @Override

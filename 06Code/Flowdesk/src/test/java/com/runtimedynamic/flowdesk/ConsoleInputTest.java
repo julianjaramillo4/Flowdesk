@@ -14,7 +14,7 @@ import com.runtimedynamic.models.User;
 import com.runtimedynamic.models.WorkOrder;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import com.runtimedynamic.controller.ConsoleInput;
+import com.runtimedynamic.utils.ConsoleInput;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ConsoleInputTest {

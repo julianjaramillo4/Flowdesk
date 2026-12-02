@@ -19,10 +19,10 @@ public class SplashPanel extends AbstractViewPanel {
     public static final String VIEW_KEY = "SPLASH";
 
     private final JProgressBar progressBar;
-    private final JLabel connectionBadge;
-    private final BrandButton continueButton;
+    private final JLabel statusText;
+    private final BrandTheme.StyledButton startButton;
 
-    public SplashPanel(Runnable onContinue) {
+    public SplashPanel(Runnable onStart) {
         setLayout(new BorderLayout());
         setBackground(BrandTheme.BACKGROUND);
 
@@ -32,126 +32,104 @@ public class SplashPanel extends AbstractViewPanel {
         JPanel card = new JPanel(new BorderLayout());
         card.setBackground(BrandTheme.SURFACE);
         card.setBorder(BorderFactory.createLineBorder(BrandTheme.BORDER, 1));
-        card.setPreferredSize(new Dimension(640, 500));
+        card.setPreferredSize(new Dimension(680, 500));
 
-        card.add(BrandTheme.createCmykRibbon(6), BorderLayout.NORTH);
+        JPanel heroHeader = new JPanel(new BorderLayout());
+        heroHeader.setBackground(BrandTheme.PRIMARY);
+
+        JPanel logoBox = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 26));
+        logoBox.setOpaque(false);
+        logoBox.add(BrandTheme.createLogoPanel(true, false));
+        heroHeader.add(logoBox, BorderLayout.CENTER);
+        heroHeader.add(BrandTheme.createCmykRibbon(6), BorderLayout.SOUTH);
+
+        card.add(heroHeader, BorderLayout.NORTH);
 
         JPanel body = new JPanel();
         body.setLayout(new BoxLayout(body, BoxLayout.Y_AXIS));
         body.setBackground(BrandTheme.SURFACE);
-        body.setBorder(BorderFactory.createEmptyBorder(28, 40, 24, 40));
+        body.setBorder(BorderFactory.createEmptyBorder(30, 44, 24, 44));
 
-        JPanel logoHolder = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
-        logoHolder.setOpaque(false);
-        logoHolder.add(new ImprentaLogoPanel(false, false));
-        logoHolder.setAlignmentX(Component.CENTER_ALIGNMENT);
-        body.add(logoHolder);
-
-        JLabel sloganLabel = new JLabel("Servicio de Calidad — Sistema de Gestion FlowDesk");
-        sloganLabel.setFont(BrandTheme.FONT_SUBTITLE);
+        JLabel sloganLabel = new JLabel("Servicio de Calidad");
+        sloganLabel.setFont(BrandTheme.FONT_TITLE);
         sloganLabel.setForeground(BrandTheme.DANGER);
         sloganLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
-        body.add(Box.createVerticalStrut(4));
         body.add(sloganLabel);
 
-        JLabel descLabel =
-                new JLabel(
-                        "Plataforma empresarial de clientes, pedidos y gestion administrativa");
-        descLabel.setFont(BrandTheme.FONT_BODY);
-        descLabel.setForeground(BrandTheme.TEXT_MUTED);
-        descLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
-        body.add(Box.createVerticalStrut(8));
-        body.add(descLabel);
+        JLabel subtitleLabel = new JLabel("FlowDesk · Atencion y Gestion de Clientes");
+        subtitleLabel.setFont(BrandTheme.FONT_SUBTITLE);
+        subtitleLabel.setForeground(BrandTheme.TEXT_PRIMARY);
+        subtitleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        body.add(Box.createVerticalStrut(6));
+        body.add(subtitleLabel);
 
-        body.add(Box.createVerticalStrut(20));
+        body.add(Box.createVerticalStrut(24));
 
-        connectionBadge = new JLabel("Conectando con MongoDB Atlas...", SwingConstants.CENTER);
-        connectionBadge.setFont(BrandTheme.FONT_LABEL);
-        connectionBadge.setForeground(BrandTheme.INFO);
-        connectionBadge.setOpaque(true);
-        connectionBadge.setBackground(BrandTheme.INFO_BG);
-        connectionBadge.setBorder(
-                BorderFactory.createCompoundBorder(
-                        BorderFactory.createLineBorder(BrandTheme.ACCENT_CYAN, 1),
-                        BorderFactory.createEmptyBorder(6, 16, 6, 16)));
-        connectionBadge.setAlignmentX(Component.CENTER_ALIGNMENT);
-        body.add(connectionBadge);
+        statusText = new JLabel("Preparando sistema...", SwingConstants.CENTER);
+        statusText.setFont(BrandTheme.FONT_SMALL);
+        statusText.setForeground(BrandTheme.TEXT_MUTED);
+        statusText.setAlignmentX(Component.CENTER_ALIGNMENT);
+        body.add(statusText);
 
-        body.add(Box.createVerticalStrut(14));
+        body.add(Box.createVerticalStrut(10));
 
         progressBar = new JProgressBar(0, 100);
         progressBar.setIndeterminate(true);
-        progressBar.setForeground(BrandTheme.PRIMARY);
+        progressBar.setForeground(BrandTheme.ACCENT_CYAN);
         progressBar.setBackground(BrandTheme.PRIMARY_SOFT);
         progressBar.setBorderPainted(false);
-        progressBar.setPreferredSize(new Dimension(420, 8));
-        progressBar.setMaximumSize(new Dimension(420, 8));
+        progressBar.setPreferredSize(new Dimension(380, 8));
+        progressBar.setMaximumSize(new Dimension(380, 8));
         progressBar.setAlignmentX(Component.CENTER_ALIGNMENT);
         body.add(progressBar);
 
-        body.add(Box.createVerticalStrut(22));
+        body.add(Box.createVerticalStrut(24));
 
-        continueButton = new BrandButton("Ingresar al Sistema", BrandButton.Variant.PRIMARY);
-        continueButton.setPreferredSize(new Dimension(240, 44));
-        continueButton.setMaximumSize(new Dimension(240, 44));
-        continueButton.setAlignmentX(Component.CENTER_ALIGNMENT);
-        continueButton.setEnabled(false);
-        continueButton.addActionListener(event -> onContinue.run());
-        body.add(continueButton);
+        startButton = BrandTheme.createButton("Comenzar", BrandTheme.ButtonVariant.PRIMARY);
+        startButton.setPreferredSize(new Dimension(220, 44));
+        startButton.setMaximumSize(new Dimension(220, 44));
+        startButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+        startButton.setEnabled(false);
+        startButton.addActionListener(event -> onStart.run());
+        body.add(startButton);
 
-        body.add(Box.createVerticalStrut(22));
+        body.add(Box.createVerticalGlue());
+        body.add(Box.createVerticalStrut(18));
 
         JSeparator separator = new JSeparator();
         separator.setForeground(BrandTheme.BORDER);
-        separator.setMaximumSize(new Dimension(520, 1));
+        separator.setMaximumSize(new Dimension(540, 1));
         body.add(separator);
 
         body.add(Box.createVerticalStrut(12));
 
-        JLabel teamLabel =
-                new JLabel(
-                        "Equipo ESPE POO: Cristopher Guanuna · Cristopher Lanchimba · Julian Jaramillo");
-        teamLabel.setFont(BrandTheme.FONT_SMALL);
-        teamLabel.setForeground(BrandTheme.TEXT_PRIMARY);
-        teamLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
-        body.add(teamLabel);
-
         JLabel addressLabel =
                 new JLabel(
-                        "Tumbaco, Av. Oswaldo Guayasamin Km 16 y Rosa Zarate · Tel: 0984 281 659 · Quito - Ecuador");
+                        "Tumbaco, Av. Oswaldo Guayasamin Km 16 y Rosa Zarate · Quito - Ecuador");
         addressLabel.setFont(BrandTheme.FONT_SMALL);
         addressLabel.setForeground(BrandTheme.TEXT_MUTED);
         addressLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
-        body.add(Box.createVerticalStrut(6));
         body.add(addressLabel);
+
+        JLabel phoneLabel = new JLabel("Telefonos: 0984 281 659 / 0984 717 076");
+        phoneLabel.setFont(BrandTheme.FONT_SMALL);
+        phoneLabel.setForeground(BrandTheme.TEXT_MUTED);
+        phoneLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        body.add(Box.createVerticalStrut(4));
+        body.add(phoneLabel);
 
         card.add(body, BorderLayout.CENTER);
         centerWrapper.add(card);
         add(centerWrapper, BorderLayout.CENTER);
     }
 
-    public void markReady(boolean mongoConnected, String statusMessage) {
+    public void markReady() {
         progressBar.setIndeterminate(false);
         progressBar.setValue(100);
-        if (mongoConnected) {
-            connectionBadge.setText("BD Activa: " + statusMessage);
-            connectionBadge.setForeground(BrandTheme.SUCCESS);
-            connectionBadge.setBackground(BrandTheme.SUCCESS_BG);
-            connectionBadge.setBorder(
-                    BorderFactory.createCompoundBorder(
-                            BorderFactory.createLineBorder(BrandTheme.SUCCESS, 1),
-                            BorderFactory.createEmptyBorder(6, 16, 6, 16)));
-        } else {
-            connectionBadge.setText(statusMessage);
-            connectionBadge.setForeground(BrandTheme.WARNING);
-            connectionBadge.setBackground(BrandTheme.WARNING_BG);
-            connectionBadge.setBorder(
-                    BorderFactory.createCompoundBorder(
-                            BorderFactory.createLineBorder(BrandTheme.WARNING, 1),
-                            BorderFactory.createEmptyBorder(6, 16, 6, 16)));
-        }
-        continueButton.setEnabled(true);
-        continueButton.requestFocusInWindow();
+        statusText.setText("Sistema listo");
+        statusText.setForeground(BrandTheme.SUCCESS);
+        startButton.setEnabled(true);
+        startButton.requestFocusInWindow();
     }
 
     @Override
@@ -161,6 +139,6 @@ public class SplashPanel extends AbstractViewPanel {
 
     @Override
     public String getViewTitle() {
-        return "Bienvenida - Imprenta Tumbaco";
+        return "Imprenta Tumbaco - FlowDesk";
     }
 }

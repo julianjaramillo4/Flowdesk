@@ -1,4 +1,4 @@
-package com.runtimedynamic.models;
+package com.runtimedynamic.utils;
 
 public interface IPasswordEncryptor {
     String encrypt(String rawPassword);

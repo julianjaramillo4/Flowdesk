@@ -1,26 +1,22 @@
-package com.runtimedynamic.controller;
-
-import com.runtimedynamic.models.*;
+package com.runtimedynamic.dao;
 
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.model.Filters;
 import com.mongodb.client.model.ReplaceOptions;
 import com.mongodb.client.result.DeleteResult;
+import com.runtimedynamic.models.AbstractEntity;
 import com.runtimedynamic.models.PersistenceException;
 import com.runtimedynamic.models.ValidationException;
+import com.runtimedynamic.utils.Validation;
 import java.util.ArrayList;
 import java.util.List;
-import com.runtimedynamic.models.AbstractEntity;
-import com.runtimedynamic.models.ICrudRepository;
 import org.bson.Document;
-import com.runtimedynamic.models.Validation;
 
-public abstract class AbstractMongoRepository<T extends AbstractEntity>
-        implements ICrudRepository<T> {
+public abstract class AbstractMongoDAO<T extends AbstractEntity> implements IGenericDAO<T> {
 
     protected final MongoConnection connection;
 
-    protected AbstractMongoRepository(MongoConnection connection) {
+    protected AbstractMongoDAO(MongoConnection connection) {
         this.connection = connection;
     }
 
@@ -40,16 +36,15 @@ public abstract class AbstractMongoRepository<T extends AbstractEntity>
 
     @Override
     public void create(T entity) {
-        Validation.requireValue(entity, "entidad");
+        Validation.requireValue(entity, "registro");
         entity.validate();
         if (findById(entity.getId()) != null) {
-            throw new ValidationException("Ya existe un registro con ese identificador.");
+            throw new ValidationException("Ya existe un registro con ese codigo.");
         }
         try {
             getCollection().insertOne(toDocument(entity));
         } catch (RuntimeException exception) {
-            throw new PersistenceException(
-                    "No se pudo guardar el registro en MongoDB.", exception);
+            throw new PersistenceException("No se pudo guardar el registro.", exception);
         }
     }
 
@@ -65,8 +60,7 @@ public abstract class AbstractMongoRepository<T extends AbstractEntity>
             }
             return items;
         } catch (RuntimeException exception) {
-            throw new PersistenceException(
-                    "No se pudieron consultar los registros en MongoDB.", exception);
+            throw new PersistenceException("No se pudieron consultar los registros.", exception);
         }
     }
 
@@ -88,7 +82,7 @@ public abstract class AbstractMongoRepository<T extends AbstractEntity>
             }
             return null;
         } catch (RuntimeException exception) {
-            throw new PersistenceException("No se pudo buscar el registro en MongoDB.", exception);
+            throw new PersistenceException("No se pudo buscar el registro.", exception);
         }
     }
 
@@ -110,10 +104,10 @@ public abstract class AbstractMongoRepository<T extends AbstractEntity>
 
     @Override
     public void update(T entity) {
-        Validation.requireValue(entity, "entidad");
+        Validation.requireValue(entity, "registro");
         entity.validate();
         if (findById(entity.getId()) == null) {
-            throw new ValidationException("No existe un registro con ese identificador.");
+            throw new ValidationException("No existe un registro con ese codigo.");
         }
         try {
             getCollection()
@@ -122,8 +116,7 @@ public abstract class AbstractMongoRepository<T extends AbstractEntity>
                             toDocument(entity),
                             new ReplaceOptions().upsert(false));
         } catch (RuntimeException exception) {
-            throw new PersistenceException(
-                    "No se pudo actualizar el registro en MongoDB.", exception);
+            throw new PersistenceException("No se pudo actualizar el registro.", exception);
         }
     }
 
@@ -137,13 +130,7 @@ public abstract class AbstractMongoRepository<T extends AbstractEntity>
                     getCollection().deleteOne(Filters.eq(getIdFieldName(), id.strip()));
             return result.getDeletedCount() > 0;
         } catch (RuntimeException exception) {
-            throw new PersistenceException(
-                    "No se pudo eliminar el registro en MongoDB.", exception);
+            throw new PersistenceException("No se pudo eliminar el registro.", exception);
         }
-    }
-
-    @Override
-    public String getStorageSource() {
-        return "MongoDB Atlas (" + connection.getDatabaseName() + ")";
     }
 }
