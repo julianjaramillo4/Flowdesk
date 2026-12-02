@@ -7,3 +7,7 @@
 *.class
 /06Code/Flowdesk/target/
 /.slides-build/
+**/mongodb.properties
+.env
+*.env
+*.zip

@@ -1,0 +1,2 @@
+mongodb.uri=mongodb+srv://<db_user>:<db_password>@cluster0.example.mongodb.net/?retryWrites=true&w=majority
+mongodb.database=flowdesk_db

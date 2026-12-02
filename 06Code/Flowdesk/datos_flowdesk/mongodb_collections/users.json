@@ -1,0 +1,20 @@
+[
+  {
+    "userId": "U_MANAGER",
+    "username": "gerente",
+    "password": "SHA256$3aace48f6a256e3ba290110f6ae87686$2709600a16442f0d2b9003cb771ef2f148e9f7dc9b6de1380ad72d6f559d2a9e",
+    "role": "MANAGER"
+  },
+  {
+    "userId": "U_CASHIER",
+    "username": "cajero",
+    "password": "SHA256$159fd0fbde0eacd0978e379efb7026d5$b86c12bb81669a760d01a426328835977f64afadcc4fe42a7631543be745a9f8",
+    "role": "CASHIER"
+  },
+  {
+    "userId": "U_EMPLOYEE",
+    "username": "empleado",
+    "password": "SHA256$3b5af5f2d3a62909a718a81c4cdeebe1$6e0664a1ff3210976b9ef976c29378c456a4cfa97003366eef814ee4e10dd932",
+    "role": "EMPLOYEE"
+  }
+]
