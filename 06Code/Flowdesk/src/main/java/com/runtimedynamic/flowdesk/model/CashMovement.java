@@ -1,5 +1,7 @@
 package com.runtimedynamic.flowdesk.model;
 
+import com.runtimedynamic.flowdesk.utils.MoneyUtils;
+
 public class CashMovement {
 
     private String movementId;
@@ -8,14 +10,30 @@ public class CashMovement {
     private String paymentMethod;
     private String reason;
     private String date;
+    private String referenceOrderId;
+    private String referencePaymentId;
 
     public CashMovement(String movementId, String type, double amount, String paymentMethod, String reason, String date) {
+        this(movementId, type, amount, paymentMethod, reason, date, "", "");
+    }
+
+    public CashMovement(
+            String movementId,
+            String type,
+            double amount,
+            String paymentMethod,
+            String reason,
+            String date,
+            String referenceOrderId,
+            String referencePaymentId) {
         this.movementId = movementId;
         this.type = type;
-        this.amount = amount;
+        this.amount = MoneyUtils.round(amount);
         this.paymentMethod = paymentMethod;
         this.reason = reason;
         this.date = date;
+        this.referenceOrderId = referenceOrderId == null ? "" : referenceOrderId;
+        this.referencePaymentId = referencePaymentId == null ? "" : referencePaymentId;
     }
 
     public String getMovementId() {
@@ -39,7 +57,7 @@ public class CashMovement {
     }
 
     public void setAmount(double amount) {
-        this.amount = amount;
+        this.amount = MoneyUtils.round(amount);
     }
 
     public String getPaymentMethod() {
@@ -64,5 +82,21 @@ public class CashMovement {
 
     public void setDate(String date) {
         this.date = date;
+    }
+
+    public String getReferenceOrderId() {
+        return referenceOrderId;
+    }
+
+    public void setReferenceOrderId(String referenceOrderId) {
+        this.referenceOrderId = referenceOrderId == null ? "" : referenceOrderId;
+    }
+
+    public String getReferencePaymentId() {
+        return referencePaymentId;
+    }
+
+    public void setReferencePaymentId(String referencePaymentId) {
+        this.referencePaymentId = referencePaymentId == null ? "" : referencePaymentId;
     }
 }

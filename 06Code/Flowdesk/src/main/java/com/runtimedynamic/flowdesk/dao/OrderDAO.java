@@ -3,6 +3,8 @@ package com.runtimedynamic.flowdesk.dao;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.model.Filters;
 import com.mongodb.client.model.ReplaceOptions;
+import com.runtimedynamic.flowdesk.model.OrderDetail;
+import com.runtimedynamic.flowdesk.model.OrderPayment;
 import com.runtimedynamic.flowdesk.model.WorkOrder;
 import java.util.ArrayList;
 import java.util.List;
@@ -10,31 +12,47 @@ import org.bson.Document;
 
 public class OrderDAO implements IGenericDAO<WorkOrder> {
 
-    private final MongoConnection connection = MongoConnection.getInstance();
+    private final MongoConnection connection;
+    private final boolean memoryOnly;
     private final List<WorkOrder> memory = new ArrayList<>();
 
     public OrderDAO() {
-        if (!connection.isConnected()) {
+        this(false);
+    }
+
+    public OrderDAO(boolean memoryOnly) {
+        this.memoryOnly = memoryOnly;
+        this.connection = memoryOnly ? null : MongoConnection.getInstance();
+        if (!useMongo() && !memoryOnly) {
             memory.add(new WorkOrder("WO-001", "Papelería Aurora", "Tarjetas de presentación", 2, 18.00, 36.00, 16.00, "IN_PROGRESS", "2026-12-02"));
         }
     }
 
+    private boolean useMongo() {
+        return !memoryOnly && connection != null && connection.isConnected();
+    }
+
     @Override
     public void create(WorkOrder order) {
-        if (connection.isConnected()) {
+        if (useMongo()) {
             getCollection().replaceOne(
                     Filters.eq("orderId", order.getOrderId()),
                     toDocument(order),
                     new ReplaceOptions().upsert(true));
         } else {
-            memory.add(order);
+            delete(order.getOrderId());
+            memory.add(order.copy());
         }
     }
 
     @Override
     public List<WorkOrder> findAll() {
-        if (!connection.isConnected()) {
-            return new ArrayList<>(memory);
+        if (!useMongo()) {
+            List<WorkOrder> copy = new ArrayList<>();
+            for (WorkOrder order : memory) {
+                copy.add(order.copy());
+            }
+            return copy;
         }
         List<WorkOrder> list = new ArrayList<>();
         for (Document doc : getCollection().find()) {
@@ -55,17 +73,17 @@ public class OrderDAO implements IGenericDAO<WorkOrder> {
 
     @Override
     public void update(WorkOrder order) {
-        if (connection.isConnected()) {
+        if (useMongo()) {
             getCollection().replaceOne(Filters.eq("orderId", order.getOrderId()), toDocument(order));
         } else {
             delete(order.getOrderId());
-            memory.add(order);
+            memory.add(order.copy());
         }
     }
 
     @Override
     public boolean delete(String id) {
-        if (connection.isConnected()) {
+        if (useMongo()) {
             return getCollection().deleteOne(Filters.eq("orderId", id)).getDeletedCount() > 0;
         }
         return memory.removeIf(o -> o.getOrderId().equalsIgnoreCase(id));
@@ -77,9 +95,25 @@ public class OrderDAO implements IGenericDAO<WorkOrder> {
 
     private Document toDocument(WorkOrder o) {
         List<Document> details = new ArrayList<>();
-        details.add(new Document("itemName", o.getItemName())
-                .append("quantity", o.getQuantity())
-                .append("unitPrice", o.getUnitPrice()));
+        for (OrderDetail detail : o.getDetails()) {
+            details.add(new Document("itemName", detail.getItemName())
+                    .append("quantity", detail.getQuantity())
+                    .append("unitPrice", detail.getUnitPrice())
+                    .append("subtotal", detail.calculateSubtotal()));
+        }
+        if (details.isEmpty()) {
+            details.add(new Document("itemName", o.getItemName())
+                    .append("quantity", o.getQuantity())
+                    .append("unitPrice", o.getUnitPrice()));
+        }
+        List<Document> payments = new ArrayList<>();
+        for (OrderPayment payment : o.getPayments()) {
+            payments.add(new Document("paymentId", payment.getPaymentId())
+                    .append("orderId", payment.getOrderId())
+                    .append("amount", payment.getAmount())
+                    .append("paymentMethod", payment.getPaymentMethod())
+                    .append("date", payment.getDate()));
+        }
         return new Document("orderId", o.getOrderId())
                 .append("customer", new Document("name", o.getCustomerName()))
                 .append("itemName", o.getItemName())
@@ -89,10 +123,10 @@ public class OrderDAO implements IGenericDAO<WorkOrder> {
                 .append("balance", o.getBalance())
                 .append("status", o.getStatus())
                 .append("date", o.getDate())
-                .append("details", details);
+                .append("details", details)
+                .append("payments", payments);
     }
 
-    @SuppressWarnings("unchecked")
     private WorkOrder fromDocument(Document doc) {
         String customerName = "";
         Object customerObj = doc.get("customer");
@@ -101,16 +135,40 @@ public class OrderDAO implements IGenericDAO<WorkOrder> {
         } else if (customerObj instanceof String s) {
             customerName = s;
         }
+        List<OrderDetail> details = new ArrayList<>();
+        if (doc.get("details") instanceof List<?> rawDetails) {
+            for (Object obj : rawDetails) {
+                if (obj instanceof Document dDoc) {
+                    String dName = safe(dDoc.getString("itemName"));
+                    int dQty = dDoc.getInteger("quantity", 1);
+                    double dPrice = MongoConnection.extractDouble(dDoc, "unitPrice");
+                    if (!dName.isEmpty()) {
+                        details.add(new OrderDetail(dName, dQty, dPrice));
+                    }
+                }
+            }
+        }
+        List<OrderPayment> payments = new ArrayList<>();
+        if (doc.get("payments") instanceof List<?> rawPayments) {
+            for (Object obj : rawPayments) {
+                if (obj instanceof Document pDoc) {
+                    payments.add(new OrderPayment(
+                            safeObj(pDoc.get("paymentId")),
+                            safeObj(pDoc.get("orderId")),
+                            MongoConnection.extractDouble(pDoc, "amount"),
+                            safeObj(pDoc.get("paymentMethod")),
+                            MongoConnection.extractDate(pDoc)));
+                }
+            }
+        }
         String itemName = safe(doc.getString("itemName"));
         int quantity = doc.getInteger("quantity", 1);
         double unitPrice = MongoConnection.extractDouble(doc, "unitPrice");
-        if (itemName.isEmpty() && doc.get("details") instanceof List<?> details && !details.isEmpty()) {
-            Object first = details.get(0);
-            if (first instanceof Document dDoc) {
-                itemName = safe(dDoc.getString("itemName"));
-                quantity = dDoc.getInteger("quantity", 1);
-                unitPrice = MongoConnection.extractDouble(dDoc, "unitPrice");
-            }
+        if (itemName.isEmpty() && !details.isEmpty()) {
+            OrderDetail first = details.get(0);
+            itemName = first.getItemName();
+            quantity = first.getQuantity();
+            unitPrice = first.getUnitPrice();
         }
         return new WorkOrder(
                 safe(doc.getString("orderId")),
@@ -121,10 +179,16 @@ public class OrderDAO implements IGenericDAO<WorkOrder> {
                 MongoConnection.extractDouble(doc, "total"),
                 MongoConnection.extractDouble(doc, "balance"),
                 safe(doc.getString("status")),
-                MongoConnection.extractDate(doc));
+                MongoConnection.extractDate(doc),
+                details,
+                payments);
     }
 
     private String safe(String value) {
         return value == null ? "" : value;
+    }
+
+    private String safeObj(Object value) {
+        return value == null ? "" : value.toString();
     }
 }

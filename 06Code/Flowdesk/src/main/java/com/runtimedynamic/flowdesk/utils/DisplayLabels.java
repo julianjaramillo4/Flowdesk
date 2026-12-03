@@ -51,10 +51,10 @@ public class DisplayLabels {
             return "Pendiente";
         }
         return switch (code.trim().toUpperCase()) {
-            case "WAITING", "EN ESPERA" -> "En espera";
+            case "PENDING", "WAITING", "PENDIENTE", "EN ESPERA" -> "Pendiente";
+            case "APPROVED", "APROBADO" -> "Aprobado";
             case "IN_PROGRESS", "EN PROCESO" -> "En proceso";
-            case "READY", "LISTO" -> "Listo";
-            case "COMPLETED", "COMPLETADO" -> "Completado";
+            case "READY", "LISTO", "COMPLETED", "COMPLETADO", "FINALIZADO" -> "Finalizado";
             case "DELIVERED", "ENTREGADO" -> "Entregado";
             default -> "Pendiente";
         };
@@ -62,15 +62,15 @@ public class DisplayLabels {
 
     public static String orderStatusToCode(String label) {
         if (label == null) {
-            return "PENDING";
+            return "WAITING";
         }
         return switch (label.trim().toUpperCase()) {
-            case "EN ESPERA", "WAITING" -> "WAITING";
+            case "PENDIENTE", "EN ESPERA", "PENDING", "WAITING" -> "WAITING";
+            case "APROBADO", "APPROVED" -> "APPROVED";
             case "EN PROCESO", "IN_PROGRESS" -> "IN_PROGRESS";
-            case "LISTO", "READY" -> "READY";
-            case "COMPLETADO", "COMPLETED" -> "COMPLETED";
+            case "LISTO", "READY", "COMPLETADO", "COMPLETED", "FINALIZADO" -> "COMPLETED";
             case "ENTREGADO", "DELIVERED" -> "DELIVERED";
-            default -> "PENDING";
+            default -> "WAITING";
         };
     }
 

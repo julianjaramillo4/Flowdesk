@@ -1,0 +1,308 @@
+package com.runtimedynamic.flowdesk;
+
+import com.runtimedynamic.flowdesk.controller.AuthController;
+import com.runtimedynamic.flowdesk.controller.CatalogController;
+import com.runtimedynamic.flowdesk.controller.CategoryController;
+import com.runtimedynamic.flowdesk.controller.CustomerController;
+import com.runtimedynamic.flowdesk.controller.MovementController;
+import com.runtimedynamic.flowdesk.controller.OrderController;
+import com.runtimedynamic.flowdesk.dao.IGenericDAO;
+import com.runtimedynamic.flowdesk.dao.MovementDAO;
+import com.runtimedynamic.flowdesk.dao.OrderDAO;
+import com.runtimedynamic.flowdesk.model.CashMovement;
+import com.runtimedynamic.flowdesk.model.CatalogItem;
+import com.runtimedynamic.flowdesk.model.Category;
+import com.runtimedynamic.flowdesk.model.Customer;
+import com.runtimedynamic.flowdesk.model.OrderDetail;
+import com.runtimedynamic.flowdesk.model.OrderPayment;
+import com.runtimedynamic.flowdesk.model.User;
+import com.runtimedynamic.flowdesk.model.WorkOrder;
+import com.runtimedynamic.flowdesk.utils.DisplayLabels;
+import com.runtimedynamic.flowdesk.utils.MoneyUtils;
+import com.runtimedynamic.flowdesk.utils.PasswordEncryptor;
+import com.runtimedynamic.flowdesk.utils.Validation;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Test;
+
+public class FlowdeskMvcTest {
+
+    @Test
+    void passwordEncryptorHashesAndMatches() {
+        String encrypted = PasswordEncryptor.encrypt("admin123");
+        assertTrue(PasswordEncryptor.isEncrypted(encrypted));
+        assertNotEquals("admin123", encrypted);
+        assertTrue(PasswordEncryptor.matches("admin123", encrypted));
+        assertFalse(PasswordEncryptor.matches("wrongpass", encrypted));
+    }
+
+    @Test
+    void rolePermissionsEnforceAccessRules() {
+        AuthController.setCurrentUser(new User("U-001", "admin", "hash", "ADMIN"));
+        assertTrue(AuthController.canManageUsers());
+        assertTrue(AuthController.canDeleteRecords());
+        assertTrue(AuthController.canAccessCash());
+
+        AuthController.setCurrentUser(new User("U-003", "cajero1", "hash", "CASHIER"));
+        assertFalse(AuthController.canManageUsers());
+        assertFalse(AuthController.canDeleteRecords());
+        assertTrue(AuthController.canAccessCash());
+
+        AuthController.setCurrentUser(new User("U-004", "empleado1", "hash", "EMPLOYEE"));
+        assertFalse(AuthController.canManageUsers());
+        assertFalse(AuthController.canDeleteRecords());
+        assertFalse(AuthController.canAccessCash());
+
+        AuthController.logout();
+        assertFalse(AuthController.hasActiveSession());
+    }
+
+    @Test
+    void ca01MultiDetailOrderCalculatesExactTotal() {
+        OrderDAO orderDAO = new OrderDAO(true);
+        MovementController movementController = new MovementController(new MovementDAO(true));
+        OrderController orderController = new OrderController(orderDAO, movementController);
+
+        List<OrderDetail> details = List.of(
+                new OrderDetail("Tarjetas de Presentación", 2, 15.00),
+                new OrderDetail("Volantes A5", 1, 20.00));
+
+        orderController.createWithDetails("WO-101", "Cliente Demo", details, "", "Pendiente", "2026-12-03", "Efectivo");
+
+        WorkOrder saved = orderController.findById("WO-101");
+        assertEquals(50.00, saved.getTotal(), 0.001);
+        assertEquals(50.00, saved.getBalance(), 0.001);
+        assertEquals(2, saved.getDetails().size());
+    }
+
+    @Test
+    void ca02PartialPaymentReducesBalanceAndCreatesSingleCashIncome() {
+        OrderDAO orderDAO = new OrderDAO(true);
+        MovementController movementController = new MovementController(new MovementDAO(true));
+        OrderController orderController = new OrderController(orderDAO, movementController);
+
+        orderController.create("WO-102", "Imprenta Cliente", "Lona Publicitaria", "1", "100.00", "100.00", "Aprobado", "2026-12-03");
+        OrderPayment payment = orderController.registerPayment("WO-102", "30.00", "Transferencia", "2026-12-03");
+
+        WorkOrder updated = orderController.findById("WO-102");
+        assertEquals(70.00, updated.getBalance(), 0.001);
+        assertEquals(30.00, updated.getPaidAmount(), 0.001);
+        assertEquals(1, movementController.findAll().size());
+        assertEquals(payment.getPaymentId(), movementController.findAll().get(0).getReferencePaymentId());
+        assertEquals("TRANSFER", movementController.findAll().get(0).getPaymentMethod());
+
+        assertThrows(IllegalArgumentException.class, () ->
+                orderController.registerPayment("WO-102", "80.00", "Efectivo", "2026-12-03"));
+        assertThrows(IllegalArgumentException.class, () ->
+                movementController.registerOrderPaymentIncome("WO-102", payment.getPaymentId(), 30.00, "TRANSFER", "Duplicado", "2026-12-03"));
+    }
+
+    @Test
+    void ca03DeliveredWithDebtAndStrictDeliveryRule() {
+        OrderDAO orderDAO = new OrderDAO(true);
+        MovementController movementController = new MovementController(new MovementDAO(true));
+        OrderController orderController = new OrderController(orderDAO, movementController);
+
+        orderController.create("WO-103", "Cliente Crédito", "Sellos", "1", "100.00", "100.00", "En proceso", "2026-12-03");
+        orderController.registerPayment("WO-103", "30.00", "Efectivo", "2026-12-03");
+
+        assertThrows(IllegalArgumentException.class, () ->
+                orderController.updateStatus("WO-103", "Entregado", false));
+
+        WorkOrder deliveredOnCredit = orderController.updateStatus("WO-103", "Entregado", true);
+        assertEquals("DELIVERED", deliveredOnCredit.getStatus());
+        assertEquals(70.00, deliveredOnCredit.getBalance(), 0.001);
+        assertEquals(1, orderController.findPendingDebtOrders().size());
+
+        assertThrows(IllegalArgumentException.class, () -> orderController.delete("WO-103"));
+
+        orderController.registerPayment("WO-103", "70.00", "Efectivo", "2026-12-03");
+        assertTrue(orderController.findPendingDebtOrders().isEmpty());
+    }
+
+    @Test
+    void ca04DateRangeMovementsAndBalanceCalculation() {
+        MovementController movementController = new MovementController(new MovementDAO(true));
+        movementController.create("CM-001", "Ingreso", "50.00", "Efectivo", "Venta mostrador", "2026-12-03");
+        movementController.create("CM-002", "Egreso", "10.00", "Efectivo", "Compra papel", "2026-12-03");
+        movementController.create("CM-003", "Ingreso", "200.00", "Transferencia", "Mes anterior", "2026-11-10");
+
+        List<CashMovement> range = movementController.findByDateRange(LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31));
+        assertEquals(2, range.size());
+        assertEquals(50.00, movementController.getTotalIncome(range), 0.001);
+        assertEquals(10.00, movementController.getTotalExpense(range), 0.001);
+        assertEquals(40.00, movementController.getBalance(range), 0.001);
+
+        List<CashMovement> empty = movementController.findByDateRange(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 31));
+        assertEquals(0.00, movementController.getBalance(empty), 0.001);
+
+        assertThrows(IllegalArgumentException.class, () ->
+                movementController.findByDateRange(LocalDate.of(2026, 12, 10), LocalDate.of(2026, 12, 1)));
+    }
+
+    @Test
+    void ca05AtomicRollbackWhenCashPersistenceFails() {
+        OrderDAO orderDAO = new OrderDAO(true);
+        IGenericDAO<CashMovement> failingMovementDAO = new IGenericDAO<>() {
+            @Override
+            public void create(CashMovement entity) {
+                throw new RuntimeException("Fallo simulado de almacenamiento en caja");
+            }
+
+            @Override
+            public List<CashMovement> findAll() {
+                return new ArrayList<>();
+            }
+
+            @Override
+            public CashMovement findById(String id) {
+                return null;
+            }
+
+            @Override
+            public void update(CashMovement entity) {
+            }
+
+            @Override
+            public boolean delete(String id) {
+                return false;
+            }
+        };
+        MovementController movementController = new MovementController(failingMovementDAO);
+        OrderController orderController = new OrderController(orderDAO, movementController);
+
+        orderController.create("WO-105", "Cliente Atomic", "Brochure", "1", "100.00", "100.00", "Pendiente", "2026-12-03");
+
+        assertThrows(RuntimeException.class, () ->
+                orderController.registerPayment("WO-105", "40.00", "Efectivo", "2026-12-03"));
+
+        WorkOrder afterFailure = orderController.findById("WO-105");
+        assertEquals(100.00, afterFailure.getBalance(), 0.001);
+        assertTrue(afterFailure.getPayments().isEmpty());
+    }
+
+    @Test
+    void ecuadorianIdValidationAndCustomerDeletionIntegrity() {
+        assertTrue(CustomerController.isValidEcuadorianId("1710034065"));
+        assertTrue(CustomerController.isValidEcuadorianId("1710034065001"));
+        assertTrue(CustomerController.isValidEcuadorianId("9999999999"));
+        assertFalse(CustomerController.isValidEcuadorianId("1710034069"));
+        assertFalse(CustomerController.isValidEcuadorianId("9910034065"));
+
+        InMemoryDAO<Customer> customerDAO = new InMemoryDAO<>(Customer::getCustomerId);
+        OrderDAO orderDAO = new OrderDAO(true);
+        CustomerController customerController = new CustomerController(customerDAO, orderDAO);
+
+        customerController.ensureFinalConsumer();
+        assertThrows(IllegalArgumentException.class, () -> customerController.delete("C-CF"));
+
+        customerController.create("C-001", "María Pérez", "0984281659", "1710034065", "Tumbaco", "1995-08-20");
+        assertThrows(IllegalArgumentException.class, () ->
+                customerController.create("C-002", "Duplicado", "0984281658", "1710034065", "Quito", ""));
+
+        orderDAO.create(new WorkOrder("WO-200", "María Pérez", "Tarjetas", 1, 20.00, 20.00, 10.00, "WAITING", "2026-12-03"));
+        assertThrows(IllegalArgumentException.class, () -> customerController.delete("C-001"));
+    }
+
+    @Test
+    void volumeDiscountsCashExpenseLimitAndCategoryIntegrity() {
+        InMemoryDAO<Category> categoryDAO = new InMemoryDAO<>(Category::getCategoryId);
+        InMemoryDAO<CatalogItem> catalogDAO = new InMemoryDAO<>(CatalogItem::getId);
+        CategoryController categoryController = new CategoryController(categoryDAO, catalogDAO);
+        CatalogController catalogController = new CatalogController(catalogDAO);
+
+        categoryController.create("CAT-001", "Impresión Digital", "Volantes y tarjetas");
+        assertThrows(IllegalArgumentException.class, () ->
+                categoryController.create("CAT-002", "Impresión Digital", "Duplicada"));
+
+        catalogController.create("IT-001", "Tarjetas", "Full color", "20.00", "Producto", "Impresión Digital");
+        assertThrows(IllegalArgumentException.class, () -> categoryController.delete("CAT-001"));
+
+        assertEquals(20.00, catalogController.calculateVolumeUnitPrice("Tarjetas", 1), 0.001);
+        assertEquals(19.00, catalogController.calculateVolumeUnitPrice("Tarjetas", 5), 0.001);
+        assertEquals(18.00, catalogController.calculateVolumeUnitPrice("Tarjetas", 10), 0.001);
+        assertEquals(17.00, catalogController.calculateVolumeUnitPrice("Tarjetas", 20), 0.001);
+
+        MovementController movementController = new MovementController(new MovementDAO(true));
+        movementController.create("CM-010", "Ingreso", "40.00", "Efectivo", "Base", "2026-12-03");
+        assertThrows(IllegalArgumentException.class, () ->
+                movementController.create("CM-011", "Egreso", "50.00", "Efectivo", "Sin fondos", "2026-12-03"));
+    }
+
+    @Test
+    void dashboardStatusCountsAndFiltersMatchSameDataset() {
+        OrderDAO orderDAO = new OrderDAO(true);
+        MovementController movementController = new MovementController(new MovementDAO(true));
+        OrderController orderController = new OrderController(orderDAO, movementController);
+
+        orderController.create("WO-301", "A", "Item", "1", "10.00", "10.00", "En proceso", "2026-12-03");
+        orderController.create("WO-302", "B", "Item", "1", "10.00", "10.00", "En proceso", "2026-12-03");
+        orderController.create("WO-303", "C", "Item", "1", "10.00", "10.00", "En proceso", "2026-12-03");
+        orderController.create("WO-304", "D", "Item", "1", "10.00", "0.00", "Entregado", "2026-12-03");
+
+        Map<String, Integer> counts = orderController.countByStatus();
+        assertEquals(3, counts.get("IN_PROGRESS"));
+        assertEquals(3, orderController.findByStatus("En proceso").size());
+        assertEquals(1, counts.get("DELIVERED"));
+        assertEquals(1, movementController.findAll().size());
+    }
+
+    @Test
+    void validationAndLabelsWorkCorrectly() {
+        assertEquals("Pendiente", DisplayLabels.orderStatusToSpanish("WAITING"));
+        assertEquals("Aprobado", DisplayLabels.orderStatusToSpanish("APPROVED"));
+        assertEquals("En proceso", DisplayLabels.orderStatusToSpanish("IN_PROGRESS"));
+        assertEquals("Finalizado", DisplayLabels.orderStatusToSpanish("COMPLETED"));
+        assertEquals("Entregado", DisplayLabels.orderStatusToSpanish("DELIVERED"));
+        assertEquals(10.50, Validation.requirePositiveDouble("10,50", "Precio"), 0.001);
+        assertEquals(50.00, MoneyUtils.add(30.00, 20.00), 0.001);
+    }
+
+    private static class InMemoryDAO<T> implements IGenericDAO<T> {
+
+        private final java.util.function.Function<T, String> idExtractor;
+        private final List<T> items = new ArrayList<>();
+
+        private InMemoryDAO(java.util.function.Function<T, String> idExtractor) {
+            this.idExtractor = idExtractor;
+        }
+
+        @Override
+        public void create(T entity) {
+            delete(idExtractor.apply(entity));
+            items.add(entity);
+        }
+
+        @Override
+        public List<T> findAll() {
+            return new ArrayList<>(items);
+        }
+
+        @Override
+        public T findById(String id) {
+            for (T item : items) {
+                if (idExtractor.apply(item).equalsIgnoreCase(id)) {
+                    return item;
+                }
+            }
+            return null;
+        }
+
+        @Override
+        public void update(T entity) {
+            create(entity);
+        }
+
+        @Override
+        public boolean delete(String id) {
+            return items.removeIf(item -> idExtractor.apply(item).equalsIgnoreCase(id));
+        }
+    }
+}

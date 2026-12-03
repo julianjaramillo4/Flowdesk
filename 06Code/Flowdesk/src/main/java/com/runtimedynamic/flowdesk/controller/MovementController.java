@@ -1,8 +1,10 @@
 package com.runtimedynamic.flowdesk.controller;
 
+import com.runtimedynamic.flowdesk.dao.IGenericDAO;
 import com.runtimedynamic.flowdesk.dao.MovementDAO;
 import com.runtimedynamic.flowdesk.model.CashMovement;
 import com.runtimedynamic.flowdesk.utils.DisplayLabels;
+import com.runtimedynamic.flowdesk.utils.MoneyUtils;
 import com.runtimedynamic.flowdesk.utils.Validation;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -10,7 +12,15 @@ import java.util.List;
 
 public class MovementController {
 
-    private final MovementDAO dao = new MovementDAO();
+    private final IGenericDAO<CashMovement> dao;
+
+    public MovementController() {
+        this(new MovementDAO());
+    }
+
+    public MovementController(IGenericDAO<CashMovement> dao) {
+        this.dao = dao;
+    }
 
     public void create(String movementId, String typeLabel, String amountText, String methodLabel, String reason, String dateText) {
         CashMovement movement = buildMovement(movementId, typeLabel, amountText, methodLabel, reason, dateText);
@@ -21,14 +31,69 @@ public class MovementController {
     }
 
     public void update(String movementId, String typeLabel, String amountText, String methodLabel, String reason, String dateText) {
-        dao.update(buildMovement(movementId, typeLabel, amountText, methodLabel, reason, dateText));
+        CashMovement updated = buildMovement(movementId, typeLabel, amountText, methodLabel, reason, dateText);
+        CashMovement existing = dao.findById(updated.getMovementId());
+        if (existing != null) {
+            updated.setReferenceOrderId(existing.getReferenceOrderId());
+            updated.setReferencePaymentId(existing.getReferencePaymentId());
+            if ("EXPENSE".equalsIgnoreCase(updated.getType())) {
+                double availableWithoutExisting = getCashBalance();
+                if ("EXPENSE".equalsIgnoreCase(existing.getType())) {
+                    availableWithoutExisting = MoneyUtils.add(availableWithoutExisting, existing.getAmount());
+                } else {
+                    availableWithoutExisting = MoneyUtils.subtract(availableWithoutExisting, existing.getAmount());
+                }
+                if (updated.getAmount() > availableWithoutExisting) {
+                    throw new IllegalArgumentException("Saldo insuficiente en caja para actualizar este egreso (Disponible: $" + String.format("%.2f", availableWithoutExisting) + ").");
+                }
+            }
+        }
+        dao.update(updated);
     }
 
     public void registerAutomaticIncome(double amount, String methodCode, String reason, String date) {
         if (amount <= 0) {
             return;
         }
-        dao.create(new CashMovement(nextId(), "INCOME", amount, methodCode, reason, date));
+        dao.create(new CashMovement(nextId(), "INCOME", MoneyUtils.round(amount), methodCode, reason, date));
+    }
+
+    public CashMovement registerOrderPaymentIncome(
+            String orderId,
+            String paymentId,
+            double amount,
+            String methodCode,
+            String reason,
+            String date) {
+        if (amount <= 0) {
+            throw new IllegalArgumentException("El monto del pago debe ser mayor a cero.");
+        }
+        if (paymentId != null && !paymentId.isBlank() && existsByPaymentId(paymentId)) {
+            throw new IllegalArgumentException("Ese pago ya generó un ingreso en caja.");
+        }
+        CashMovement movement = new CashMovement(
+                nextId(),
+                "INCOME",
+                MoneyUtils.round(amount),
+                methodCode,
+                reason,
+                date,
+                orderId,
+                paymentId);
+        dao.create(movement);
+        return movement;
+    }
+
+    public boolean existsByPaymentId(String paymentId) {
+        if (paymentId == null || paymentId.isBlank()) {
+            return false;
+        }
+        for (CashMovement m : findAll()) {
+            if (paymentId.equalsIgnoreCase(m.getReferencePaymentId())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public boolean delete(String movementId) {
@@ -37,6 +102,23 @@ public class MovementController {
 
     public List<CashMovement> findAll() {
         return dao.findAll();
+    }
+
+    public List<CashMovement> findByDateRange(LocalDate startDate, LocalDate endDate) {
+        if (startDate == null || endDate == null) {
+            throw new IllegalArgumentException("Seleccione las fechas de inicio y fin del rango.");
+        }
+        if (startDate.isAfter(endDate)) {
+            throw new IllegalArgumentException("La fecha de inicio no puede ser posterior a la fecha de fin.");
+        }
+        List<CashMovement> filtered = new ArrayList<>();
+        for (CashMovement movement : findAll()) {
+            LocalDate date = MoneyUtils.tryParseIsoDate(movement.getDate());
+            if (date != null && !date.isBefore(startDate) && !date.isAfter(endDate)) {
+                filtered.add(movement);
+            }
+        }
+        return filtered;
     }
 
     public List<CashMovement> search(String query) {
@@ -49,8 +131,9 @@ public class MovementController {
             String spanishType = DisplayLabels.movementTypeToSpanish(movement.getType()).toLowerCase();
             String spanishMethod = DisplayLabels.paymentMethodToSpanish(movement.getPaymentMethod()).toLowerCase();
             if (movement.getMovementId().toLowerCase().contains(lower)
-                    || spanishType.contains(lower)
                     || movement.getReason().toLowerCase().contains(lower)
+                    || movement.getReferenceOrderId().toLowerCase().contains(lower)
+                    || spanishType.contains(lower)
                     || spanishMethod.contains(lower)) {
                 result.add(movement);
             }
@@ -59,33 +142,45 @@ public class MovementController {
     }
 
     public double getTotalIncome() {
-        double sum = 0;
-        for (CashMovement movement : findAll()) {
-            if ("INCOME".equalsIgnoreCase(movement.getType())) {
-                sum += movement.getAmount();
+        return getTotalIncome(findAll());
+    }
+
+    public double getTotalIncome(List<CashMovement> list) {
+        double sum = 0.0;
+        for (CashMovement m : list) {
+            if ("INCOME".equalsIgnoreCase(m.getType())) {
+                sum = MoneyUtils.add(sum, m.getAmount());
             }
         }
         return sum;
     }
 
     public double getTotalExpense() {
-        double sum = 0;
-        for (CashMovement movement : findAll()) {
-            if ("EXPENSE".equalsIgnoreCase(movement.getType())) {
-                sum += movement.getAmount();
+        return getTotalExpense(findAll());
+    }
+
+    public double getTotalExpense(List<CashMovement> list) {
+        double sum = 0.0;
+        for (CashMovement m : list) {
+            if ("EXPENSE".equalsIgnoreCase(m.getType())) {
+                sum = MoneyUtils.add(sum, m.getAmount());
             }
         }
         return sum;
     }
 
     public double getCashBalance() {
-        return getTotalIncome() - getTotalExpense();
+        return getBalance(findAll());
+    }
+
+    public double getBalance(List<CashMovement> list) {
+        return MoneyUtils.subtract(getTotalIncome(list), getTotalExpense(list));
     }
 
     public String nextId() {
         int max = 0;
         for (CashMovement movement : findAll()) {
-            String digits = movement.getMovementId().replaceAll("\D+", "");
+            String digits = movement.getMovementId().replaceAll("\\D+", "");
             if (!digits.isEmpty() && digits.length() <= 6) {
                 max = Math.max(max, Integer.parseInt(digits));
             }
@@ -96,13 +191,11 @@ public class MovementController {
     private CashMovement buildMovement(String movementId, String typeLabel, String amountText, String methodLabel, String reason, String dateText) {
         String id = Validation.requireText(movementId, "ID de movimiento");
         String typeCode = DisplayLabels.movementTypeToCode(Validation.requireText(typeLabel, "Tipo"));
-        double amount = Validation.requirePositiveDouble(amountText, "Monto");
+        double amount = MoneyUtils.round(Validation.requirePositiveDouble(amountText, "Monto"));
         String methodCode = DisplayLabels.paymentMethodToCode(Validation.requireText(methodLabel, "Método de pago"));
         String cleanReason = Validation.requireText(reason, "Concepto");
         String cleanDate = (dateText == null || dateText.isBlank()) ? LocalDate.now().toString() : dateText.trim();
-        if (!cleanDate.matches("\d{4}-\d{2}-\d{2}")) {
-            throw new IllegalArgumentException("La fecha debe tener formato AAAA-MM-DD (Ej: 2026-12-02) o elíjala en el Calendario.");
-        }
+        MoneyUtils.parseIsoDate(cleanDate, "Fecha");
         return new CashMovement(id, typeCode, amount, methodCode, cleanReason, cleanDate);
     }
 }

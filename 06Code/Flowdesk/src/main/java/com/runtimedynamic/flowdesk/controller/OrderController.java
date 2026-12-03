@@ -1,45 +1,184 @@
 package com.runtimedynamic.flowdesk.controller;
 
+import com.runtimedynamic.flowdesk.dao.IGenericDAO;
 import com.runtimedynamic.flowdesk.dao.OrderDAO;
+import com.runtimedynamic.flowdesk.model.OrderDetail;
+import com.runtimedynamic.flowdesk.model.OrderPayment;
 import com.runtimedynamic.flowdesk.model.WorkOrder;
 import com.runtimedynamic.flowdesk.utils.DisplayLabels;
+import com.runtimedynamic.flowdesk.utils.MoneyUtils;
 import com.runtimedynamic.flowdesk.utils.Validation;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 public class OrderController {
 
-    private final OrderDAO dao = new OrderDAO();
-    private final MovementController movementController = new MovementController();
+    private final IGenericDAO<WorkOrder> dao;
+    private final MovementController movementController;
+
+    public OrderController() {
+        this(new OrderDAO(), new MovementController());
+    }
+
+    public OrderController(IGenericDAO<WorkOrder> dao, MovementController movementController) {
+        this.dao = dao;
+        this.movementController = movementController;
+    }
 
     public void create(String orderId, String customerName, String itemName, String qtyText, String unitPriceText, String balanceText, String statusLabel, String dateText) {
-        WorkOrder order = buildOrder(orderId, customerName, itemName, qtyText, unitPriceText, balanceText, statusLabel, dateText);
-        dao.create(order);
-        double paidAdvance = Math.round((order.getTotal() - order.getBalance()) * 100.0) / 100.0;
-        if (paidAdvance > 0) {
-            movementController.registerAutomaticIncome(
-                    paidAdvance,
-                    "CASH",
-                    "Abono inicial Orden " + order.getOrderId() + " - " + order.getCustomerName(),
-                    order.getDate());
+        WorkOrder order = buildOrder(orderId, customerName, itemName, qtyText, unitPriceText, balanceText, statusLabel, dateText, false);
+        persistNewOrderWithInitialAdvance(order, "CASH");
+    }
+
+    public void createWithDetails(
+            String orderId,
+            String customerName,
+            List<OrderDetail> details,
+            String balanceText,
+            String statusLabel,
+            String dateText,
+            String paymentMethodLabel) {
+        if (details == null || details.isEmpty()) {
+            throw new IllegalArgumentException("Agregue al menos un producto o servicio a la orden.");
         }
+        String id = Validation.requireText(orderId, "ID de orden");
+        String customer = Validation.requireText(customerName, "Cliente");
+        double total = 0.0;
+        int totalQty = 0;
+        for (OrderDetail detail : details) {
+            if (detail == null || detail.getItemName() == null || detail.getItemName().isBlank()) {
+                throw new IllegalArgumentException("Cada detalle debe tener un producto o servicio válido.");
+            }
+            if (detail.getQuantity() <= 0 || detail.getUnitPrice() <= 0) {
+                throw new IllegalArgumentException("Cantidad y precio unitario deben ser mayores a cero.");
+            }
+            total = MoneyUtils.add(total, detail.calculateSubtotal());
+            totalQty += detail.getQuantity();
+        }
+        double balance = (balanceText == null || balanceText.isBlank())
+                ? total
+                : MoneyUtils.round(Validation.requireNonNegativeDouble(balanceText, "Saldo pendiente"));
+        if (balance > total) {
+            throw new IllegalArgumentException("El saldo pendiente ($" + String.format("%.2f", balance) + ") no puede ser mayor al total ($" + String.format("%.2f", total) + ").");
+        }
+        String statusCode = DisplayLabels.orderStatusToCode(Validation.requireText(statusLabel, "Estado"));
+        if ("DELIVERED".equalsIgnoreCase(statusCode) && balance > 0.009) {
+            throw new IllegalArgumentException("No se puede marcar como ENTREGADO una orden con saldo pendiente ($" + String.format("%.2f", balance) + ").");
+        }
+        String cleanDate = (dateText == null || dateText.isBlank()) ? LocalDate.now().toString() : dateText.trim();
+        MoneyUtils.parseIsoDate(cleanDate, "Fecha");
+        OrderDetail first = details.get(0);
+        String summaryName = details.size() == 1 ? first.getItemName() : buildSummaryLabel(details);
+        double effectiveUnit = details.size() == 1 ? first.getUnitPrice() : total;
+        int effectiveQty = details.size() == 1 ? first.getQuantity() : totalQty;
+        WorkOrder order = new WorkOrder(id, customer, summaryName, effectiveQty, effectiveUnit, total, balance, statusCode, cleanDate, details, null);
+        String methodCode = DisplayLabels.paymentMethodToCode(paymentMethodLabel == null ? "Efectivo" : paymentMethodLabel);
+        persistNewOrderWithInitialAdvance(order, methodCode);
     }
 
     public void update(String orderId, String customerName, String itemName, String qtyText, String unitPriceText, String balanceText, String statusLabel, String dateText) {
-        WorkOrder existing = dao.findById(Validation.requireText(orderId, "ID de orden"));
-        WorkOrder updated = buildOrder(orderId, customerName, itemName, qtyText, unitPriceText, balanceText, statusLabel, dateText);
-        dao.update(updated);
+        update(orderId, customerName, itemName, qtyText, unitPriceText, balanceText, statusLabel, dateText, false);
+    }
+
+    public void update(
+            String orderId,
+            String customerName,
+            String itemName,
+            String qtyText,
+            String unitPriceText,
+            String balanceText,
+            String statusLabel,
+            String dateText,
+            boolean allowCreditDelivery) {
+        String id = Validation.requireText(orderId, "ID de orden");
+        WorkOrder existing = dao.findById(id);
+        WorkOrder updated = buildOrder(id, customerName, itemName, qtyText, unitPriceText, balanceText, statusLabel, dateText, allowCreditDelivery);
         if (existing != null) {
-            double additionalPayment = Math.round((existing.getBalance() - updated.getBalance()) * 100.0) / 100.0;
-            if (additionalPayment > 0) {
-                movementController.registerAutomaticIncome(
+            updated.setPayments(existing.getPayments());
+            if (existing.getDetails().size() > 1 && updated.getItemName().equals(existing.getItemName())) {
+                updated.setDetails(existing.getDetails());
+            }
+        }
+        double additionalPayment = existing == null ? 0.0 : MoneyUtils.subtract(existing.getBalance(), updated.getBalance());
+        if (additionalPayment > 0.009) {
+            String payId = nextPaymentId(updated);
+            String today = LocalDate.now().toString();
+            updated.addPayment(new OrderPayment(payId, updated.getOrderId(), additionalPayment, "CASH", today));
+            dao.update(updated);
+            try {
+                movementController.registerOrderPaymentIncome(
+                        updated.getOrderId(),
+                        payId,
                         additionalPayment,
                         "CASH",
                         "Pago / Cancelación Orden " + updated.getOrderId() + " - " + updated.getCustomerName(),
-                        LocalDate.now().toString());
+                        today);
+            } catch (RuntimeException ex) {
+                dao.update(existing);
+                throw ex;
             }
+        } else {
+            dao.update(updated);
         }
+    }
+
+    public WorkOrder updateStatus(String orderId, String statusLabel, boolean allowCreditDelivery) {
+        String id = Validation.requireText(orderId, "ID de orden");
+        WorkOrder existing = dao.findById(id);
+        if (existing == null) {
+            throw new IllegalArgumentException("No se encontró la orden " + id + ".");
+        }
+        String statusCode = DisplayLabels.orderStatusToCode(Validation.requireText(statusLabel, "Estado"));
+        if (!allowCreditDelivery && "DELIVERED".equalsIgnoreCase(statusCode) && existing.getBalance() > 0.009) {
+            throw new IllegalArgumentException("No se puede marcar como ENTREGADO una orden con saldo pendiente ($" + String.format("%.2f", existing.getBalance()) + ").");
+        }
+        WorkOrder updated = existing.copy();
+        updated.setStatus(statusCode);
+        dao.update(updated);
+        return updated;
+    }
+
+    public OrderPayment registerPayment(String orderId, String amountText, String methodLabel, String dateText) {
+        String id = Validation.requireText(orderId, "ID de orden");
+        WorkOrder existing = dao.findById(id);
+        if (existing == null) {
+            throw new IllegalArgumentException("No se encontró la orden " + id + ".");
+        }
+        if (existing.getBalance() <= 0.009) {
+            throw new IllegalArgumentException("La orden " + id + " ya está pagada en su totalidad.");
+        }
+        double amount = MoneyUtils.round(Validation.requirePositiveDouble(amountText, "Monto del abono"));
+        if (amount > existing.getBalance()) {
+            throw new IllegalArgumentException("El abono ($" + String.format("%.2f", amount) + ") supera el saldo pendiente ($" + String.format("%.2f", existing.getBalance()) + ").");
+        }
+        String methodCode = DisplayLabels.paymentMethodToCode(Validation.requireText(methodLabel, "Método de pago"));
+        String cleanDate = (dateText == null || dateText.isBlank()) ? LocalDate.now().toString() : dateText.trim();
+        MoneyUtils.parseIsoDate(cleanDate, "Fecha");
+
+        WorkOrder snapshot = existing.copy();
+        WorkOrder updated = existing.copy();
+        String paymentId = nextPaymentId(updated);
+        OrderPayment payment = new OrderPayment(paymentId, updated.getOrderId(), amount, methodCode, cleanDate);
+        updated.setBalance(MoneyUtils.subtract(updated.getBalance(), amount));
+        updated.addPayment(payment);
+
+        dao.update(updated);
+        try {
+            movementController.registerOrderPaymentIncome(
+                    updated.getOrderId(),
+                    paymentId,
+                    amount,
+                    methodCode,
+                    "Abono Orden " + updated.getOrderId() + " - " + updated.getCustomerName(),
+                    cleanDate);
+        } catch (RuntimeException ex) {
+            dao.update(snapshot);
+            throw ex;
+        }
+        return payment;
     }
 
     public boolean delete(String orderId) {
@@ -51,8 +190,74 @@ public class OrderController {
         return dao.delete(id);
     }
 
+    public WorkOrder findById(String orderId) {
+        if (orderId == null || orderId.isBlank()) {
+            return null;
+        }
+        return dao.findById(orderId.trim());
+    }
+
     public List<WorkOrder> findAll() {
         return dao.findAll();
+    }
+
+    public List<WorkOrder> findPendingDebtOrders() {
+        List<WorkOrder> result = new ArrayList<>();
+        for (WorkOrder order : findAll()) {
+            if (order.getBalance() > 0.009) {
+                result.add(order);
+            }
+        }
+        return result;
+    }
+
+    public Map<String, Integer> countByStatus() {
+        return countByStatus(findAll());
+    }
+
+    public Map<String, Integer> countByStatus(List<WorkOrder> orders) {
+        Map<String, Integer> counts = new LinkedHashMap<>();
+        counts.put("WAITING", 0);
+        counts.put("APPROVED", 0);
+        counts.put("IN_PROGRESS", 0);
+        counts.put("COMPLETED", 0);
+        counts.put("DELIVERED", 0);
+        for (WorkOrder order : orders) {
+            String normalized = normalizeStatusCode(order.getStatus());
+            counts.put(normalized, counts.getOrDefault(normalized, 0) + 1);
+        }
+        return counts;
+    }
+
+    public List<WorkOrder> findByStatus(String statusLabelOrCode) {
+        if (statusLabelOrCode == null || statusLabelOrCode.isBlank() || statusLabelOrCode.trim().equalsIgnoreCase("TODOS")) {
+            return findAll();
+        }
+        String target = normalizeStatusCode(DisplayLabels.orderStatusToCode(statusLabelOrCode));
+        List<WorkOrder> result = new ArrayList<>();
+        for (WorkOrder order : findAll()) {
+            if (normalizeStatusCode(order.getStatus()).equals(target)) {
+                result.add(order);
+            }
+        }
+        return result;
+    }
+
+    public List<WorkOrder> findByDateRange(LocalDate startDate, LocalDate endDate) {
+        if (startDate == null || endDate == null) {
+            throw new IllegalArgumentException("Seleccione las fechas de inicio y fin del rango.");
+        }
+        if (startDate.isAfter(endDate)) {
+            throw new IllegalArgumentException("La fecha de inicio no puede ser posterior a la fecha de fin.");
+        }
+        List<WorkOrder> result = new ArrayList<>();
+        for (WorkOrder order : findAll()) {
+            LocalDate date = MoneyUtils.tryParseIsoDate(order.getDate());
+            if (date != null && !date.isBefore(startDate) && !date.isAfter(endDate)) {
+                result.add(order);
+            }
+        }
+        return result;
     }
 
     public List<WorkOrder> search(String query) {
@@ -66,6 +271,7 @@ public class OrderController {
             if (order.getOrderId().toLowerCase().contains(lower)
                     || order.getCustomerName().toLowerCase().contains(lower)
                     || order.getItemName().toLowerCase().contains(lower)
+                    || order.getItemsSummary().toLowerCase().contains(lower)
                     || spanishStatus.contains(lower)) {
                 result.add(order);
             }
@@ -74,17 +280,25 @@ public class OrderController {
     }
 
     public double getTotalBilled() {
-        double sum = 0;
-        for (WorkOrder order : findAll()) {
-            sum += order.getTotal();
+        return getTotalBilled(findAll());
+    }
+
+    public double getTotalBilled(List<WorkOrder> list) {
+        double sum = 0.0;
+        for (WorkOrder order : list) {
+            sum = MoneyUtils.add(sum, order.getTotal());
         }
         return sum;
     }
 
     public double getTotalPendingBalance() {
-        double sum = 0;
-        for (WorkOrder order : findAll()) {
-            sum += order.getBalance();
+        return getTotalPendingBalance(findAll());
+    }
+
+    public double getTotalPendingBalance(List<WorkOrder> list) {
+        double sum = 0.0;
+        for (WorkOrder order : list) {
+            sum = MoneyUtils.add(sum, order.getBalance());
         }
         return sum;
     }
@@ -92,7 +306,7 @@ public class OrderController {
     public String nextId() {
         int max = 0;
         for (WorkOrder order : findAll()) {
-            String digits = order.getOrderId().replaceAll("\D+", "");
+            String digits = order.getOrderId().replaceAll("\\D+", "");
             if (!digits.isEmpty()) {
                 max = Math.max(max, Integer.parseInt(digits));
             }
@@ -100,27 +314,87 @@ public class OrderController {
         return "WO-" + String.format("%03d", max + 1);
     }
 
-    private WorkOrder buildOrder(String orderId, String customerName, String itemName, String qtyText, String unitPriceText, String balanceText, String statusLabel, String dateText) {
+    private void persistNewOrderWithInitialAdvance(WorkOrder order, String methodCode) {
+        double paidAdvance = MoneyUtils.subtract(order.getTotal(), order.getBalance());
+        if (paidAdvance > 0.009) {
+            String payId = "PAY-" + order.getOrderId() + "-01";
+            order.addPayment(new OrderPayment(payId, order.getOrderId(), paidAdvance, methodCode, order.getDate()));
+            dao.create(order);
+            try {
+                movementController.registerOrderPaymentIncome(
+                        order.getOrderId(),
+                        payId,
+                        paidAdvance,
+                        methodCode,
+                        "Abono inicial Orden " + order.getOrderId() + " - " + order.getCustomerName(),
+                        order.getDate());
+            } catch (RuntimeException ex) {
+                dao.delete(order.getOrderId());
+                throw ex;
+            }
+        } else {
+            dao.create(order);
+        }
+    }
+
+    private String nextPaymentId(WorkOrder order) {
+        int next = order.getPayments().size() + 1;
+        return "PAY-" + order.getOrderId() + "-" + String.format("%02d", next);
+    }
+
+    private String buildSummaryLabel(List<OrderDetail> details) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < details.size(); i++) {
+            OrderDetail d = details.get(i);
+            if (i > 0) {
+                sb.append(" + ");
+            }
+            sb.append(d.getItemName()).append(" (x").append(d.getQuantity()).append(")");
+        }
+        return sb.toString();
+    }
+
+    private String normalizeStatusCode(String code) {
+        if (code == null) {
+            return "WAITING";
+        }
+        return switch (code.trim().toUpperCase()) {
+            case "APPROVED" -> "APPROVED";
+            case "IN_PROGRESS" -> "IN_PROGRESS";
+            case "READY", "COMPLETED" -> "COMPLETED";
+            case "DELIVERED" -> "DELIVERED";
+            default -> "WAITING";
+        };
+    }
+
+    private WorkOrder buildOrder(
+            String orderId,
+            String customerName,
+            String itemName,
+            String qtyText,
+            String unitPriceText,
+            String balanceText,
+            String statusLabel,
+            String dateText,
+            boolean allowCreditDelivery) {
         String id = Validation.requireText(orderId, "ID de orden");
         String customer = Validation.requireText(customerName, "Cliente");
         String item = Validation.requireText(itemName, "Producto / Servicio");
         int quantity = Validation.requirePositiveInt(qtyText, "Cantidad");
-        double unitPrice = Validation.requirePositiveDouble(unitPriceText, "Precio unitario");
-        double total = Math.round(quantity * unitPrice * 100.0) / 100.0;
+        double unitPrice = MoneyUtils.round(Validation.requirePositiveDouble(unitPriceText, "Precio unitario"));
+        double total = MoneyUtils.multiply(quantity, unitPrice);
         double balance = (balanceText == null || balanceText.isBlank())
                 ? total
-                : Validation.requireNonNegativeDouble(balanceText, "Saldo pendiente");
+                : MoneyUtils.round(Validation.requireNonNegativeDouble(balanceText, "Saldo pendiente"));
         if (balance > total) {
             throw new IllegalArgumentException("El saldo pendiente ($" + String.format("%.2f", balance) + ") no puede ser mayor al total ($" + String.format("%.2f", total) + ").");
         }
         String statusCode = DisplayLabels.orderStatusToCode(Validation.requireText(statusLabel, "Estado"));
-        if ("DELIVERED".equalsIgnoreCase(statusCode) && balance > 0.009) {
+        if (!allowCreditDelivery && "DELIVERED".equalsIgnoreCase(statusCode) && balance > 0.009) {
             throw new IllegalArgumentException("No se puede marcar como ENTREGADO una orden con saldo pendiente ($" + String.format("%.2f", balance) + ").");
         }
         String cleanDate = (dateText == null || dateText.isBlank()) ? LocalDate.now().toString() : dateText.trim();
-        if (!cleanDate.matches("\d{4}-\d{2}-\d{2}")) {
-            throw new IllegalArgumentException("La fecha debe tener formato AAAA-MM-DD (Ej: 2026-12-02) o elíjala en el Calendario.");
-        }
+        MoneyUtils.parseIsoDate(cleanDate, "Fecha");
         return new WorkOrder(id, customer, item, quantity, unitPrice, total, balance, statusCode, cleanDate);
     }
 }

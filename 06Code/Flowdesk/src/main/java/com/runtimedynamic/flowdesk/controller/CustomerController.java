@@ -1,17 +1,28 @@
 package com.runtimedynamic.flowdesk.controller;
 
 import com.runtimedynamic.flowdesk.dao.CustomerDAO;
+import com.runtimedynamic.flowdesk.dao.IGenericDAO;
 import com.runtimedynamic.flowdesk.dao.OrderDAO;
 import com.runtimedynamic.flowdesk.model.Customer;
 import com.runtimedynamic.flowdesk.model.WorkOrder;
+import com.runtimedynamic.flowdesk.utils.MoneyUtils;
 import com.runtimedynamic.flowdesk.utils.Validation;
 import java.util.ArrayList;
 import java.util.List;
 
 public class CustomerController {
 
-    private final CustomerDAO dao = new CustomerDAO();
-    private final OrderDAO orderDAO = new OrderDAO();
+    private final IGenericDAO<Customer> dao;
+    private final IGenericDAO<WorkOrder> orderDAO;
+
+    public CustomerController() {
+        this(new CustomerDAO(), new OrderDAO());
+    }
+
+    public CustomerController(IGenericDAO<Customer> dao, IGenericDAO<WorkOrder> orderDAO) {
+        this.dao = dao;
+        this.orderDAO = orderDAO;
+    }
 
     public void create(String customerId, String name, String phone, String idNumber, String address, String birthDate) {
         String id = Validation.requireText(customerId, "ID");
@@ -32,9 +43,9 @@ public class CustomerController {
         if (existing != null) {
             return existing;
         }
-        Customer finalConsumer = new Customer("C-CF", "Consumidor Final", "0999999999", "9999999999", "Tumbaco", "2000-01-01");
-        dao.create(finalConsumer);
-        return finalConsumer;
+        Customer cf = new Customer("C-CF", "Consumidor Final", "0000000000", "9999999999", "Tumbaco", "");
+        dao.create(cf);
+        return cf;
     }
 
     public boolean delete(String customerId) {
@@ -45,7 +56,7 @@ public class CustomerController {
         Customer target = dao.findById(id);
         if (target != null) {
             for (WorkOrder order : orderDAO.findAll()) {
-                if (order.getCustomerName().equalsIgnoreCase(target.getName()) && order.getBalance() > 0) {
+                if (order.getCustomerName().equalsIgnoreCase(target.getName()) && order.getBalance() > 0.009) {
                     throw new IllegalArgumentException("No se puede eliminar el cliente porque tiene órdenes con saldo pendiente.");
                 }
             }
@@ -77,7 +88,7 @@ public class CustomerController {
     public String nextId() {
         int max = 0;
         for (Customer customer : findAll()) {
-            String digits = customer.getCustomerId().replaceAll("\D+", "");
+            String digits = customer.getCustomerId().replaceAll("\\D+", "");
             if (!digits.isEmpty()) {
                 max = Math.max(max, Integer.parseInt(digits));
             }
@@ -85,39 +96,13 @@ public class CustomerController {
         return "C-" + String.format("%03d", max + 1);
     }
 
-    private void ensureUniqueIdNumber(String idNumber, String currentId) {
+    public static boolean isValidEcuadorianId(String idNumber) {
+        if (idNumber == null || !idNumber.matches("\\d{10}|\\d{13}")) {
+            return false;
+        }
         if ("9999999999".equals(idNumber)) {
-            return;
+            return true;
         }
-        for (Customer c : findAll()) {
-            if (!c.getCustomerId().equalsIgnoreCase(currentId) && c.getIdNumber().equals(idNumber)) {
-                throw new IllegalArgumentException("Ya existe un cliente registrado con esa Cédula / RUC.");
-            }
-        }
-    }
-
-    private Customer buildValidCustomer(String id, String name, String phone, String idNumber, String address, String birthDate) {
-        String cleanName = Validation.requireText(name, "Nombre completo");
-        String cleanPhone = Validation.requireText(phone, "Teléfono");
-        String cleanIdNumber = Validation.requireText(idNumber, "Cédula / RUC");
-        String cleanAddress = Validation.requireText(address, "Dirección");
-        String cleanBirth = birthDate == null ? "" : birthDate.trim();
-        if (!cleanPhone.matches("\d{7,10}")) {
-            throw new IllegalArgumentException("El teléfono debe tener entre 7 y 10 dígitos numéricos (Ej: 0984281659).");
-        }
-        if (!cleanIdNumber.matches("\d{10}|\d{13}")) {
-            throw new IllegalArgumentException("La cédula debe tener 10 dígitos o el RUC 13 dígitos (Ej: 1712345678).");
-        }
-        if (!"9999999999".equals(cleanIdNumber) && !isValidEcuadorianId(cleanIdNumber)) {
-            throw new IllegalArgumentException("La Cédula o RUC ingresado no cumple el dígito verificador ecuatoriano.");
-        }
-        if (!cleanBirth.isEmpty() && !cleanBirth.matches("\d{4}-\d{2}-\d{2}")) {
-            throw new IllegalArgumentException("La fecha debe tener formato AAAA-MM-DD (Ej: 1995-08-20) o elíjala en el Calendario.");
-        }
-        return new Customer(id, cleanName, cleanPhone, cleanIdNumber, cleanAddress, cleanBirth);
-    }
-
-    private boolean isValidEcuadorianId(String idNumber) {
         if (idNumber.length() == 13 && !idNumber.endsWith("001")) {
             return false;
         }
@@ -143,5 +128,37 @@ public class CustomerController {
             return verifier == Character.getNumericValue(idNumber.charAt(9));
         }
         return true;
+    }
+
+    private void ensureUniqueIdNumber(String idNumber, String currentId) {
+        if ("9999999999".equals(idNumber)) {
+            return;
+        }
+        for (Customer c : findAll()) {
+            if (!c.getCustomerId().equalsIgnoreCase(currentId) && c.getIdNumber().equals(idNumber)) {
+                throw new IllegalArgumentException("Ya existe un cliente registrado con esa Cédula / RUC.");
+            }
+        }
+    }
+
+    private Customer buildValidCustomer(String id, String name, String phone, String idNumber, String address, String birthDate) {
+        String cleanName = Validation.requireText(name, "Nombre completo");
+        String cleanPhone = Validation.requireText(phone, "Teléfono");
+        String cleanIdNumber = Validation.requireText(idNumber, "Cédula / RUC");
+        String cleanAddress = Validation.requireText(address, "Dirección");
+        String cleanBirth = birthDate == null ? "" : birthDate.trim();
+        if (!cleanPhone.matches("\\d{7,10}")) {
+            throw new IllegalArgumentException("El teléfono debe tener entre 7 y 10 dígitos numéricos (Ej: 0984281659).");
+        }
+        if (!cleanIdNumber.matches("\\d{10}|\\d{13}")) {
+            throw new IllegalArgumentException("La cédula debe tener 10 dígitos o el RUC 13 dígitos (Ej: 1712345678).");
+        }
+        if (!"9999999999".equals(cleanIdNumber) && !isValidEcuadorianId(cleanIdNumber)) {
+            throw new IllegalArgumentException("La Cédula o RUC ingresado no cumple el dígito verificador ecuatoriano.");
+        }
+        if (!cleanBirth.isEmpty()) {
+            MoneyUtils.parseIsoDate(cleanBirth, "Fecha de nacimiento");
+        }
+        return new Customer(id, cleanName, cleanPhone, cleanIdNumber, cleanAddress, cleanBirth);
     }
 }

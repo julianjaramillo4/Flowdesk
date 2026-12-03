@@ -2,144 +2,261 @@ package com.runtimedynamic.flowdesk.view;
 
 import com.runtimedynamic.flowdesk.controller.AuthController;
 import com.runtimedynamic.flowdesk.utils.UiHelper;
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.Font;
-import java.awt.Frame;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import java.awt.Insets;
-import javax.swing.BorderFactory;
-import javax.swing.BoxLayout;
-import javax.swing.JButton;
-import javax.swing.JComboBox;
-import javax.swing.JDialog;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
-import javax.swing.JPasswordField;
-import javax.swing.JTextField;
 
-public class FrmRegisterUser extends JDialog {
+public class FrmRegisterUser extends javax.swing.JFrame {
 
     private final AuthController authController = new AuthController();
-    private final JTextField txtUsername = new JTextField(18);
-    private final JPasswordField txtPassword = new JPasswordField(18);
-    private final JComboBox<String> cmbRole = new JComboBox<>(new String[]{"Empleado", "Cajero", "Gerente", "Administrador"});
-    private final JPasswordField txtAdminPass = new JPasswordField(18);
-    private final JLabel lblStatus = new JLabel(" ");
 
-    public FrmRegisterUser(Frame owner) {
-        super(owner, "Crear Nuevo Usuario - FlowDesk", true);
-        setSize(450, 350);
-        setLocationRelativeTo(owner);
-        setResizable(false);
+    public FrmRegisterUser() {
+        initComponents();
+        UiHelper.setPlaceholder(txtNewUser, "Ej: cajero2", "Nombre del nuevo usuario");
+        UiHelper.configurePasswordDots(pwdNewPassword, pwdAdminPassword);
+        UiHelper.styleActionButtons(btnRegister, btnCancel);
+        UiHelper.attachChangeListener(this::updateRegisterButtonState, txtNewUser);
+        UiHelper.attachPasswordListener(this::updateRegisterButtonState, pwdNewPassword, pwdAdminPassword);
+        updateRegisterButtonState();
+    }
 
-        JPanel root = new JPanel(new BorderLayout());
-        root.setBackground(Color.WHITE);
+    private void updateRegisterButtonState() {
+        boolean ready = !UiHelper.getFieldValue(txtNewUser).isEmpty()
+                && pwdNewPassword.getPassword().length > 0
+                && pwdAdminPassword.getPassword().length > 0;
+        btnRegister.setEnabled(ready);
+    }
 
-        JPanel header = new JPanel();
-        header.setBackground(UiHelper.PRIMARY);
-        header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
-        header.setBorder(BorderFactory.createEmptyBorder(16, 22, 16, 22));
+    @SuppressWarnings("unchecked")
+    private void initComponents() {//GEN-BEGIN:initComponents
 
-        JLabel lblTitle = new JLabel("Crear Nuevo Usuario");
-        lblTitle.setFont(new Font("Segoe UI", Font.BOLD, 18));
-        lblTitle.setForeground(Color.WHITE);
+        pnlHeader = new javax.swing.JPanel();
+        lblTitle = new javax.swing.JLabel();
+        lblSubtitle = new javax.swing.JLabel();
+        pnlForm = new javax.swing.JPanel();
+        lblNewUser = new javax.swing.JLabel();
+        lblNewPassword = new javax.swing.JLabel();
+        lblRole = new javax.swing.JLabel();
+        lblAdminPassword = new javax.swing.JLabel();
+        txtNewUser = new javax.swing.JTextField();
+        pwdNewPassword = new javax.swing.JPasswordField();
+        cmbRole = new javax.swing.JComboBox<>();
+        pwdAdminPassword = new javax.swing.JPasswordField();
+        lblMessage = new javax.swing.JLabel();
+        pnlButtons = new javax.swing.JPanel();
+        btnRegister = new javax.swing.JButton();
+        btnCancel = new javax.swing.JButton();
 
-        JLabel lblSub = new JLabel("Requiere autorización con contraseña de Administrador");
-        lblSub.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        lblSub.setForeground(new Color(200, 222, 238));
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        setTitle("Crear Nuevo Usuario - FlowDesk");
 
-        header.add(lblTitle);
-        header.add(lblSub);
+        pnlHeader.setBackground(new java.awt.Color(11, 74, 111));
 
-        JPanel form = new JPanel(new GridBagLayout());
-        form.setBackground(Color.WHITE);
-        form.setBorder(BorderFactory.createEmptyBorder(18, 24, 12, 24));
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(6, 6, 6, 6);
-        gbc.fill = GridBagConstraints.HORIZONTAL;
+        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 18));
+        lblTitle.setForeground(new java.awt.Color(255, 255, 255));
+        lblTitle.setText("Crear Nuevo Usuario");
 
-        UiHelper.configurePasswordDots(txtPassword, txtAdminPass);
+        lblSubtitle.setFont(new java.awt.Font("Segoe UI", 0, 12));
+        lblSubtitle.setForeground(new java.awt.Color(214, 232, 243));
+        lblSubtitle.setText("Requiere autorización con contraseña de Administrador");
 
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-        JLabel l1 = new JLabel("Nuevo usuario:");
-        l1.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        form.add(l1, gbc);
-        gbc.gridx = 1;
-        form.add(txtUsername, gbc);
+        javax.swing.GroupLayout pnlHeaderLayout = new javax.swing.GroupLayout(pnlHeader);
+        pnlHeader.setLayout(pnlHeaderLayout);
+        pnlHeaderLayout.setHorizontalGroup(
+            pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlHeaderLayout.createSequentialGroup()
+                .addGap(24, 24, 24)
+                .addGroup(pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(lblTitle)
+                    .addComponent(lblSubtitle))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+        pnlHeaderLayout.setVerticalGroup(
+            pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlHeaderLayout.createSequentialGroup()
+                .addGap(14, 14, 14)
+                .addComponent(lblTitle)
+                .addGap(2, 2, 2)
+                .addComponent(lblSubtitle)
+                .addContainerGap(14, Short.MAX_VALUE))
+        );
 
-        gbc.gridx = 0;
-        gbc.gridy = 1;
-        JLabel l2 = new JLabel("Contraseña:");
-        l2.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        form.add(l2, gbc);
-        gbc.gridx = 1;
-        form.add(txtPassword, gbc);
+        pnlForm.setBackground(new java.awt.Color(255, 255, 255));
 
-        gbc.gridx = 0;
-        gbc.gridy = 2;
-        JLabel l3 = new JLabel("Perfil:");
-        l3.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        form.add(l3, gbc);
-        gbc.gridx = 1;
-        form.add(cmbRole, gbc);
+        lblNewUser.setText("Nuevo usuario:");
 
-        gbc.gridx = 0;
-        gbc.gridy = 3;
-        JLabel l4 = new JLabel("Contraseña Admin:");
-        l4.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        l4.setForeground(UiHelper.PRIMARY);
-        form.add(l4, gbc);
-        gbc.gridx = 1;
-        form.add(txtAdminPass, gbc);
+        lblNewPassword.setText("Contraseña:");
 
-        gbc.gridx = 0;
-        gbc.gridy = 4;
-        gbc.gridwidth = 2;
-        lblStatus.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        form.add(lblStatus, gbc);
+        lblRole.setText("Perfil:");
 
-        JPanel footer = new JPanel(new FlowLayout(FlowLayout.CENTER, 12, 12));
-        footer.setBackground(new Color(246, 248, 250));
-        footer.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(220, 226, 232)));
+        lblAdminPassword.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        lblAdminPassword.setForeground(new java.awt.Color(11, 74, 111));
+        lblAdminPassword.setText("Contraseña Admin:");
 
-        JButton btnCreate = new JButton("Crear usuario");
-        btnCreate.setBackground(UiHelper.PRIMARY);
-        btnCreate.setForeground(Color.WHITE);
-        btnCreate.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        btnCreate.setPreferredSize(new Dimension(130, 34));
+        cmbRole.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Empleado", "Cajero", "Gerente", "Administrador" }));
 
-        JButton btnCancel = new JButton("Cancelar");
-        btnCancel.setBackground(Color.WHITE);
-        btnCancel.setPreferredSize(new Dimension(105, 34));
-
-        UiHelper.styleActionButtons(btnCreate, btnCancel);
-        footer.add(btnCreate);
-        footer.add(btnCancel);
-
-        root.add(header, BorderLayout.NORTH);
-        root.add(form, BorderLayout.CENTER);
-        root.add(footer, BorderLayout.SOUTH);
-        setContentPane(root);
-
-        btnCreate.addActionListener(e -> {
-            try {
-                authController.registerUserWithAdminPassword(
-                        txtUsername.getText(),
-                        new String(txtPassword.getPassword()),
-                        (String) cmbRole.getSelectedItem(),
-                        new String(txtAdminPass.getPassword()));
-                UiHelper.showSuccess(lblStatus, "Usuario creado correctamente.");
-                dispose();
-            } catch (IllegalArgumentException ex) {
-                UiHelper.showError(this, lblStatus, ex.getMessage());
+        pwdAdminPassword.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                pwdAdminPasswordActionPerformed(evt);
             }
         });
 
-        btnCancel.addActionListener(e -> dispose());
+        lblMessage.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        lblMessage.setForeground(new java.awt.Color(198, 40, 40));
+        lblMessage.setText(" ");
+
+        javax.swing.GroupLayout pnlFormLayout = new javax.swing.GroupLayout(pnlForm);
+        pnlForm.setLayout(pnlFormLayout);
+        pnlFormLayout.setHorizontalGroup(
+            pnlFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlFormLayout.createSequentialGroup()
+                .addGap(32, 32, 32)
+                .addGroup(pnlFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(lblMessage, javax.swing.GroupLayout.PREFERRED_SIZE, 390, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(pnlFormLayout.createSequentialGroup()
+                        .addGroup(pnlFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addComponent(lblNewUser)
+                            .addComponent(lblNewPassword)
+                            .addComponent(lblRole)
+                            .addComponent(lblAdminPassword))
+                        .addGap(18, 18, 18)
+                        .addGroup(pnlFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addComponent(txtNewUser)
+                            .addComponent(pwdNewPassword)
+                            .addComponent(cmbRole, 0, 220, Short.MAX_VALUE)
+                            .addComponent(pwdAdminPassword))))
+                .addContainerGap(32, Short.MAX_VALUE))
+        );
+        pnlFormLayout.setVerticalGroup(
+            pnlFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlFormLayout.createSequentialGroup()
+                .addGap(20, 20, 20)
+                .addGroup(pnlFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblNewUser)
+                    .addComponent(txtNewUser, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(16, 16, 16)
+                .addGroup(pnlFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblNewPassword)
+                    .addComponent(pwdNewPassword, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(16, 16, 16)
+                .addGroup(pnlFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblRole)
+                    .addComponent(cmbRole, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(16, 16, 16)
+                .addGroup(pnlFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblAdminPassword)
+                    .addComponent(pwdAdminPassword, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addComponent(lblMessage, javax.swing.GroupLayout.PREFERRED_SIZE, 20, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(14, Short.MAX_VALUE))
+        );
+
+        pnlButtons.setBackground(new java.awt.Color(244, 246, 249));
+
+        btnRegister.setBackground(new java.awt.Color(11, 74, 111));
+        btnRegister.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        btnRegister.setForeground(new java.awt.Color(255, 255, 255));
+        btnRegister.setText("Crear usuario");
+        btnRegister.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnRegisterActionPerformed(evt);
+            }
+        });
+
+        btnCancel.setText("Cancelar");
+        btnCancel.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnCancelActionPerformed(evt);
+            }
+        });
+
+        javax.swing.GroupLayout pnlButtonsLayout = new javax.swing.GroupLayout(pnlButtons);
+        pnlButtons.setLayout(pnlButtonsLayout);
+        pnlButtonsLayout.setHorizontalGroup(
+            pnlButtonsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlButtonsLayout.createSequentialGroup()
+                .addGap(96, 96, 96)
+                .addComponent(btnRegister, javax.swing.GroupLayout.PREFERRED_SIZE, 135, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(20, 20, 20)
+                .addComponent(btnCancel, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+        pnlButtonsLayout.setVerticalGroup(
+            pnlButtonsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlButtonsLayout.createSequentialGroup()
+                .addGap(14, 14, 14)
+                .addGroup(pnlButtonsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnRegister, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnCancel, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(16, Short.MAX_VALUE))
+        );
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+        getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(pnlHeader, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(pnlForm, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(pnlButtons, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addComponent(pnlHeader, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(pnlForm, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(pnlButtons, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+        );
+
+        pack();
+        setLocationRelativeTo(null);
+    }//GEN-END:initComponents
+
+    private void pwdAdminPasswordActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_pwdAdminPasswordActionPerformed
+        doRegister();
+    }//GEN-LAST:event_pwdAdminPasswordActionPerformed
+
+    private void btnRegisterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRegisterActionPerformed
+        doRegister();
+    }//GEN-LAST:event_btnRegisterActionPerformed
+
+    private void btnCancelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelActionPerformed
+        dispose();
+    }//GEN-LAST:event_btnCancelActionPerformed
+
+    private void doRegister() {
+        try {
+            authController.registerUserWithAdminPassword(
+                    UiHelper.getFieldValue(txtNewUser),
+                    new String(pwdNewPassword.getPassword()),
+                    String.valueOf(cmbRole.getSelectedItem()),
+                    new String(pwdAdminPassword.getPassword()));
+            UiHelper.showSuccess(lblMessage, "Usuario creado correctamente con contraseña encriptada.");
+            UiHelper.clearField(txtNewUser);
+            pwdNewPassword.setText("");
+            pwdAdminPassword.setText("");
+            updateRegisterButtonState();
+        } catch (IllegalArgumentException ex) {
+            UiHelper.showError(this, lblMessage, ex.getMessage());
+            pwdAdminPassword.setText("");
+            updateRegisterButtonState();
+        }
     }
+
+    //GEN-BEGIN:variables
+    private javax.swing.JButton btnCancel;
+    private javax.swing.JButton btnRegister;
+    private javax.swing.JComboBox<String> cmbRole;
+    private javax.swing.JLabel lblAdminPassword;
+    private javax.swing.JLabel lblMessage;
+    private javax.swing.JLabel lblNewPassword;
+    private javax.swing.JLabel lblNewUser;
+    private javax.swing.JLabel lblRole;
+    private javax.swing.JLabel lblSubtitle;
+    private javax.swing.JLabel lblTitle;
+    private javax.swing.JPanel pnlButtons;
+    private javax.swing.JPanel pnlForm;
+    private javax.swing.JPanel pnlHeader;
+    private javax.swing.JPasswordField pwdAdminPassword;
+    private javax.swing.JPasswordField pwdNewPassword;
+    private javax.swing.JTextField txtNewUser;
+    //GEN-END:variables
 }

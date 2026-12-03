@@ -1,254 +1,510 @@
 package com.runtimedynamic.flowdesk.view;
 
 import com.runtimedynamic.flowdesk.controller.AuthController;
+import com.runtimedynamic.flowdesk.model.User;
+import java.awt.Dimension;
 import com.runtimedynamic.flowdesk.controller.CategoryController;
 import com.runtimedynamic.flowdesk.model.Category;
 import com.runtimedynamic.flowdesk.utils.TableStyle;
 import com.runtimedynamic.flowdesk.utils.UiHelper;
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.Font;
-import java.awt.Frame;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import java.awt.GridLayout;
-import java.awt.Insets;
 import java.util.List;
-import javax.swing.BorderFactory;
-import javax.swing.JButton;
-import javax.swing.JDialog;
-import javax.swing.JLabel;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JTable;
-import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 
-public class FrmCategories extends JDialog {
+public class FrmCategories extends javax.swing.JFrame {
 
     private final CategoryController controller = new CategoryController();
-    private final JTextField txtId = new JTextField(16);
-    private final JTextField txtName = new JTextField(20);
-    private final JTextField txtDescription = new JTextField(24);
-    private final JTextField txtSearch = new JTextField(24);
-    private final JLabel lblStatus = new JLabel(" ");
-    private final DefaultTableModel model = new DefaultTableModel(new String[]{"ID Categoría", "Nombre", "Descripción"}, 0) {
-        @Override
-        public boolean isCellEditable(int row, int column) {
-            return false;
+    private boolean rowSelected = false;
+
+    public FrmCategories() {
+        initComponents();
+        setMinimumSize(new Dimension(920, 580));
+        setSize(980, 650);
+        setLocationRelativeTo(null);
+        TableStyle.apply(tblData);
+        UiHelper.styleActionButtons(btnSave, btnUpdate, btnDelete, btnClear, btnClose, btnSearch, btnShowAll);
+        UiHelper.setPlaceholder(txtSearch, "Escriba para buscar...", "Buscar registros en la tabla");
+        User current = AuthController.getCurrentUser();
+        if (current != null) {
+            lblProfileInfo.setText("Perfil activo: " + AuthController.toRoleLabel(current.getRole()) + " · " + current.getUsername());
         }
-    };
-    private final JTable table = new JTable(model);
+        UiHelper.makeReadOnlyId(txtCategoryId);
+        UiHelper.setPlaceholder(txtName, "Ej: Papelería Empresarial", "Nombre de la categoría");
+        UiHelper.setPlaceholder(txtDescription, "Ej: Tarjetas, hojas y sobres", "Descripción de la categoría");
+        UiHelper.attachChangeListener(this::updateButtonStates, txtName, txtDescription);
+        loadTable();
+        txtCategoryId.setText(controller.nextId());
+        updateButtonStates();
+    }
 
-    public FrmCategories(Frame owner) {
-        super(owner, "Categorías - FlowDesk", true);
-        setSize(860, 560);
-        setLocationRelativeTo(owner);
+    @SuppressWarnings("unchecked")
+    private void initComponents() {//GEN-BEGIN:initComponents
 
-        JPanel root = new JPanel(new BorderLayout());
-        root.setBackground(new Color(242, 245, 249));
+        pnlHeader = new javax.swing.JPanel();
+        lblTitle = new javax.swing.JLabel();
+        lblProfileInfo = new javax.swing.JLabel();
+        pnlCmyk = new javax.swing.JPanel();
+        pnlCyan = new javax.swing.JPanel();
+        pnlMagenta = new javax.swing.JPanel();
+        pnlYellow = new javax.swing.JPanel();
+        pnlBlack = new javax.swing.JPanel();
+        pnlData = new javax.swing.JPanel();
+        lblCategoryId = new javax.swing.JLabel();
+        txtCategoryId = new javax.swing.JTextField();
+        lblName = new javax.swing.JLabel();
+        txtName = new javax.swing.JTextField();
+        lblDescription = new javax.swing.JLabel();
+        txtDescription = new javax.swing.JTextField();
+        pnlButtons = new javax.swing.JPanel();
+        btnSave = new javax.swing.JButton();
+        btnUpdate = new javax.swing.JButton();
+        btnDelete = new javax.swing.JButton();
+        btnClear = new javax.swing.JButton();
+        btnClose = new javax.swing.JButton();
+        lblStatus = new javax.swing.JLabel();
+        pnlSearch = new javax.swing.JPanel();
+        lblSearch = new javax.swing.JLabel();
+        txtSearch = new javax.swing.JTextField();
+        btnSearch = new javax.swing.JButton();
+        btnShowAll = new javax.swing.JButton();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        tblData = new javax.swing.JTable();
 
-        root.add(buildBanner("Gestión de Categorías"), BorderLayout.NORTH);
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        setTitle("Categorías - FlowDesk");
 
-        JPanel body = new JPanel(new BorderLayout(0, 10));
-        body.setBackground(new Color(242, 245, 249));
-        body.setBorder(BorderFactory.createEmptyBorder(14, 18, 14, 18));
+        pnlHeader.setBackground(new java.awt.Color(11, 74, 111));
 
-        JPanel formPanel = new JPanel(new GridBagLayout());
-        formPanel.setBackground(Color.WHITE);
-        formPanel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(224, 230, 236)),
-                BorderFactory.createEmptyBorder(14, 16, 14, 16)));
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(6, 8, 6, 8);
-        gbc.fill = GridBagConstraints.HORIZONTAL;
+        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 19));
+        lblTitle.setForeground(new java.awt.Color(255, 255, 255));
+        lblTitle.setText("Gestión de Categorías");
 
-        UiHelper.makeReadOnlyId(txtId);
+        lblProfileInfo.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        lblProfileInfo.setForeground(new java.awt.Color(242, 214, 61));
+        lblProfileInfo.setText("Imprenta Tumbaco · FlowDesk");
 
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-        formPanel.add(boldLabel("ID Categoría:"), gbc);
-        gbc.gridx = 1;
-        formPanel.add(txtId, gbc);
-        gbc.gridx = 2;
-        formPanel.add(boldLabel("Nombre:"), gbc);
-        gbc.gridx = 3;
-        formPanel.add(txtName, gbc);
+        javax.swing.GroupLayout pnlHeaderLayout = new javax.swing.GroupLayout(pnlHeader);
+        pnlHeader.setLayout(pnlHeaderLayout);
+        pnlHeaderLayout.setHorizontalGroup(
+            pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlHeaderLayout.createSequentialGroup()
+                .addGap(20, 20, 20)
+                .addComponent(lblTitle)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(lblProfileInfo)
+                .addGap(20, 20, 20))
+        );
+        pnlHeaderLayout.setVerticalGroup(
+            pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlHeaderLayout.createSequentialGroup()
+                .addGap(14, 14, 14)
+                .addGroup(pnlHeaderLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblTitle)
+                    .addComponent(lblProfileInfo))
+                .addContainerGap(14, Short.MAX_VALUE))
+        );
 
-        gbc.gridx = 0;
-        gbc.gridy = 1;
-        formPanel.add(boldLabel("Descripción:"), gbc);
-        gbc.gridx = 1;
-        gbc.gridwidth = 3;
-        formPanel.add(txtDescription, gbc);
+        pnlCmyk.setLayout(new java.awt.GridLayout(1, 4));
 
-        JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 8));
-        actions.setBackground(Color.WHITE);
-        actions.setBorder(BorderFactory.createLineBorder(new Color(224, 230, 236)));
+        pnlCyan.setBackground(new java.awt.Color(27, 163, 220));
+        javax.swing.GroupLayout pnlCyanLayout = new javax.swing.GroupLayout(pnlCyan);
+        pnlCyan.setLayout(pnlCyanLayout);
+        pnlCyanLayout.setHorizontalGroup(
+            pnlCyanLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 100, Short.MAX_VALUE)
+        );
+        pnlCyanLayout.setVerticalGroup(
+            pnlCyanLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 6, Short.MAX_VALUE)
+        );
+        pnlCmyk.add(pnlCyan);
 
-        JButton btnSave = actionBtn("Guardar", UiHelper.PRIMARY, Color.WHITE);
-        JButton btnUpdate = actionBtn("Actualizar", UiHelper.CYAN, Color.WHITE);
-        JButton btnDelete = actionBtn("Eliminar", UiHelper.DANGER, Color.WHITE);
-        JButton btnClear = actionBtn("Limpiar", Color.WHITE, UiHelper.TEXT);
-        JButton btnClose = actionBtn("Cerrar", Color.WHITE, UiHelper.TEXT);
-        btnDelete.setEnabled(AuthController.canDeleteRecords());
+        pnlMagenta.setBackground(new java.awt.Color(200, 30, 120));
+        javax.swing.GroupLayout pnlMagentaLayout = new javax.swing.GroupLayout(pnlMagenta);
+        pnlMagenta.setLayout(pnlMagentaLayout);
+        pnlMagentaLayout.setHorizontalGroup(
+            pnlMagentaLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 100, Short.MAX_VALUE)
+        );
+        pnlMagentaLayout.setVerticalGroup(
+            pnlMagentaLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 6, Short.MAX_VALUE)
+        );
+        pnlCmyk.add(pnlMagenta);
 
-        actions.add(btnSave);
-        actions.add(btnUpdate);
-        actions.add(btnDelete);
-        actions.add(btnClear);
-        actions.add(btnClose);
+        pnlYellow.setBackground(new java.awt.Color(242, 214, 61));
+        javax.swing.GroupLayout pnlYellowLayout = new javax.swing.GroupLayout(pnlYellow);
+        pnlYellow.setLayout(pnlYellowLayout);
+        pnlYellowLayout.setHorizontalGroup(
+            pnlYellowLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 100, Short.MAX_VALUE)
+        );
+        pnlYellowLayout.setVerticalGroup(
+            pnlYellowLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 6, Short.MAX_VALUE)
+        );
+        pnlCmyk.add(pnlYellow);
 
-        JPanel searchBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 8));
-        searchBar.setBackground(Color.WHITE);
-        searchBar.setBorder(BorderFactory.createLineBorder(new Color(224, 230, 236)));
-        JButton btnSearch = new JButton("Buscar");
-        btnSearch.setBackground(Color.WHITE);
-        JButton btnAll = new JButton("Ver todos");
-        btnAll.setBackground(Color.WHITE);
-        UiHelper.styleActionButtons(btnSearch, btnAll);
-        searchBar.add(boldLabel("Buscar:"));
-        searchBar.add(txtSearch);
-        searchBar.add(btnSearch);
-        searchBar.add(btnAll);
+        pnlBlack.setBackground(new java.awt.Color(35, 31, 32));
+        javax.swing.GroupLayout pnlBlackLayout = new javax.swing.GroupLayout(pnlBlack);
+        pnlBlack.setLayout(pnlBlackLayout);
+        pnlBlackLayout.setHorizontalGroup(
+            pnlBlackLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 100, Short.MAX_VALUE)
+        );
+        pnlBlackLayout.setVerticalGroup(
+            pnlBlackLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 6, Short.MAX_VALUE)
+        );
+        pnlCmyk.add(pnlBlack);
 
-        JPanel topStack = new JPanel(new BorderLayout(0, 8));
-        topStack.setOpaque(false);
-        topStack.add(formPanel, BorderLayout.NORTH);
-        topStack.add(actions, BorderLayout.CENTER);
-        topStack.add(searchBar, BorderLayout.SOUTH);
+        pnlData.setBackground(new java.awt.Color(255, 255, 255));
 
-        TableStyle.apply(table);
-        JScrollPane scroll = new JScrollPane(table);
+        lblCategoryId.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        lblCategoryId.setText("ID Categoría:");
+        lblName.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        lblName.setText("Nombre:");
+        lblDescription.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        lblDescription.setText("Descripción:");
 
-        body.add(topStack, BorderLayout.NORTH);
-        body.add(scroll, BorderLayout.CENTER);
-        body.add(lblStatus, BorderLayout.SOUTH);
+        javax.swing.GroupLayout pnlDataLayout = new javax.swing.GroupLayout(pnlData);
+        pnlData.setLayout(pnlDataLayout);
+        pnlDataLayout.setHorizontalGroup(
+            pnlDataLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlDataLayout.createSequentialGroup()
+                .addGap(20, 20, 20)
+                .addGroup(pnlDataLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(lblCategoryId)
+                    .addComponent(lblDescription))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(pnlDataLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(txtCategoryId, javax.swing.GroupLayout.PREFERRED_SIZE, 270, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(txtDescription, javax.swing.GroupLayout.PREFERRED_SIZE, 270, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(32, 32, 32)
+                .addGroup(pnlDataLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(lblName))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(pnlDataLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(txtName, javax.swing.GroupLayout.PREFERRED_SIZE, 270, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(20, Short.MAX_VALUE))
+        );
+        pnlDataLayout.setVerticalGroup(
+            pnlDataLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlDataLayout.createSequentialGroup()
+                .addGap(14, 14, 14)
+                .addGroup(pnlDataLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblCategoryId)
+                    .addComponent(txtCategoryId, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblName)
+                    .addComponent(txtName, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(pnlDataLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblDescription)
+                    .addComponent(txtDescription, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(14, Short.MAX_VALUE))
+        );
 
-        root.add(body, BorderLayout.CENTER);
-        setContentPane(root);
+        pnlButtons.setBackground(new java.awt.Color(244, 246, 249));
 
-        btnSave.addActionListener(e -> {
-            try {
-                controller.create(txtId.getText(), txtName.getText(), txtDescription.getText());
-                clearForm();
-                loadTable(controller.findAll());
-                UiHelper.showSuccess(lblStatus, "Categoría guardada.");
-            } catch (IllegalArgumentException ex) {
-                UiHelper.showError(this, lblStatus, ex.getMessage());
+        btnSave.setBackground(new java.awt.Color(11, 74, 111));
+        btnSave.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        btnSave.setForeground(new java.awt.Color(255, 255, 255));
+        btnSave.setText("Guardar");
+        btnSave.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnSaveActionPerformed(evt);
             }
         });
 
-        btnUpdate.addActionListener(e -> {
-            try {
-                controller.update(txtId.getText(), txtName.getText(), txtDescription.getText());
-                clearForm();
-                loadTable(controller.findAll());
-                UiHelper.showSuccess(lblStatus, "Categoría actualizada.");
-            } catch (IllegalArgumentException ex) {
-                UiHelper.showError(this, lblStatus, ex.getMessage());
+        btnUpdate.setBackground(new java.awt.Color(27, 163, 220));
+        btnUpdate.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        btnUpdate.setForeground(new java.awt.Color(255, 255, 255));
+        btnUpdate.setText("Actualizar");
+        btnUpdate.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnUpdateActionPerformed(evt);
             }
         });
 
-        btnDelete.addActionListener(e -> {
-            try {
-                if (JOptionPane.showConfirmDialog(this, "¿Eliminar la categoría " + txtId.getText() + "?", "Confirmar", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
-                    if (controller.delete(txtId.getText())) {
-                        clearForm();
-                        loadTable(controller.findAll());
-                        UiHelper.showSuccess(lblStatus, "Categoría eliminada.");
-                    }
-                }
-            } catch (IllegalArgumentException ex) {
-                UiHelper.showError(this, lblStatus, ex.getMessage());
+        btnDelete.setBackground(new java.awt.Color(198, 40, 40));
+        btnDelete.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        btnDelete.setForeground(new java.awt.Color(255, 255, 255));
+        btnDelete.setText("Eliminar");
+        btnDelete.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnDeleteActionPerformed(evt);
             }
         });
 
-        btnClear.addActionListener(e -> clearForm());
-        btnClose.addActionListener(e -> dispose());
-        btnSearch.addActionListener(e -> loadTable(controller.search(txtSearch.getText())));
-        btnAll.addActionListener(e -> {
-            txtSearch.setText("");
-            loadTable(controller.findAll());
-        });
-
-        table.getSelectionModel().addListSelectionListener(e -> {
-            int row = table.getSelectedRow();
-            if (row >= 0) {
-                txtId.setText(model.getValueAt(row, 0).toString());
-                txtName.setText(model.getValueAt(row, 1).toString());
-                txtDescription.setText(model.getValueAt(row, 2).toString());
+        btnClear.setText("Limpiar");
+        btnClear.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnClearActionPerformed(evt);
             }
         });
 
+        btnClose.setText("Cerrar");
+        btnClose.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnCloseActionPerformed(evt);
+            }
+        });
+
+        lblStatus.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        lblStatus.setForeground(new java.awt.Color(11, 74, 111));
+        lblStatus.setText(" ");
+
+        javax.swing.GroupLayout pnlButtonsLayout = new javax.swing.GroupLayout(pnlButtons);
+        pnlButtons.setLayout(pnlButtonsLayout);
+        pnlButtonsLayout.setHorizontalGroup(
+            pnlButtonsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlButtonsLayout.createSequentialGroup()
+                .addGap(14, 14, 14)
+                .addGroup(pnlButtonsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(pnlButtonsLayout.createSequentialGroup()
+                        .addComponent(btnSave, javax.swing.GroupLayout.PREFERRED_SIZE, 105, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(btnUpdate, javax.swing.GroupLayout.PREFERRED_SIZE, 108, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(btnDelete, javax.swing.GroupLayout.PREFERRED_SIZE, 105, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(btnClear, javax.swing.GroupLayout.PREFERRED_SIZE, 98, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(btnClose, javax.swing.GroupLayout.PREFERRED_SIZE, 95, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(lblStatus, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGap(14, 14, 14))
+        );
+        pnlButtonsLayout.setVerticalGroup(
+            pnlButtonsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlButtonsLayout.createSequentialGroup()
+                .addGap(8, 8, 8)
+                .addGroup(pnlButtonsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnSave, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnUpdate, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnDelete, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnClear, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnClose, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(8, 8, 8)
+                .addComponent(lblStatus, javax.swing.GroupLayout.PREFERRED_SIZE, 26, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(6, Short.MAX_VALUE))
+        );
+
+        pnlSearch.setBackground(new java.awt.Color(255, 255, 255));
+
+        lblSearch.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        lblSearch.setText("Buscar:");
+
+        btnSearch.setText("Buscar");
+        btnSearch.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnSearchActionPerformed(evt);
+            }
+        });
+
+        btnShowAll.setText("Ver todos");
+        btnShowAll.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnShowAllActionPerformed(evt);
+            }
+        });
+
+        javax.swing.GroupLayout pnlSearchLayout = new javax.swing.GroupLayout(pnlSearch);
+        pnlSearch.setLayout(pnlSearchLayout);
+        pnlSearchLayout.setHorizontalGroup(
+            pnlSearchLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlSearchLayout.createSequentialGroup()
+                .addGap(16, 16, 16)
+                .addComponent(lblSearch)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(txtSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 300, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(btnSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 95, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(btnShowAll, javax.swing.GroupLayout.PREFERRED_SIZE, 105, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+        pnlSearchLayout.setVerticalGroup(
+            pnlSearchLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(pnlSearchLayout.createSequentialGroup()
+                .addGap(6, 6, 6)
+                .addGroup(pnlSearchLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblSearch)
+                    .addComponent(txtSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnShowAll, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(6, Short.MAX_VALUE))
+        );
+
+        tblData.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tblDataMouseClicked(evt);
+            }
+        });
+        jScrollPane1.setViewportView(tblData);
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+        getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(pnlHeader, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(pnlCmyk, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(14, 14, 14)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(pnlData, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(pnlButtons, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(pnlSearch, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 920, Short.MAX_VALUE))
+                .addGap(14, 14, 14))
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addComponent(pnlHeader, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, 0)
+                .addComponent(pnlCmyk, javax.swing.GroupLayout.PREFERRED_SIZE, 6, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(10, 10, 10)
+                .addComponent(pnlData, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(8, 8, 8)
+                .addComponent(pnlButtons, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(8, 8, 8)
+                .addComponent(pnlSearch, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(8, 8, 8)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 260, Short.MAX_VALUE)
+                .addGap(12, 12, 12))
+        );
+
+        pack();
+        setLocationRelativeTo(null);
+    }//GEN-END:initComponents
+
+    private void btnSaveActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSaveActionPerformed
+        try {
+            controller.create(txtCategoryId.getText(), UiHelper.getFieldValue(txtName), UiHelper.getFieldValue(txtDescription));
+            clearForm();
+            loadTable();
+            UiHelper.showSuccess(lblStatus, "Categoría guardada correctamente.");
+        } catch (IllegalArgumentException ex) {
+            UiHelper.showError(this, lblStatus, ex.getMessage());
+        }
+    }//GEN-LAST:event_btnSaveActionPerformed
+
+    private void btnUpdateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUpdateActionPerformed
+        try {
+            controller.update(txtCategoryId.getText(), UiHelper.getFieldValue(txtName), UiHelper.getFieldValue(txtDescription));
+            clearForm();
+            loadTable();
+            UiHelper.showSuccess(lblStatus, "Categoría actualizada correctamente.");
+        } catch (IllegalArgumentException ex) {
+            UiHelper.showError(this, lblStatus, ex.getMessage());
+        }
+    }//GEN-LAST:event_btnUpdateActionPerformed
+
+    private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteActionPerformed
+        try {
+            controller.delete(txtCategoryId.getText());
+            clearForm();
+            loadTable();
+            UiHelper.showSuccess(lblStatus, "Categoría eliminada correctamente.");
+        } catch (IllegalArgumentException ex) {
+            UiHelper.showError(this, lblStatus, ex.getMessage());
+        }
+    }//GEN-LAST:event_btnDeleteActionPerformed
+
+    private void btnClearActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClearActionPerformed
         clearForm();
-        loadTable(controller.findAll());
+    }//GEN-LAST:event_btnClearActionPerformed
+
+    private void btnCloseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCloseActionPerformed
+        dispose();
+    }//GEN-LAST:event_btnCloseActionPerformed
+
+    private void btnSearchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSearchActionPerformed
+        fillTable(controller.search(UiHelper.getFieldValue(txtSearch)));
+    }//GEN-LAST:event_btnSearchActionPerformed
+
+    private void btnShowAllActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnShowAllActionPerformed
+        UiHelper.clearField(txtSearch);
+        loadTable();
+    }//GEN-LAST:event_btnShowAllActionPerformed
+
+    private void tblDataMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblDataMouseClicked
+        int row = tblData.getSelectedRow();
+        if (row >= 0) {
+            rowSelected = true;
+            txtCategoryId.setText(String.valueOf(tblData.getValueAt(row, 0)));
+            UiHelper.setFieldValue(txtName, String.valueOf(tblData.getValueAt(row, 1)));
+            UiHelper.setFieldValue(txtDescription, String.valueOf(tblData.getValueAt(row, 2)));
+            UiHelper.showInfoStatus(lblStatus, "Categoría " + txtCategoryId.getText() + " seleccionada.");
+            updateButtonStates();
+        }
+    }//GEN-LAST:event_tblDataMouseClicked
+
+
+
+    private void updateButtonStates() {
+        boolean hasRequired = !UiHelper.getFieldValue(txtName).isEmpty()
+                && !UiHelper.getFieldValue(txtDescription).isEmpty();
+        btnSave.setEnabled(!rowSelected && hasRequired);
+        btnUpdate.setEnabled(rowSelected && hasRequired);
+        btnDelete.setEnabled(rowSelected && AuthController.canDeleteRecords());
     }
 
     private void clearForm() {
-        txtId.setText(controller.nextId());
-        txtName.setText("");
-        txtDescription.setText("");
-        table.clearSelection();
+        rowSelected = false;
+        tblData.clearSelection();
+        txtCategoryId.setText(controller.nextId());
+        UiHelper.clearField(txtName);
+        UiHelper.clearField(txtDescription);
+        UiHelper.showInfoStatus(lblStatus, "Complete el nombre y descripción de la categoría.");
+        updateButtonStates();
     }
 
-    private void loadTable(List<Category> list) {
-        model.setRowCount(0);
-        for (Category c : list) {
-            model.addRow(new Object[]{c.getCategoryId(), c.getName(), c.getDescription()});
+    private void loadTable() {
+        fillTable(controller.findAll());
+    }
+
+    private void fillTable(List<Category> list) {
+        DefaultTableModel model = new DefaultTableModel(new Object[]{"ID", "Nombre", "Descripción"}, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+        for (Category category : list) {
+            model.addRow(new Object[]{category.getCategoryId(), category.getName(), category.getDescription()});
         }
+        tblData.setModel(model);
     }
 
-    private JPanel buildBanner(String titleText) {
-        JPanel wrap = new JPanel(new BorderLayout());
-        JPanel banner = new JPanel(new BorderLayout());
-        banner.setBackground(UiHelper.PRIMARY);
-        banner.setBorder(BorderFactory.createEmptyBorder(14, 20, 14, 20));
-        JLabel title = new JLabel(titleText);
-        title.setFont(new Font("Segoe UI", Font.BOLD, 19));
-        title.setForeground(Color.WHITE);
-        JLabel brand = new JLabel("Imprenta Tumbaco · FlowDesk");
-        brand.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        brand.setForeground(UiHelper.YELLOW);
-        banner.add(title, BorderLayout.WEST);
-        banner.add(brand, BorderLayout.EAST);
-
-        JPanel cmyk = new JPanel(new GridLayout(1, 4));
-        cmyk.setPreferredSize(new Dimension(100, 5));
-        JPanel p1 = new JPanel();
-        p1.setBackground(UiHelper.CYAN);
-        JPanel p2 = new JPanel();
-        p2.setBackground(UiHelper.MAGENTA);
-        JPanel p3 = new JPanel();
-        p3.setBackground(UiHelper.YELLOW);
-        JPanel p4 = new JPanel();
-        p4.setBackground(UiHelper.PRIMARY_DARK);
-        cmyk.add(p1);
-        cmyk.add(p2);
-        cmyk.add(p3);
-        cmyk.add(p4);
-
-        wrap.add(banner, BorderLayout.CENTER);
-        wrap.add(cmyk, BorderLayout.SOUTH);
-        return wrap;
-    }
-
-    private JLabel boldLabel(String text) {
-        JLabel lbl = new JLabel(text);
-        lbl.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        return lbl;
-    }
-
-    private JButton actionBtn(String text, Color bg, Color fg) {
-        JButton btn = new JButton(text);
-        btn.setBackground(bg);
-        btn.setForeground(fg);
-        btn.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        btn.setPreferredSize(new Dimension(102, 32));
-        UiHelper.styleActionButtons(btn);
-        return btn;
-    }
+    //GEN-BEGIN:variables
+    private javax.swing.JButton btnClear;
+    private javax.swing.JButton btnClose;
+    private javax.swing.JButton btnDelete;
+    private javax.swing.JButton btnSave;
+    private javax.swing.JButton btnSearch;
+    private javax.swing.JButton btnShowAll;
+    private javax.swing.JButton btnUpdate;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JLabel lblProfileInfo;
+    private javax.swing.JLabel lblSearch;
+    private javax.swing.JLabel lblStatus;
+    private javax.swing.JLabel lblTitle;
+    private javax.swing.JPanel pnlBlack;
+    private javax.swing.JPanel pnlButtons;
+    private javax.swing.JPanel pnlCmyk;
+    private javax.swing.JPanel pnlCyan;
+    private javax.swing.JPanel pnlData;
+    private javax.swing.JPanel pnlHeader;
+    private javax.swing.JPanel pnlMagenta;
+    private javax.swing.JPanel pnlSearch;
+    private javax.swing.JPanel pnlYellow;
+    private javax.swing.JTable tblData;
+    private javax.swing.JTextField txtSearch;
+    private javax.swing.JLabel lblCategoryId;
+    private javax.swing.JLabel lblDescription;
+    private javax.swing.JLabel lblName;
+    private javax.swing.JTextField txtCategoryId;
+    private javax.swing.JTextField txtDescription;
+    private javax.swing.JTextField txtName;
+    //GEN-END:variables
 }

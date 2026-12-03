@@ -10,30 +10,42 @@ import org.bson.Document;
 
 public class MovementDAO implements IGenericDAO<CashMovement> {
 
-    private final MongoConnection connection = MongoConnection.getInstance();
+    private final MongoConnection connection;
+    private final boolean memoryOnly;
     private final List<CashMovement> memory = new ArrayList<>();
 
     public MovementDAO() {
-        if (!connection.isConnected()) {
+        this(false);
+    }
+
+    public MovementDAO(boolean memoryOnly) {
+        this.memoryOnly = memoryOnly;
+        this.connection = memoryOnly ? null : MongoConnection.getInstance();
+        if (!useMongo() && !memoryOnly) {
             memory.add(new CashMovement("CM-001", "INCOME", 100.00, "CASH", "Fondo inicial de caja", "2026-12-02"));
         }
     }
 
+    private boolean useMongo() {
+        return !memoryOnly && connection != null && connection.isConnected();
+    }
+
     @Override
     public void create(CashMovement movement) {
-        if (connection.isConnected()) {
+        if (useMongo()) {
             getCollection().replaceOne(
                     Filters.eq("movementId", movement.getMovementId()),
                     toDocument(movement),
                     new ReplaceOptions().upsert(true));
         } else {
+            delete(movement.getMovementId());
             memory.add(movement);
         }
     }
 
     @Override
     public List<CashMovement> findAll() {
-        if (!connection.isConnected()) {
+        if (!useMongo()) {
             return new ArrayList<>(memory);
         }
         List<CashMovement> list = new ArrayList<>();
@@ -55,7 +67,7 @@ public class MovementDAO implements IGenericDAO<CashMovement> {
 
     @Override
     public void update(CashMovement movement) {
-        if (connection.isConnected()) {
+        if (useMongo()) {
             getCollection().replaceOne(Filters.eq("movementId", movement.getMovementId()), toDocument(movement));
         } else {
             delete(movement.getMovementId());
@@ -65,7 +77,7 @@ public class MovementDAO implements IGenericDAO<CashMovement> {
 
     @Override
     public boolean delete(String id) {
-        if (connection.isConnected()) {
+        if (useMongo()) {
             return getCollection().deleteOne(Filters.eq("movementId", id)).getDeletedCount() > 0;
         }
         return memory.removeIf(m -> m.getMovementId().equalsIgnoreCase(id));
@@ -81,20 +93,24 @@ public class MovementDAO implements IGenericDAO<CashMovement> {
                 .append("amount", m.getAmount())
                 .append("paymentMethod", m.getPaymentMethod())
                 .append("reason", m.getReason())
-                .append("date", m.getDate());
+                .append("date", m.getDate())
+                .append("referenceOrderId", m.getReferenceOrderId())
+                .append("referencePaymentId", m.getReferencePaymentId());
     }
 
     private CashMovement fromDocument(Document doc) {
         return new CashMovement(
-                safe(doc.getString("movementId")),
-                safe(doc.getString("type")),
+                safeObj(doc.get("movementId")),
+                safeObj(doc.get("type")),
                 MongoConnection.extractDouble(doc, "amount"),
-                safe(doc.getString("paymentMethod")),
-                safe(doc.getString("reason")),
-                MongoConnection.extractDate(doc));
+                safeObj(doc.get("paymentMethod")),
+                safeObj(doc.get("reason")),
+                MongoConnection.extractDate(doc),
+                safeObj(doc.get("referenceOrderId")),
+                safeObj(doc.get("referencePaymentId")));
     }
 
-    private String safe(String value) {
-        return value == null ? "" : value;
+    private String safeObj(Object value) {
+        return value == null ? "" : value.toString();
     }
 }

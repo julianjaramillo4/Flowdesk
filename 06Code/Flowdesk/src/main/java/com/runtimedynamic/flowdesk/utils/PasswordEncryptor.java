@@ -31,7 +31,7 @@ public class PasswordEncryptor {
         if (!isEncrypted(storedPassword)) {
             return storedPassword.equals(rawPassword);
         }
-        String[] parts = storedPassword.split("\$");
+        String[] parts = storedPassword.split("\\$");
         if (parts.length != 3) {
             return false;
         }
@@ -42,7 +42,7 @@ public class PasswordEncryptor {
     }
 
     public static boolean isEncrypted(String value) {
-        return value != null && value.startsWith(PREFIX) && value.split("\$").length == 3;
+        return value != null && value.startsWith(PREFIX) && value.split("\\$").length == 3;
     }
 
     private static String digest(String saltHex, String rawPassword) {

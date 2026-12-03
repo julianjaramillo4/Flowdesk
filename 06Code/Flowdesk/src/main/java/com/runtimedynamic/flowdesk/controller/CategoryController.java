@@ -2,6 +2,7 @@ package com.runtimedynamic.flowdesk.controller;
 
 import com.runtimedynamic.flowdesk.dao.CatalogDAO;
 import com.runtimedynamic.flowdesk.dao.CategoryDAO;
+import com.runtimedynamic.flowdesk.dao.IGenericDAO;
 import com.runtimedynamic.flowdesk.model.CatalogItem;
 import com.runtimedynamic.flowdesk.model.Category;
 import com.runtimedynamic.flowdesk.utils.Validation;
@@ -10,8 +11,17 @@ import java.util.List;
 
 public class CategoryController {
 
-    private final CategoryDAO dao = new CategoryDAO();
-    private final CatalogDAO catalogDAO = new CatalogDAO();
+    private final IGenericDAO<Category> dao;
+    private final IGenericDAO<CatalogItem> catalogDAO;
+
+    public CategoryController() {
+        this(new CategoryDAO(), new CatalogDAO());
+    }
+
+    public CategoryController(IGenericDAO<Category> dao, IGenericDAO<CatalogItem> catalogDAO) {
+        this.dao = dao;
+        this.catalogDAO = catalogDAO;
+    }
 
     public void create(String categoryId, String name, String description) {
         String cleanId = Validation.requireText(categoryId, "ID");
@@ -69,7 +79,7 @@ public class CategoryController {
     public String nextId() {
         int max = 0;
         for (Category category : findAll()) {
-            String digits = category.getCategoryId().replaceAll("\D+", "");
+            String digits = category.getCategoryId().replaceAll("\\D+", "");
             if (!digits.isEmpty()) {
                 max = Math.max(max, Integer.parseInt(digits));
             }

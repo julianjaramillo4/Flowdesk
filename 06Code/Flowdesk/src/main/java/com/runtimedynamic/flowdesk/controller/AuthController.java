@@ -20,14 +20,11 @@ public class AuthController {
         }
         String expectedRole = toRoleCode(selectedRoleLabel);
         User user = userDAO.findByUsername(username.trim());
-        if (user == null) {
-            return "El usuario ingresado no existe.";
-        }
-        if (!PasswordEncryptor.matches(password, user.getPassword())) {
-            return "Contraseña incorrecta.";
+        if (user == null || !PasswordEncryptor.matches(password, user.getPassword())) {
+            return "Credenciales incorrectas. Verifique usuario y contraseña.";
         }
         if (!user.getRole().equalsIgnoreCase(expectedRole)) {
-            return "Este usuario es " + toRoleLabel(user.getRole()) + ". Seleccione ese perfil.";
+            return "Este usuario tiene perfil " + toRoleLabel(user.getRole()) + ". Seleccione ese perfil.";
         }
         currentUser = user;
         return null;
@@ -60,6 +57,10 @@ public class AuthController {
         String roleCode = toRoleCode(roleLabel);
         String newId = "U-" + String.format("%03d", userDAO.findAll().size() + 1);
         userDAO.create(new User(newId, cleanUsername, cleanPassword, roleCode));
+    }
+
+    public static boolean hasActiveSession() {
+        return currentUser != null;
     }
 
     public static boolean canManageUsers() {
@@ -108,6 +109,10 @@ public class AuthController {
 
     public static User getCurrentUser() {
         return currentUser;
+    }
+
+    public static void setCurrentUser(User user) {
+        currentUser = user;
     }
 
     public static void logout() {

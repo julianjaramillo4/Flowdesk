@@ -32,6 +32,10 @@ public class UserController {
         if (existing == null) {
             throw new IllegalArgumentException("No se encontró el usuario seleccionado.");
         }
+        User duplicate = dao.findByUsername(name);
+        if (duplicate != null && !duplicate.getUserId().equalsIgnoreCase(id)) {
+            throw new IllegalArgumentException("Ese nombre de usuario ya está registrado.");
+        }
         String finalPassword = (password == null || password.isBlank()) ? existing.getPassword() : password;
         if (finalPassword.length() < 4) {
             throw new IllegalArgumentException("La contraseña debe tener al menos 4 caracteres.");
@@ -76,7 +80,7 @@ public class UserController {
     public String nextId() {
         int max = 0;
         for (User user : findAll()) {
-            String digits = user.getUserId().replaceAll("\D+", "");
+            String digits = user.getUserId().replaceAll("\\D+", "");
             if (!digits.isEmpty()) {
                 max = Math.max(max, Integer.parseInt(digits));
             }
