@@ -4,15 +4,17 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <groupId>com.runtimedynamic</groupId>
-    <artifactId>PrintFlow</artifactId>
+    <artifactId>Flowdesk</artifactId>
     <version>1.0-SNAPSHOT</version>
     <packaging>jar</packaging>
+
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
-        <exec.mainClass>com.runtimedynamic.printflow.view.FrmSplash</exec.mainClass>
+        <exec.mainClass>com.runtimedynamic.flowdesk.view.FrmSplash</exec.mainClass>
     </properties>
+
     <dependencies>
         <dependency>
             <groupId>org.mongodb</groupId>

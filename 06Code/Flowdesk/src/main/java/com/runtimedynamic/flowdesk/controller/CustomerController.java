@@ -1,0 +1,147 @@
+package com.runtimedynamic.flowdesk.controller;
+
+import com.runtimedynamic.flowdesk.dao.CustomerDAO;
+import com.runtimedynamic.flowdesk.dao.OrderDAO;
+import com.runtimedynamic.flowdesk.model.Customer;
+import com.runtimedynamic.flowdesk.model.WorkOrder;
+import com.runtimedynamic.flowdesk.utils.Validation;
+import java.util.ArrayList;
+import java.util.List;
+
+public class CustomerController {
+
+    private final CustomerDAO dao = new CustomerDAO();
+    private final OrderDAO orderDAO = new OrderDAO();
+
+    public void create(String customerId, String name, String phone, String idNumber, String address, String birthDate) {
+        String id = Validation.requireText(customerId, "ID");
+        Customer customer = buildValidCustomer(id, name, phone, idNumber, address, birthDate);
+        ensureUniqueIdNumber(customer.getIdNumber(), id);
+        dao.create(customer);
+    }
+
+    public void update(String customerId, String name, String phone, String idNumber, String address, String birthDate) {
+        String id = Validation.requireText(customerId, "ID");
+        Customer customer = buildValidCustomer(id, name, phone, idNumber, address, birthDate);
+        ensureUniqueIdNumber(customer.getIdNumber(), id);
+        dao.update(customer);
+    }
+
+    public Customer ensureFinalConsumer() {
+        Customer existing = dao.findById("C-CF");
+        if (existing != null) {
+            return existing;
+        }
+        Customer finalConsumer = new Customer("C-CF", "Consumidor Final", "0999999999", "9999999999", "Tumbaco", "2000-01-01");
+        dao.create(finalConsumer);
+        return finalConsumer;
+    }
+
+    public boolean delete(String customerId) {
+        String id = Validation.requireText(customerId, "ID");
+        if ("C-CF".equalsIgnoreCase(id)) {
+            throw new IllegalArgumentException("No se puede eliminar el registro de Consumidor Final.");
+        }
+        Customer target = dao.findById(id);
+        if (target != null) {
+            for (WorkOrder order : orderDAO.findAll()) {
+                if (order.getCustomerName().equalsIgnoreCase(target.getName()) && order.getBalance() > 0) {
+                    throw new IllegalArgumentException("No se puede eliminar el cliente porque tiene órdenes con saldo pendiente.");
+                }
+            }
+        }
+        return dao.delete(id);
+    }
+
+    public List<Customer> findAll() {
+        return dao.findAll();
+    }
+
+    public List<Customer> search(String query) {
+        if (query == null || query.isBlank()) {
+            return findAll();
+        }
+        String lower = query.trim().toLowerCase();
+        List<Customer> result = new ArrayList<>();
+        for (Customer customer : findAll()) {
+            if (customer.getCustomerId().toLowerCase().contains(lower)
+                    || customer.getName().toLowerCase().contains(lower)
+                    || customer.getIdNumber().toLowerCase().contains(lower)
+                    || customer.getPhone().toLowerCase().contains(lower)) {
+                result.add(customer);
+            }
+        }
+        return result;
+    }
+
+    public String nextId() {
+        int max = 0;
+        for (Customer customer : findAll()) {
+            String digits = customer.getCustomerId().replaceAll("\D+", "");
+            if (!digits.isEmpty()) {
+                max = Math.max(max, Integer.parseInt(digits));
+            }
+        }
+        return "C-" + String.format("%03d", max + 1);
+    }
+
+    private void ensureUniqueIdNumber(String idNumber, String currentId) {
+        if ("9999999999".equals(idNumber)) {
+            return;
+        }
+        for (Customer c : findAll()) {
+            if (!c.getCustomerId().equalsIgnoreCase(currentId) && c.getIdNumber().equals(idNumber)) {
+                throw new IllegalArgumentException("Ya existe un cliente registrado con esa Cédula / RUC.");
+            }
+        }
+    }
+
+    private Customer buildValidCustomer(String id, String name, String phone, String idNumber, String address, String birthDate) {
+        String cleanName = Validation.requireText(name, "Nombre completo");
+        String cleanPhone = Validation.requireText(phone, "Teléfono");
+        String cleanIdNumber = Validation.requireText(idNumber, "Cédula / RUC");
+        String cleanAddress = Validation.requireText(address, "Dirección");
+        String cleanBirth = birthDate == null ? "" : birthDate.trim();
+        if (!cleanPhone.matches("\d{7,10}")) {
+            throw new IllegalArgumentException("El teléfono debe tener entre 7 y 10 dígitos numéricos (Ej: 0984281659).");
+        }
+        if (!cleanIdNumber.matches("\d{10}|\d{13}")) {
+            throw new IllegalArgumentException("La cédula debe tener 10 dígitos o el RUC 13 dígitos (Ej: 1712345678).");
+        }
+        if (!"9999999999".equals(cleanIdNumber) && !isValidEcuadorianId(cleanIdNumber)) {
+            throw new IllegalArgumentException("La Cédula o RUC ingresado no cumple el dígito verificador ecuatoriano.");
+        }
+        if (!cleanBirth.isEmpty() && !cleanBirth.matches("\d{4}-\d{2}-\d{2}")) {
+            throw new IllegalArgumentException("La fecha debe tener formato AAAA-MM-DD (Ej: 1995-08-20) o elíjala en el Calendario.");
+        }
+        return new Customer(id, cleanName, cleanPhone, cleanIdNumber, cleanAddress, cleanBirth);
+    }
+
+    private boolean isValidEcuadorianId(String idNumber) {
+        if (idNumber.length() == 13 && !idNumber.endsWith("001")) {
+            return false;
+        }
+        int province = Integer.parseInt(idNumber.substring(0, 2));
+        if ((province < 1 || province > 24) && province != 30) {
+            return false;
+        }
+        int thirdDigit = Character.getNumericValue(idNumber.charAt(2));
+        if (idNumber.length() == 10 && thirdDigit >= 6) {
+            return false;
+        }
+        if (thirdDigit < 6) {
+            int[] coef = {2, 1, 2, 1, 2, 1, 2, 1, 2};
+            int sum = 0;
+            for (int i = 0; i < 9; i++) {
+                int val = Character.getNumericValue(idNumber.charAt(i)) * coef[i];
+                if (val >= 10) {
+                    val -= 9;
+                }
+                sum += val;
+            }
+            int verifier = (10 - (sum % 10)) % 10;
+            return verifier == Character.getNumericValue(idNumber.charAt(9));
+        }
+        return true;
+    }
+}
