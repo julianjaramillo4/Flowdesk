@@ -1,8 +1,0 @@
-ID,Fecha,Tipo,Motivo,metodoPago,Monto
-MOV-1,29/11/2026 00:47,INCOME,Fondo inicial de caja - demostracion,CASH,100,00
-MOV-2,29/11/2026 00:47,EXPENSE,Compra de papel - demostracion,CASH,12,00
-MOV-3,29/11/2026 00:47,INCOME,Pago Orden WO-1,CASH,10,00
-MOV-4,29/11/2026 00:47,INCOME,"- 5x Diseno grafico ($15,00 c/u) = $75,00
-- 9x Tarjetas de presentacion ($0,20 c/u) = $1,80
-- Otro: YAY = $50,00
-",CASH,126,80

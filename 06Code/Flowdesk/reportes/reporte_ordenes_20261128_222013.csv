@@ -1,4 +1,0 @@
-ID,Fecha,Cliente,Estado,Total,Pagado,Saldo
-ORD-1,28/11/2026 22:20,Papeleria Aurora (Demo),IN_PROGRESS,35,00,10,00,25,00
-ORD-2,28/11/2026 22:20,Cafeteria El Mirador (Demo),WAITING,30,00,0,00,30,00
-ORD-3,28/11/2026 22:20,Club Universitario (Demo),COMPLETED,9,00,0,00,9,00
