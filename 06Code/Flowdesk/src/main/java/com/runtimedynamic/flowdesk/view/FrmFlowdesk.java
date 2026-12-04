@@ -39,6 +39,7 @@ import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.Icon;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
@@ -286,7 +287,12 @@ public class FrmFlowdesk extends javax.swing.JFrame {
     }
 
     private JButton createNavTab(String text, boolean hasDropdown) {
-        JButton tab = new JButton(hasDropdown ? text + "  ▾" : text);
+        JButton tab = new JButton(text);
+        if (hasDropdown) {
+            tab.setIcon(createDropdownChevronIcon());
+            tab.setHorizontalTextPosition(SwingConstants.LEFT);
+            tab.setIconTextGap(6);
+        }
         tab.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         tab.setForeground(TEXT_MAIN);
         tab.setBackground(Color.WHITE);
@@ -311,6 +317,31 @@ public class FrmFlowdesk extends javax.swing.JFrame {
             }
         });
         return tab;
+    }
+
+    private Icon createDropdownChevronIcon() {
+        return new Icon() {
+            @Override
+            public void paintIcon(Component c, Graphics g, int x, int y) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(c != null ? c.getForeground() : TEXT_MAIN);
+                g2.setStroke(new java.awt.BasicStroke(1.5f, java.awt.BasicStroke.CAP_ROUND, java.awt.BasicStroke.JOIN_ROUND));
+                int cy = y + 3;
+                g2.drawPolyline(new int[]{x + 1, x + 4, x + 7}, new int[]{cy, cy + 3, cy}, 3);
+                g2.dispose();
+            }
+
+            @Override
+            public int getIconWidth() {
+                return 9;
+            }
+
+            @Override
+            public int getIconHeight() {
+                return 8;
+            }
+        };
     }
 
     private void setActiveTab(JButton tab) {
