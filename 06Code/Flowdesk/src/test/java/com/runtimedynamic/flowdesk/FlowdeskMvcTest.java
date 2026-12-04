@@ -20,7 +20,11 @@ import com.runtimedynamic.flowdesk.model.WorkOrder;
 import com.runtimedynamic.flowdesk.utils.DisplayLabels;
 import com.runtimedynamic.flowdesk.utils.MoneyUtils;
 import com.runtimedynamic.flowdesk.utils.PasswordEncryptor;
+import com.runtimedynamic.flowdesk.utils.PdfReportGenerator;
 import com.runtimedynamic.flowdesk.utils.Validation;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -31,6 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 public class FlowdeskMvcTest {
 
@@ -263,6 +268,83 @@ public class FlowdeskMvcTest {
         assertEquals("Entregado", DisplayLabels.orderStatusToSpanish("DELIVERED"));
         assertEquals(10.50, Validation.requirePositiveDouble("10,50", "Precio"), 0.001);
         assertEquals(50.00, MoneyUtils.add(30.00, 20.00), 0.001);
+    }
+
+    @Test
+    void periodRangeSupportsDailyWeeklyMonthlyAnnualAndCustomRange() {
+        LocalDate ref = LocalDate.of(2026, 12, 3);
+        LocalDate[] daily = MoneyUtils.resolvePeriodRange("Diario", ref);
+        assertEquals(ref, daily[0]);
+        assertEquals(ref, daily[1]);
+
+        LocalDate[] weekly = MoneyUtils.resolvePeriodRange("Semanal", ref);
+        assertEquals(LocalDate.of(2026, 11, 30), weekly[0]);
+        assertEquals(LocalDate.of(2026, 12, 6), weekly[1]);
+
+        LocalDate[] monthly = MoneyUtils.resolvePeriodRange("Mensual", ref);
+        assertEquals(LocalDate.of(2026, 12, 1), monthly[0]);
+        assertEquals(LocalDate.of(2026, 12, 31), monthly[1]);
+
+        LocalDate[] annual = MoneyUtils.resolvePeriodRange("Anual", ref);
+        assertEquals(LocalDate.of(2026, 1, 1), annual[0]);
+        assertEquals(LocalDate.of(2026, 12, 31), annual[1]);
+
+        LocalDate[] custom = MoneyUtils.resolveReportDateRange("Rango de fechas", "2026-11-01", "2026-12-03", ref);
+        assertEquals(LocalDate.of(2026, 11, 1), custom[0]);
+        assertEquals(LocalDate.of(2026, 12, 3), custom[1]);
+
+        assertThrows(IllegalArgumentException.class, () ->
+                MoneyUtils.resolveReportDateRange("Rango de fechas", "2026-12-10", "2026-12-01", ref));
+    }
+
+    @Test
+    void pdfReportGeneratorCreatesValidImprentaTumbacoPdfFiles(@TempDir Path tempDir) throws Exception {
+        Customer customer = new Customer("C-010", "HEALTHY FOOD MARCALMAN ECUADOR S.A.S.", "0980428793", "1792082897001", "Itulcachi", "");
+        WorkOrder order = new WorkOrder(
+                "WO-564",
+                customer.getName(),
+                "SERVICIO DE IMPRESION",
+                1,
+                69.00,
+                69.00,
+                0.00,
+                "DELIVERED",
+                "2026-12-01",
+                List.of(new OrderDetail("SERVICIO DE IMPRESION", 1, 69.00)),
+                List.of(new OrderPayment("PAY-001", "WO-564", 69.00, "TRANSFER", "2026-12-01")));
+
+        CashMovement income = new CashMovement("CM-001", "INCOME", 69.00, "TRANSFER", "Pago Orden WO-564", "2026-12-01", "WO-564", "PAY-001");
+        CashMovement expense = new CashMovement("CM-002", "EXPENSE", 15.00, "CASH", "Compra de papel", "2026-12-01");
+
+        Path orderPdf = tempDir.resolve("comprobante_orden.pdf");
+        Path ordersReportPdf = tempDir.resolve("reporte_ordenes.pdf");
+        Path cashReportPdf = tempDir.resolve("reporte_caja.pdf");
+        Path combinedReportPdf = tempDir.resolve("reporte_combinado.pdf");
+        Path tableReportPdf = tempDir.resolve("reporte_clientes.pdf");
+
+        PdfReportGenerator.exportWorkOrderPdf(order, customer, "Administrador · admin", orderPdf);
+        PdfReportGenerator.exportWorkOrdersReportPdf(List.of(order), "Mensual", "2026-12-01", "2026-12-31", "Administrador · admin", ordersReportPdf);
+        PdfReportGenerator.exportCashMovementsReportPdf(List.of(income, expense), "Mensual", "2026-12-01", "2026-12-31", "Administrador · admin", cashReportPdf);
+        PdfReportGenerator.exportCombinedReportPdf(List.of(order), List.of(income, expense), "Anual", "2026-01-01", "2026-12-31", "Administrador · admin", combinedReportPdf);
+        PdfReportGenerator.exportTableReportPdf(
+                "Reporte de Clientes",
+                "Directorio completo",
+                null,
+                null,
+                List.of("ID", "Nombre", "Cédula / RUC"),
+                List.of(List.of(customer.getCustomerId(), customer.getName(), customer.getIdNumber())),
+                List.<String[]>of(new String[]{"TOTAL CLIENTES", "1"}),
+                null,
+                "Administrador · admin",
+                tableReportPdf);
+
+        for (Path pdf : List.of(orderPdf, ordersReportPdf, cashReportPdf, combinedReportPdf, tableReportPdf)) {
+            assertTrue(Files.exists(pdf), "Debe existir el PDF: " + pdf);
+            byte[] bytes = Files.readAllBytes(pdf);
+            assertTrue(bytes.length > 1000, "El PDF no debe estar vacío: " + pdf);
+            String header = new String(bytes, 0, 5, StandardCharsets.US_ASCII);
+            assertEquals("%PDF-", header);
+        }
     }
 
     private static class InMemoryDAO<T> implements IGenericDAO<T> {

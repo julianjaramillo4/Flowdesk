@@ -69,6 +69,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
         btnNavProducts = new javax.swing.JButton();
         btnNavCategories = new javax.swing.JButton();
         btnNavReports = new javax.swing.JButton();
+        btnNavGenerateReports = new javax.swing.JButton();
         btnNavUsers = new javax.swing.JButton();
         lblUserSession = new javax.swing.JLabel();
         btnLogout = new javax.swing.JButton();
@@ -111,6 +112,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
         btnQuickCustomer = new javax.swing.JButton();
         btnQuickPayment = new javax.swing.JButton();
         btnQuickReport = new javax.swing.JButton();
+        btnQuickGenerateReport = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("FlowDesk · Panel de Control - Imprenta Tumbaco");
@@ -206,6 +208,17 @@ public class FrmFlowdesk extends javax.swing.JFrame {
             }
         });
 
+        btnNavGenerateReports.setBackground(new java.awt.Color(7, 52, 80));
+        btnNavGenerateReports.setFont(new java.awt.Font("Segoe UI", 0, 13));
+        btnNavGenerateReports.setForeground(new java.awt.Color(214, 232, 243));
+        btnNavGenerateReports.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        btnNavGenerateReports.setText("Generar Reportes");
+        btnNavGenerateReports.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnNavGenerateReportsActionPerformed(evt);
+            }
+        });
+
         btnNavUsers.setBackground(new java.awt.Color(7, 52, 80));
         btnNavUsers.setFont(new java.awt.Font("Segoe UI", 0, 13));
         btnNavUsers.setForeground(new java.awt.Color(214, 232, 243));
@@ -248,6 +261,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
                     .addComponent(btnNavProducts, javax.swing.GroupLayout.DEFAULT_SIZE, 188, Short.MAX_VALUE)
                     .addComponent(btnNavCategories, javax.swing.GroupLayout.DEFAULT_SIZE, 188, Short.MAX_VALUE)
                     .addComponent(btnNavReports, javax.swing.GroupLayout.DEFAULT_SIZE, 188, Short.MAX_VALUE)
+                    .addComponent(btnNavGenerateReports, javax.swing.GroupLayout.DEFAULT_SIZE, 188, Short.MAX_VALUE)
                     .addComponent(btnNavUsers, javax.swing.GroupLayout.DEFAULT_SIZE, 188, Short.MAX_VALUE)
                     .addComponent(lblUserSession, javax.swing.GroupLayout.DEFAULT_SIZE, 188, Short.MAX_VALUE)
                     .addComponent(btnLogout, javax.swing.GroupLayout.DEFAULT_SIZE, 188, Short.MAX_VALUE))
@@ -276,6 +290,8 @@ public class FrmFlowdesk extends javax.swing.JFrame {
                 .addComponent(btnNavCategories, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(5, 5, 5)
                 .addComponent(btnNavReports, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(5, 5, 5)
+                .addComponent(btnNavGenerateReports, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(5, 5, 5)
                 .addComponent(btnNavUsers, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 20, Short.MAX_VALUE)
@@ -618,6 +634,16 @@ public class FrmFlowdesk extends javax.swing.JFrame {
             }
         });
 
+        btnQuickGenerateReport.setBackground(new java.awt.Color(27, 163, 220));
+        btnQuickGenerateReport.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        btnQuickGenerateReport.setForeground(new java.awt.Color(255, 255, 255));
+        btnQuickGenerateReport.setText("Generar Reportes");
+        btnQuickGenerateReport.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnQuickGenerateReportActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout pnlQuickSummaryLayout = new javax.swing.GroupLayout(pnlQuickSummary);
         pnlQuickSummary.setLayout(pnlQuickSummaryLayout);
         pnlQuickSummaryLayout.setHorizontalGroup(
@@ -633,7 +659,8 @@ public class FrmFlowdesk extends javax.swing.JFrame {
                     .addComponent(lblActionsTitle)
                     .addComponent(btnQuickCustomer, javax.swing.GroupLayout.DEFAULT_SIZE, 190, Short.MAX_VALUE)
                     .addComponent(btnQuickPayment, javax.swing.GroupLayout.DEFAULT_SIZE, 190, Short.MAX_VALUE)
-                    .addComponent(btnQuickReport, javax.swing.GroupLayout.DEFAULT_SIZE, 190, Short.MAX_VALUE))
+                    .addComponent(btnQuickReport, javax.swing.GroupLayout.DEFAULT_SIZE, 190, Short.MAX_VALUE)
+                    .addComponent(btnQuickGenerateReport, javax.swing.GroupLayout.DEFAULT_SIZE, 190, Short.MAX_VALUE))
                 .addContainerGap(16, Short.MAX_VALUE))
         );
         pnlQuickSummaryLayout.setVerticalGroup(
@@ -657,6 +684,8 @@ public class FrmFlowdesk extends javax.swing.JFrame {
                 .addComponent(btnQuickPayment, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(8, 8, 8)
                 .addComponent(btnQuickReport, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(8, 8, 8)
+                .addComponent(btnQuickGenerateReport, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
@@ -764,6 +793,12 @@ public class FrmFlowdesk extends javax.swing.JFrame {
         new FrmReports().setVisible(true);
     }//GEN-LAST:event_btnNavReportsActionPerformed
 
+    private void btnNavGenerateReportsActionPerformed(java.awt.event.ActionEvent evt) {
+        setActiveNav(btnNavGenerateReports);
+        collapseMenu();
+        new FrmGenerateReport().setVisible(true);
+    }
+
     private void btnNavUsersActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNavUsersActionPerformed
         setActiveNav(btnNavUsers);
         collapseMenu();
@@ -797,6 +832,10 @@ public class FrmFlowdesk extends javax.swing.JFrame {
     private void btnQuickReportActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnQuickReportActionPerformed
         new FrmReports().setVisible(true);
     }//GEN-LAST:event_btnQuickReportActionPerformed
+
+    private void btnQuickGenerateReportActionPerformed(java.awt.event.ActionEvent evt) {
+        new FrmGenerateReport().setVisible(true);
+    }
 
     private void cmbStatusFilterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbStatusFilterActionPerformed
         refreshDashboard();
@@ -852,6 +891,9 @@ public class FrmFlowdesk extends javax.swing.JFrame {
 
         btnNavReports.setVisible(canReports);
         btnQuickReport.setVisible(canReports);
+        boolean canGenerateReports = canReports || canPayments || canOrders;
+        btnNavGenerateReports.setVisible(canGenerateReports);
+        btnQuickGenerateReport.setVisible(canGenerateReports);
     }
 
     private void toggleMenu() {
@@ -916,6 +958,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
         UiHelper.styleSidebarNavItem(btnNavProducts, "products", false, false);
         UiHelper.styleSidebarNavItem(btnNavCategories, "categories", false, false);
         UiHelper.styleSidebarNavItem(btnNavReports, "reports", false, false);
+        UiHelper.styleSidebarNavItem(btnNavGenerateReports, "reports", false, false);
         UiHelper.styleSidebarNavItem(btnNavUsers, "users", false, false);
         UiHelper.styleSidebarNavItem(btnLogout, "logout", false, true);
 
@@ -934,7 +977,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
 
         JButton[] flatButtons = {
             btnRefresh, btnQuickOrder, btnQuickCustomer,
-            btnQuickPayment, btnQuickReport
+            btnQuickPayment, btnQuickReport, btnQuickGenerateReport
         };
         for (JButton button : flatButtons) {
             button.setOpaque(true);
@@ -953,6 +996,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
         UiHelper.setSidebarNavSelected(btnNavProducts, "products", active == btnNavProducts);
         UiHelper.setSidebarNavSelected(btnNavCategories, "categories", active == btnNavCategories);
         UiHelper.setSidebarNavSelected(btnNavReports, "reports", active == btnNavReports);
+        UiHelper.setSidebarNavSelected(btnNavGenerateReports, "reports", active == btnNavGenerateReports);
         UiHelper.setSidebarNavSelected(btnNavUsers, "users", active == btnNavUsers);
     }
 
@@ -1027,6 +1071,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
     private javax.swing.JButton btnNavCategories;
     private javax.swing.JButton btnNavCustomers;
     private javax.swing.JButton btnNavDashboard;
+    private javax.swing.JButton btnNavGenerateReports;
     private javax.swing.JButton btnNavOrders;
     private javax.swing.JButton btnNavPayments;
     private javax.swing.JButton btnNavProducts;
@@ -1034,6 +1079,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
     private javax.swing.JButton btnNavUsers;
     private javax.swing.JButton btnOpenOrders;
     private javax.swing.JButton btnQuickCustomer;
+    private javax.swing.JButton btnQuickGenerateReport;
     private javax.swing.JButton btnQuickOrder;
     private javax.swing.JButton btnQuickPayment;
     private javax.swing.JButton btnQuickReport;

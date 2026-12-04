@@ -12,6 +12,7 @@ import com.runtimedynamic.flowdesk.model.User;
 import com.runtimedynamic.flowdesk.model.WorkOrder;
 import com.runtimedynamic.flowdesk.utils.DisplayLabels;
 import com.runtimedynamic.flowdesk.utils.MoneyUtils;
+import com.runtimedynamic.flowdesk.utils.PdfReportGenerator;
 import com.runtimedynamic.flowdesk.utils.TableStyle;
 import com.runtimedynamic.flowdesk.utils.UiHelper;
 import java.awt.Dimension;
@@ -21,6 +22,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import javax.swing.JFileChooser;
@@ -39,7 +41,7 @@ public class FrmReports extends javax.swing.JFrame {
         setSize(980, 640);
         setLocationRelativeTo(null);
         TableStyle.apply(tblData);
-        UiHelper.styleActionButtons(btnRefresh, btnPrint, btnCsv, btnClose);
+        UiHelper.styleActionButtons(btnRefresh, btnPdf, btnGenerateReport, btnPrint, btnCsv, btnClose);
         User current = AuthController.getCurrentUser();
         if (current != null) {
             lblProfileInfo.setText("Perfil activo: " + AuthController.toRoleLabel(current.getRole()) + " · " + current.getUsername());
@@ -65,6 +67,8 @@ public class FrmReports extends javax.swing.JFrame {
         cmbReportType = new javax.swing.JComboBox<>();
         cmbPeriod = new javax.swing.JComboBox<>();
         btnRefresh = new javax.swing.JButton();
+        btnPdf = new javax.swing.JButton();
+        btnGenerateReport = new javax.swing.JButton();
         btnPrint = new javax.swing.JButton();
         btnCsv = new javax.swing.JButton();
         btnClose = new javax.swing.JButton();
@@ -195,7 +199,7 @@ public class FrmReports extends javax.swing.JFrame {
             }
         });
 
-        cmbPeriod.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Todos", "Diario (Hoy)", "Semanal", "Mensual" }));
+        cmbPeriod.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Todos", "Diario (Hoy)", "Semanal", "Mensual", "Anual" }));
         cmbPeriod.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 cmbPeriodActionPerformed(evt);
@@ -232,6 +236,26 @@ public class FrmReports extends javax.swing.JFrame {
             }
         });
 
+        btnPdf.setBackground(new java.awt.Color(200, 30, 120));
+        btnPdf.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        btnPdf.setForeground(new java.awt.Color(255, 255, 255));
+        btnPdf.setText("Exportar PDF");
+        btnPdf.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnPdfActionPerformed(evt);
+            }
+        });
+
+        btnGenerateReport.setBackground(new java.awt.Color(11, 74, 111));
+        btnGenerateReport.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        btnGenerateReport.setForeground(new java.awt.Color(255, 255, 255));
+        btnGenerateReport.setText("Generar Reportes");
+        btnGenerateReport.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnGenerateReportActionPerformed(evt);
+            }
+        });
+
         btnClose.setText("Cerrar");
         btnClose.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -252,17 +276,22 @@ public class FrmReports extends javax.swing.JFrame {
                     .addGroup(pnlActionsLayout.createSequentialGroup()
                         .addComponent(lblType)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(cmbReportType, javax.swing.GroupLayout.PREFERRED_SIZE, 205, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(cmbReportType, javax.swing.GroupLayout.PREFERRED_SIZE, 220, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(cmbPeriod, javax.swing.GroupLayout.PREFERRED_SIZE, 125, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(cmbPeriod, javax.swing.GroupLayout.PREFERRED_SIZE, 145, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(btnRefresh, javax.swing.GroupLayout.PREFERRED_SIZE, 98, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(btnRefresh, javax.swing.GroupLayout.PREFERRED_SIZE, 108, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(btnClose, javax.swing.GroupLayout.PREFERRED_SIZE, 90, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(pnlActionsLayout.createSequentialGroup()
+                        .addComponent(btnPdf, javax.swing.GroupLayout.PREFERRED_SIZE, 130, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(btnPrint, javax.swing.GroupLayout.PREFERRED_SIZE, 94, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(btnGenerateReport, javax.swing.GroupLayout.PREFERRED_SIZE, 155, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(btnCsv, javax.swing.GroupLayout.PREFERRED_SIZE, 118, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(btnPrint, javax.swing.GroupLayout.PREFERRED_SIZE, 104, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(btnClose, javax.swing.GroupLayout.PREFERRED_SIZE, 85, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addComponent(btnCsv, javax.swing.GroupLayout.PREFERRED_SIZE, 122, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(0, 0, Short.MAX_VALUE))
                     .addComponent(lblStatus, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addGap(16, 16, 16))
         );
@@ -275,9 +304,13 @@ public class FrmReports extends javax.swing.JFrame {
                     .addComponent(cmbReportType, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(cmbPeriod, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnRefresh, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnPrint, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnCsv, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnClose, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(8, 8, 8)
+                .addGroup(pnlActionsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnPdf, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnGenerateReport, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnPrint, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnCsv, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(6, 6, 6)
                 .addComponent(lblStatus, javax.swing.GroupLayout.PREFERRED_SIZE, 24, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(6, Short.MAX_VALUE))
@@ -344,6 +377,14 @@ public class FrmReports extends javax.swing.JFrame {
     private void btnCsvActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCsvActionPerformed
         exportCsv();
     }//GEN-LAST:event_btnCsvActionPerformed
+
+    private void btnPdfActionPerformed(java.awt.event.ActionEvent evt) {
+        exportPdf();
+    }
+
+    private void btnGenerateReportActionPerformed(java.awt.event.ActionEvent evt) {
+        new FrmGenerateReport().setVisible(true);
+    }
 
     private void btnCloseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCloseActionPerformed
         dispose();
@@ -442,6 +483,55 @@ public class FrmReports extends javax.swing.JFrame {
         };
     }
 
+    private void exportPdf() {
+        String period = String.valueOf(cmbPeriod.getSelectedItem());
+        List<WorkOrder> orders;
+        List<CashMovement> movements;
+        String startStr = null;
+        String endStr = null;
+        if ("Todos".equals(period)) {
+            orders = orderController.findAll();
+            movements = movementController.findAll();
+        } else {
+            LocalDate[] range = MoneyUtils.resolvePeriodRange(period, LocalDate.now());
+            orders = orderController.findByDateRange(range[0], range[1]);
+            movements = movementController.findByDateRange(range[0], range[1]);
+            startStr = range[0].toString();
+            endStr = range[1].toString();
+        }
+        String finalStart = startStr;
+        String finalEnd = endStr;
+        String userDisplay = PdfReportGenerator.currentUserDisplay();
+        int selected = cmbReportType.getSelectedIndex();
+
+        if (selected == 0) {
+            PdfReportGenerator.promptAndSavePdf(this, lblStatus, "reporte_ordenes_flowdesk.pdf", path ->
+                    PdfReportGenerator.exportWorkOrdersReportPdf(orders, period, finalStart, finalEnd, userDisplay, path));
+        } else if (selected == 2) {
+            PdfReportGenerator.promptAndSavePdf(this, lblStatus, "reporte_caja_flowdesk.pdf", path ->
+                    PdfReportGenerator.exportCashMovementsReportPdf(movements, period, finalStart, finalEnd, userDisplay, path));
+        } else {
+            String title = String.valueOf(cmbReportType.getSelectedItem());
+            List<String[]> summaryRows = new ArrayList<>();
+            if (selected == 1) {
+                summaryRows.add(new String[]{"CUENTAS PENDIENTES", String.valueOf(tblData.getRowCount())});
+                summaryRows.add(new String[]{"SALDO POR COBRAR", String.format(Locale.US, "$%.2f", orderController.getTotalPendingBalance(orders))});
+            } else {
+                summaryRows.add(new String[]{"TOTAL REGISTROS", String.valueOf(tblData.getRowCount())});
+            }
+            PdfReportGenerator.exportJTablePdf(
+                    this,
+                    lblStatus,
+                    tblData,
+                    "Reporte de " + title,
+                    period,
+                    finalStart,
+                    finalEnd,
+                    summaryRows,
+                    "reporte_" + title.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "_") + ".pdf");
+        }
+    }
+
     private void exportCsv() {
         JFileChooser chooser = new JFileChooser();
         chooser.setSelectedFile(new java.io.File("reporte_flowdesk.csv"));
@@ -474,6 +564,8 @@ public class FrmReports extends javax.swing.JFrame {
     //GEN-BEGIN:variables
     private javax.swing.JButton btnClose;
     private javax.swing.JButton btnCsv;
+    private javax.swing.JButton btnGenerateReport;
+    private javax.swing.JButton btnPdf;
     private javax.swing.JButton btnPrint;
     private javax.swing.JButton btnRefresh;
     private javax.swing.JComboBox<String> cmbPeriod;

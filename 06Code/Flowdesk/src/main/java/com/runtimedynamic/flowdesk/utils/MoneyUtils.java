@@ -86,6 +86,28 @@ public class MoneyUtils {
             LocalDate end = ref.withDayOfMonth(ref.lengthOfMonth());
             return new LocalDate[]{start, end};
         }
+        if (normalized.contains("ANUAL") || normalized.equals("YEARLY")) {
+            LocalDate start = ref.withDayOfYear(1);
+            LocalDate end = ref.withDayOfYear(ref.lengthOfYear());
+            return new LocalDate[]{start, end};
+        }
         return new LocalDate[]{ref, ref};
+    }
+
+    public static LocalDate[] resolveReportDateRange(
+            String periodLabel,
+            String startDateText,
+            String endDateText,
+            LocalDate referenceDate) {
+        String normalized = periodLabel == null ? "" : periodLabel.trim().toUpperCase();
+        if (normalized.contains("RANGO") || normalized.contains("PERSONALIZADO") || normalized.contains("CUSTOM")) {
+            LocalDate start = parseIsoDate(startDateText, "Fecha desde");
+            LocalDate end = parseIsoDate(endDateText, "Fecha hasta");
+            if (start.isAfter(end)) {
+                throw new IllegalArgumentException("La fecha de inicio no puede ser posterior a la fecha de fin.");
+            }
+            return new LocalDate[]{start, end};
+        }
+        return resolvePeriodRange(periodLabel, referenceDate);
     }
 }

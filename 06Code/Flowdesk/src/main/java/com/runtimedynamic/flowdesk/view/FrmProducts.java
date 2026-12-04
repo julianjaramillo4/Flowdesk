@@ -8,6 +8,7 @@ import com.runtimedynamic.flowdesk.controller.CategoryController;
 import com.runtimedynamic.flowdesk.model.CatalogItem;
 import com.runtimedynamic.flowdesk.model.Category;
 import com.runtimedynamic.flowdesk.utils.DisplayLabels;
+import com.runtimedynamic.flowdesk.utils.PdfReportGenerator;
 import com.runtimedynamic.flowdesk.utils.TableStyle;
 import com.runtimedynamic.flowdesk.utils.UiHelper;
 import java.util.List;
@@ -26,7 +27,7 @@ public class FrmProducts extends javax.swing.JFrame {
         setSize(980, 650);
         setLocationRelativeTo(null);
         TableStyle.apply(tblData);
-        UiHelper.styleActionButtons(btnSave, btnUpdate, btnDelete, btnClear, btnClose, btnSearch, btnShowAll);
+        UiHelper.styleActionButtons(btnSave, btnUpdate, btnDelete, btnClear, btnClose, btnSearch, btnShowAll, btnExportPdf);
         UiHelper.setPlaceholder(txtSearch, "Escriba para buscar...", "Buscar registros en la tabla");
         User current = AuthController.getCurrentUser();
         if (current != null) {
@@ -79,6 +80,7 @@ public class FrmProducts extends javax.swing.JFrame {
         txtSearch = new javax.swing.JTextField();
         btnSearch = new javax.swing.JButton();
         btnShowAll = new javax.swing.JButton();
+        btnExportPdf = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
         tblData = new javax.swing.JTable();
 
@@ -342,6 +344,16 @@ public class FrmProducts extends javax.swing.JFrame {
             }
         });
 
+        btnExportPdf.setBackground(new java.awt.Color(200, 30, 120));
+        btnExportPdf.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        btnExportPdf.setForeground(new java.awt.Color(255, 255, 255));
+        btnExportPdf.setText("Exportar PDF");
+        btnExportPdf.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnExportPdfActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout pnlSearchLayout = new javax.swing.GroupLayout(pnlSearch);
         pnlSearch.setLayout(pnlSearchLayout);
         pnlSearchLayout.setHorizontalGroup(
@@ -355,7 +367,9 @@ public class FrmProducts extends javax.swing.JFrame {
                 .addComponent(btnSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 95, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(btnShowAll, javax.swing.GroupLayout.PREFERRED_SIZE, 105, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(btnExportPdf, javax.swing.GroupLayout.PREFERRED_SIZE, 130, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(16, 16, 16))
         );
         pnlSearchLayout.setVerticalGroup(
             pnlSearchLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -365,7 +379,8 @@ public class FrmProducts extends javax.swing.JFrame {
                     .addComponent(lblSearch)
                     .addComponent(txtSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnShowAll, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(btnShowAll, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnExportPdf, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(6, Short.MAX_VALUE))
         );
 
@@ -474,6 +489,21 @@ public class FrmProducts extends javax.swing.JFrame {
         loadTable();
     }//GEN-LAST:event_btnShowAllActionPerformed
 
+    private void btnExportPdfActionPerformed(java.awt.event.ActionEvent evt) {
+        String query = UiHelper.getFieldValue(txtSearch);
+        String label = query.isEmpty() ? "Catálogo completo" : "Filtro: " + query;
+        PdfReportGenerator.exportJTablePdf(
+                this,
+                lblStatus,
+                tblData,
+                "Reporte de Productos y Servicios",
+                label,
+                null,
+                null,
+                List.<String[]>of(new String[]{"TOTAL ÍTEMS", String.valueOf(tblData.getRowCount())}),
+                "reporte_productos_flowdesk.pdf");
+    }
+
     private void tblDataMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblDataMouseClicked
         int row = tblData.getSelectedRow();
         if (row >= 0) {
@@ -544,6 +574,7 @@ public class FrmProducts extends javax.swing.JFrame {
     private javax.swing.JButton btnClear;
     private javax.swing.JButton btnClose;
     private javax.swing.JButton btnDelete;
+    private javax.swing.JButton btnExportPdf;
     private javax.swing.JButton btnSave;
     private javax.swing.JButton btnSearch;
     private javax.swing.JButton btnShowAll;
