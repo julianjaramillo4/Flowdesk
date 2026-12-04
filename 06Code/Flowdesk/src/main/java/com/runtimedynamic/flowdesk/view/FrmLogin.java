@@ -9,6 +9,7 @@ public class FrmLogin extends javax.swing.JFrame {
 
     public FrmLogin() {
         initComponents();
+        UiHelper.setWindowIcon(this);
         UiHelper.setLogo(lblLogo, 200, 150);
         UiHelper.setPlaceholder(txtUser, "Ej: admin, cajero1, empleado1", "Ingrese su nombre de usuario");
         UiHelper.configurePasswordDots(pwdPassword);

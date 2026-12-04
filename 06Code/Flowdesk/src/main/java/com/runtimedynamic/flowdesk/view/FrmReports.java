@@ -37,6 +37,7 @@ public class FrmReports extends javax.swing.JFrame {
 
     public FrmReports() {
         initComponents();
+        UiHelper.setWindowIcon(this);
         setMinimumSize(new Dimension(920, 580));
         setSize(980, 640);
         setLocationRelativeTo(null);

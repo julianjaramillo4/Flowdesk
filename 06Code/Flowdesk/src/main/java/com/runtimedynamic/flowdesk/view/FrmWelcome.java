@@ -14,6 +14,7 @@ public class FrmWelcome extends javax.swing.JFrame {
 
     public FrmWelcome(String roleLabel, String username) {
         initComponents();
+        UiHelper.setWindowIcon(this);
         UiHelper.setLogo(lblLogo, 200, 150);
         String name = (username == null || username.isBlank()) ? roleLabel : roleLabel + " " + username;
         lblGreeting.setText("¡Hola " + name + "!");

@@ -18,6 +18,7 @@ public class FrmCustomers extends javax.swing.JFrame {
 
     public FrmCustomers() {
         initComponents();
+        UiHelper.setWindowIcon(this);
         setMinimumSize(new Dimension(920, 580));
         setSize(980, 650);
         setLocationRelativeTo(null);

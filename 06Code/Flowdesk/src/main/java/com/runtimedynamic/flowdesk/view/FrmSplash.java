@@ -13,6 +13,7 @@ public class FrmSplash extends javax.swing.JFrame {
 
     public FrmSplash() {
         initComponents();
+        UiHelper.setWindowIcon(this);
         UiHelper.setLogo(lblLogo, 240, 180);
         new Thread(MongoConnection::getInstance).start();
         startLoadingTimer();

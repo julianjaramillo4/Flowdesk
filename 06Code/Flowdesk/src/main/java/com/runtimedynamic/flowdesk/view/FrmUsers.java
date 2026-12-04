@@ -16,6 +16,7 @@ public class FrmUsers extends javax.swing.JFrame {
 
     public FrmUsers() {
         initComponents();
+        UiHelper.setWindowIcon(this);
         setMinimumSize(new Dimension(920, 580));
         setSize(980, 650);
         setLocationRelativeTo(null);

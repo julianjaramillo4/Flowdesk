@@ -41,6 +41,7 @@ public class FrmGenerateReport extends javax.swing.JFrame {
 
     public FrmGenerateReport(String initialType) {
         initComponents();
+        UiHelper.setWindowIcon(this);
         setMinimumSize(new Dimension(940, 620));
         setSize(1020, 680);
         setLocationRelativeTo(null);

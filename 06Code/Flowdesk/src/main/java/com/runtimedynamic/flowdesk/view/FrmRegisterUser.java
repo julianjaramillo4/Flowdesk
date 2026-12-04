@@ -9,6 +9,7 @@ public class FrmRegisterUser extends javax.swing.JFrame {
 
     public FrmRegisterUser() {
         initComponents();
+        UiHelper.setWindowIcon(this);
         UiHelper.setPlaceholder(txtNewUser, "Ej: cajero2", "Nombre del nuevo usuario");
         UiHelper.configurePasswordDots(pwdNewPassword, pwdAdminPassword);
         UiHelper.styleActionButtons(btnRegister, btnCancel);

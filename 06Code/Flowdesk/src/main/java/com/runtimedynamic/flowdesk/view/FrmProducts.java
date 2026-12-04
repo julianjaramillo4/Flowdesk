@@ -23,6 +23,7 @@ public class FrmProducts extends javax.swing.JFrame {
 
     public FrmProducts() {
         initComponents();
+        UiHelper.setWindowIcon(this);
         setMinimumSize(new Dimension(920, 580));
         setSize(980, 650);
         setLocationRelativeTo(null);

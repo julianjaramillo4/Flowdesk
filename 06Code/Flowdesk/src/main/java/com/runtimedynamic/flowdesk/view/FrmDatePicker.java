@@ -21,12 +21,14 @@ public class FrmDatePicker extends javax.swing.JDialog {
     public FrmDatePicker(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        UiHelper.setWindowIcon(this);
         configureCalendar(LocalDate.now());
     }
 
     private FrmDatePicker(Component parent, LocalDate initialDate) {
         super(SwingUtilities.getWindowAncestor(parent), "Seleccionar Fecha - FlowDesk", ModalityType.APPLICATION_MODAL);
         initComponents();
+        UiHelper.setWindowIcon(this);
         configureCalendar(initialDate);
         setLocationRelativeTo(parent);
     }

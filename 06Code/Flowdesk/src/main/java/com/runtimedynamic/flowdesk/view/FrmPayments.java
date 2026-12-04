@@ -25,6 +25,7 @@ public class FrmPayments extends javax.swing.JFrame {
 
     public FrmPayments() {
         initComponents();
+        UiHelper.setWindowIcon(this);
         setMinimumSize(new Dimension(920, 580));
         setSize(980, 650);
         setLocationRelativeTo(null);

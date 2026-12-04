@@ -119,6 +119,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
     private JButton btnQuickReport;
 
     public FrmFlowdesk() {
+        UiHelper.setWindowIcon(this);
         initUi();
         setMinimumSize(new Dimension(1060, 660));
         setSize(1180, 740);

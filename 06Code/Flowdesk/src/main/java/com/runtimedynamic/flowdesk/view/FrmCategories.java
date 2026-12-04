@@ -17,6 +17,7 @@ public class FrmCategories extends javax.swing.JFrame {
 
     public FrmCategories() {
         initComponents();
+        UiHelper.setWindowIcon(this);
         setMinimumSize(new Dimension(920, 580));
         setSize(980, 650);
         setLocationRelativeTo(null);

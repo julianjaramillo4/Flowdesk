@@ -9,6 +9,7 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Image;
 import java.awt.RenderingHints;
+import java.awt.Window;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 import java.net.URL;
@@ -56,6 +57,13 @@ public class UiHelper {
             Image scaled = raw.getImage().getScaledInstance(width, height, Image.SCALE_SMOOTH);
             label.setIcon(new ImageIcon(scaled));
             label.setText("");
+        }
+    }
+
+    public static void setWindowIcon(Window window) {
+        URL url = UiHelper.class.getResource("/images/logo_imprenta.png");
+        if (url != null && window != null) {
+            window.setIconImage(new ImageIcon(url).getImage());
         }
     }
 
