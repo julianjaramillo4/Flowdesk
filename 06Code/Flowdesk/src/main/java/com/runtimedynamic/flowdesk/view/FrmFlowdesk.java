@@ -22,15 +22,20 @@ import java.util.Map;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JPanel;
+import javax.swing.Timer;
 import javax.swing.table.DefaultTableModel;
 
 public class FrmFlowdesk extends javax.swing.JFrame {
 
+    private static final int SIDEBAR_EXPANDED_WIDTH = 232;
     private final CustomerController customerController = new CustomerController();
     private final OrderController orderController = new OrderController();
     private final MovementController movementController = new MovementController();
     private final CatalogController catalogController = new CatalogController();
     private final UserController userController = new UserController();
+    private int currentSidebarWidth = 0;
+    private boolean menuExpanded = false;
+    private Timer menuTimer;
 
     public FrmFlowdesk() {
         initComponents();
@@ -38,6 +43,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
         setSize(1140, 680);
         setLocationRelativeTo(null);
         applyDashboardStyle();
+        applySidebarWidth(0);
         loadSession();
         refreshDashboard();
         addWindowFocusListener(new WindowAdapter() {
@@ -67,6 +73,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
         btnLogout = new javax.swing.JButton();
         pnlMainArea = new javax.swing.JPanel();
         pnlTopBar = new javax.swing.JPanel();
+        btnToggleMenu = new javax.swing.JButton();
         lblDashTitle = new javax.swing.JLabel();
         lblDashSubtitle = new javax.swing.JLabel();
         btnRefresh = new javax.swing.JButton();
@@ -103,21 +110,6 @@ public class FrmFlowdesk extends javax.swing.JFrame {
         btnQuickCustomer = new javax.swing.JButton();
         btnQuickPayment = new javax.swing.JButton();
         btnQuickReport = new javax.swing.JButton();
-        menuBar = new javax.swing.JMenuBar();
-        mnuSystem = new javax.swing.JMenu();
-        itmRefresh = new javax.swing.JMenuItem();
-        itmLogout = new javax.swing.JMenuItem();
-        itmExit = new javax.swing.JMenuItem();
-        mnuManagement = new javax.swing.JMenu();
-        itmCustomers = new javax.swing.JMenuItem();
-        itmCategories = new javax.swing.JMenuItem();
-        itmProducts = new javax.swing.JMenuItem();
-        itmUsers = new javax.swing.JMenuItem();
-        mnuOperations = new javax.swing.JMenu();
-        itmOrders = new javax.swing.JMenuItem();
-        itmPayments = new javax.swing.JMenuItem();
-        mnuReports = new javax.swing.JMenu();
-        itmReports = new javax.swing.JMenuItem();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("FlowDesk · Panel de Control - Imprenta Tumbaco");
@@ -296,6 +288,16 @@ public class FrmFlowdesk extends javax.swing.JFrame {
 
         pnlTopBar.setBackground(new java.awt.Color(255, 255, 255));
 
+        btnToggleMenu.setBackground(new java.awt.Color(15, 74, 108));
+        btnToggleMenu.setFont(new java.awt.Font("Segoe UI", 1, 14));
+        btnToggleMenu.setForeground(new java.awt.Color(255, 255, 255));
+        btnToggleMenu.setText("");
+        btnToggleMenu.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnToggleMenuActionPerformed(evt);
+            }
+        });
+
         lblDashTitle.setFont(new java.awt.Font("Segoe UI", 1, 20));
         lblDashTitle.setForeground(new java.awt.Color(26, 37, 48));
         lblDashTitle.setText("Panel de Control");
@@ -329,7 +331,9 @@ public class FrmFlowdesk extends javax.swing.JFrame {
         pnlTopBarLayout.setHorizontalGroup(
             pnlTopBarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlTopBarLayout.createSequentialGroup()
-                .addGap(20, 20, 20)
+                .addGap(16, 16, 16)
+                .addComponent(btnToggleMenu, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(14, 14, 14)
                 .addGroup(pnlTopBarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(lblDashTitle)
                     .addComponent(lblDashSubtitle))
@@ -344,6 +348,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
             .addGroup(pnlTopBarLayout.createSequentialGroup()
                 .addGap(14, 14, 14)
                 .addGroup(pnlTopBarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
+                    .addComponent(btnToggleMenu, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(pnlTopBarLayout.createSequentialGroup()
                         .addComponent(lblDashTitle)
                         .addGap(2, 2, 2)
@@ -693,104 +698,6 @@ public class FrmFlowdesk extends javax.swing.JFrame {
                 .addGap(18, 18, 18))
         );
 
-        mnuSystem.setText("FlowDesk");
-
-        itmRefresh.setText("Actualizar panel");
-        itmRefresh.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                itmRefreshActionPerformed(evt);
-            }
-        });
-        mnuSystem.add(itmRefresh);
-
-        itmLogout.setText("Cerrar sesión");
-        itmLogout.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                itmLogoutActionPerformed(evt);
-            }
-        });
-        mnuSystem.add(itmLogout);
-
-        itmExit.setText("Salir");
-        itmExit.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                itmExitActionPerformed(evt);
-            }
-        });
-        mnuSystem.add(itmExit);
-
-        menuBar.add(mnuSystem);
-
-        mnuManagement.setText("Gestión");
-
-        itmCustomers.setText("Clientes");
-        itmCustomers.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                itmCustomersActionPerformed(evt);
-            }
-        });
-        mnuManagement.add(itmCustomers);
-
-        itmCategories.setText("Categorías");
-        itmCategories.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                itmCategoriesActionPerformed(evt);
-            }
-        });
-        mnuManagement.add(itmCategories);
-
-        itmProducts.setText("Productos y Servicios");
-        itmProducts.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                itmProductsActionPerformed(evt);
-            }
-        });
-        mnuManagement.add(itmProducts);
-
-        itmUsers.setText("Usuarios");
-        itmUsers.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                itmUsersActionPerformed(evt);
-            }
-        });
-        mnuManagement.add(itmUsers);
-
-        menuBar.add(mnuManagement);
-
-        mnuOperations.setText("Operaciones");
-
-        itmOrders.setText("Órdenes de Trabajo");
-        itmOrders.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                itmOrdersActionPerformed(evt);
-            }
-        });
-        mnuOperations.add(itmOrders);
-
-        itmPayments.setText("Caja y Pagos");
-        itmPayments.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                itmPaymentsActionPerformed(evt);
-            }
-        });
-        mnuOperations.add(itmPayments);
-
-        menuBar.add(mnuOperations);
-
-        mnuReports.setText("Reportes");
-
-        itmReports.setText("Ver Reportes");
-        itmReports.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                itmReportsActionPerformed(evt);
-            }
-        });
-        mnuReports.add(itmReports);
-
-        menuBar.add(mnuReports);
-
-        setJMenuBar(menuBar);
-
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
@@ -810,75 +717,47 @@ public class FrmFlowdesk extends javax.swing.JFrame {
         setLocationRelativeTo(null);
     }//GEN-END:initComponents
 
-    private void itmRefreshActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itmRefreshActionPerformed
-        refreshDashboard();
-    }//GEN-LAST:event_itmRefreshActionPerformed
-
-    private void itmLogoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itmLogoutActionPerformed
-        doLogout();
-    }//GEN-LAST:event_itmLogoutActionPerformed
-
-    private void itmExitActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itmExitActionPerformed
-        System.exit(0);
-    }//GEN-LAST:event_itmExitActionPerformed
-
-    private void itmCustomersActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itmCustomersActionPerformed
-        new FrmCustomers().setVisible(true);
-    }//GEN-LAST:event_itmCustomersActionPerformed
-
-    private void itmCategoriesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itmCategoriesActionPerformed
-        new FrmCategories().setVisible(true);
-    }//GEN-LAST:event_itmCategoriesActionPerformed
-
-    private void itmProductsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itmProductsActionPerformed
-        new FrmProducts().setVisible(true);
-    }//GEN-LAST:event_itmProductsActionPerformed
-
-    private void itmUsersActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itmUsersActionPerformed
-        new FrmUsers().setVisible(true);
-    }//GEN-LAST:event_itmUsersActionPerformed
-
-    private void itmOrdersActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itmOrdersActionPerformed
-        new FrmOrders().setVisible(true);
-    }//GEN-LAST:event_itmOrdersActionPerformed
-
-    private void itmPaymentsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itmPaymentsActionPerformed
-        new FrmPayments().setVisible(true);
-    }//GEN-LAST:event_itmPaymentsActionPerformed
-
-    private void itmReportsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_itmReportsActionPerformed
-        new FrmReports().setVisible(true);
-    }//GEN-LAST:event_itmReportsActionPerformed
+    private void btnToggleMenuActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnToggleMenuActionPerformed
+        toggleMenu();
+    }//GEN-LAST:event_btnToggleMenuActionPerformed
 
     private void btnNavDashboardActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNavDashboardActionPerformed
+        collapseMenu();
         refreshDashboard();
     }//GEN-LAST:event_btnNavDashboardActionPerformed
 
     private void btnNavCustomersActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNavCustomersActionPerformed
+        collapseMenu();
         new FrmCustomers().setVisible(true);
     }//GEN-LAST:event_btnNavCustomersActionPerformed
 
     private void btnNavOrdersActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNavOrdersActionPerformed
+        collapseMenu();
         new FrmOrders().setVisible(true);
     }//GEN-LAST:event_btnNavOrdersActionPerformed
 
     private void btnNavPaymentsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNavPaymentsActionPerformed
+        collapseMenu();
         new FrmPayments().setVisible(true);
     }//GEN-LAST:event_btnNavPaymentsActionPerformed
 
     private void btnNavProductsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNavProductsActionPerformed
+        collapseMenu();
         new FrmProducts().setVisible(true);
     }//GEN-LAST:event_btnNavProductsActionPerformed
 
     private void btnNavCategoriesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNavCategoriesActionPerformed
+        collapseMenu();
         new FrmCategories().setVisible(true);
     }//GEN-LAST:event_btnNavCategoriesActionPerformed
 
     private void btnNavReportsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNavReportsActionPerformed
+        collapseMenu();
         new FrmReports().setVisible(true);
     }//GEN-LAST:event_btnNavReportsActionPerformed
 
     private void btnNavUsersActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNavUsersActionPerformed
+        collapseMenu();
         new FrmUsers().setVisible(true);
     }//GEN-LAST:event_btnNavUsersActionPerformed
 
@@ -948,39 +827,77 @@ public class FrmFlowdesk extends javax.swing.JFrame {
         boolean canReports = isAdmin || isManager;
 
         btnNavUsers.setVisible(canUsers);
-        itmUsers.setVisible(canUsers);
 
         btnNavCustomers.setVisible(canCustomers);
-        itmCustomers.setVisible(canCustomers);
         btnQuickCustomer.setVisible(canCustomers);
 
         btnNavCategories.setVisible(canCategories);
-        itmCategories.setVisible(canCategories);
         btnNavProducts.setVisible(canProducts);
-        itmProducts.setVisible(canProducts);
-
-        mnuManagement.setVisible(canUsers || canCustomers || canCategories || canProducts);
 
         btnNavOrders.setVisible(canOrders);
-        itmOrders.setVisible(canOrders);
         btnQuickOrder.setVisible(canOrders);
         btnOpenOrders.setVisible(canOrders);
 
         btnNavPayments.setVisible(canPayments);
-        itmPayments.setVisible(canPayments);
         btnQuickPayment.setVisible(canPayments);
 
-        mnuOperations.setVisible(canOrders || canPayments);
-
         btnNavReports.setVisible(canReports);
-        itmReports.setVisible(canReports);
         btnQuickReport.setVisible(canReports);
-        mnuReports.setVisible(canReports);
+    }
+
+    private void toggleMenu() {
+        animateSidebar(!menuExpanded);
+    }
+
+    private void collapseMenu() {
+        if (menuExpanded) {
+            animateSidebar(false);
+        }
+    }
+
+    private void animateSidebar(boolean expand) {
+        menuExpanded = expand;
+        int targetWidth = expand ? SIDEBAR_EXPANDED_WIDTH : 0;
+        btnToggleMenu.setIcon(expand ? UiHelper.createCloseMenuIcon(Color.WHITE) : UiHelper.createHamburgerIcon(Color.WHITE));
+        btnToggleMenu.setToolTipText(expand ? "Ocultar menú" : "Abrir menú");
+        if (menuTimer != null && menuTimer.isRunning()) {
+            menuTimer.stop();
+        }
+        if (expand && !pnlSidebar.isVisible()) {
+            pnlSidebar.setVisible(true);
+        }
+        menuTimer = new Timer(10, e -> {
+            int step = 28;
+            if (expand) {
+                currentSidebarWidth = Math.min(targetWidth, currentSidebarWidth + step);
+            } else {
+                currentSidebarWidth = Math.max(targetWidth, currentSidebarWidth - step);
+            }
+            applySidebarWidth(currentSidebarWidth);
+            if (currentSidebarWidth == targetWidth) {
+                ((Timer) e.getSource()).stop();
+            }
+        });
+        menuTimer.start();
+    }
+
+    private void applySidebarWidth(int width) {
+        currentSidebarWidth = width;
+        pnlSidebar.setVisible(width > 0);
+        Dimension size = new Dimension(width, pnlSidebar.getHeight());
+        pnlSidebar.setPreferredSize(size);
+        pnlSidebar.setMinimumSize(new Dimension(width, 0));
+        pnlSidebar.setMaximumSize(new Dimension(width, Integer.MAX_VALUE));
+        getContentPane().revalidate();
+        getContentPane().repaint();
     }
 
     private void applyDashboardStyle() {
         TableStyle.apply(tblRecentOrders);
         UiHelper.setLogo(lblBrandSub, 176, 132);
+        btnToggleMenu.setIcon(UiHelper.createHamburgerIcon(Color.WHITE));
+        btnToggleMenu.setText("");
+        btnToggleMenu.setToolTipText("Abrir menú");
         Color border = new Color(213, 223, 232);
         pnlTopBar.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, border));
         styleKpiCard(pnlKpiCustomers, new Color(11, 74, 111), border);
@@ -991,7 +908,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
         pnlQuickSummary.setBorder(BorderFactory.createLineBorder(border, 1));
 
         JButton[] flatButtons = {
-            btnNavDashboard, btnNavCustomers, btnNavOrders, btnNavPayments,
+            btnToggleMenu, btnNavDashboard, btnNavCustomers, btnNavOrders, btnNavPayments,
             btnNavProducts, btnNavCategories, btnNavReports, btnNavUsers,
             btnLogout, btnRefresh, btnQuickOrder, btnQuickCustomer,
             btnQuickPayment, btnQuickReport
@@ -1087,17 +1004,8 @@ public class FrmFlowdesk extends javax.swing.JFrame {
     private javax.swing.JButton btnQuickPayment;
     private javax.swing.JButton btnQuickReport;
     private javax.swing.JButton btnRefresh;
+    private javax.swing.JButton btnToggleMenu;
     private javax.swing.JComboBox<String> cmbStatusFilter;
-    private javax.swing.JMenuItem itmCategories;
-    private javax.swing.JMenuItem itmCustomers;
-    private javax.swing.JMenuItem itmExit;
-    private javax.swing.JMenuItem itmLogout;
-    private javax.swing.JMenuItem itmOrders;
-    private javax.swing.JMenuItem itmPayments;
-    private javax.swing.JMenuItem itmProducts;
-    private javax.swing.JMenuItem itmRefresh;
-    private javax.swing.JMenuItem itmReports;
-    private javax.swing.JMenuItem itmUsers;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JLabel lblActionsTitle;
     private javax.swing.JLabel lblBrand;
@@ -1124,11 +1032,6 @@ public class FrmFlowdesk extends javax.swing.JFrame {
     private javax.swing.JLabel lblRecentTitle;
     private javax.swing.JLabel lblUserSession;
     private javax.swing.JLabel lblUsersLine;
-    private javax.swing.JMenuBar menuBar;
-    private javax.swing.JMenu mnuManagement;
-    private javax.swing.JMenu mnuOperations;
-    private javax.swing.JMenu mnuReports;
-    private javax.swing.JMenu mnuSystem;
     private javax.swing.JPanel pnlKpiBilled;
     private javax.swing.JPanel pnlKpiCash;
     private javax.swing.JPanel pnlKpiCustomers;
