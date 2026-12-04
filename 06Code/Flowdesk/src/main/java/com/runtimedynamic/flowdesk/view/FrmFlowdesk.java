@@ -49,6 +49,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
         addWindowFocusListener(new WindowAdapter() {
             @Override
             public void windowGainedFocus(WindowEvent e) {
+                setActiveNav(btnNavDashboard);
                 refreshDashboard();
             }
         });
@@ -722,41 +723,49 @@ public class FrmFlowdesk extends javax.swing.JFrame {
     }//GEN-LAST:event_btnToggleMenuActionPerformed
 
     private void btnNavDashboardActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNavDashboardActionPerformed
+        setActiveNav(btnNavDashboard);
         collapseMenu();
         refreshDashboard();
     }//GEN-LAST:event_btnNavDashboardActionPerformed
 
     private void btnNavCustomersActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNavCustomersActionPerformed
+        setActiveNav(btnNavCustomers);
         collapseMenu();
         new FrmCustomers().setVisible(true);
     }//GEN-LAST:event_btnNavCustomersActionPerformed
 
     private void btnNavOrdersActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNavOrdersActionPerformed
+        setActiveNav(btnNavOrders);
         collapseMenu();
         new FrmOrders().setVisible(true);
     }//GEN-LAST:event_btnNavOrdersActionPerformed
 
     private void btnNavPaymentsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNavPaymentsActionPerformed
+        setActiveNav(btnNavPayments);
         collapseMenu();
         new FrmPayments().setVisible(true);
     }//GEN-LAST:event_btnNavPaymentsActionPerformed
 
     private void btnNavProductsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNavProductsActionPerformed
+        setActiveNav(btnNavProducts);
         collapseMenu();
         new FrmProducts().setVisible(true);
     }//GEN-LAST:event_btnNavProductsActionPerformed
 
     private void btnNavCategoriesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNavCategoriesActionPerformed
+        setActiveNav(btnNavCategories);
         collapseMenu();
         new FrmCategories().setVisible(true);
     }//GEN-LAST:event_btnNavCategoriesActionPerformed
 
     private void btnNavReportsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNavReportsActionPerformed
+        setActiveNav(btnNavReports);
         collapseMenu();
         new FrmReports().setVisible(true);
     }//GEN-LAST:event_btnNavReportsActionPerformed
 
     private void btnNavUsersActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNavUsersActionPerformed
+        setActiveNav(btnNavUsers);
         collapseMenu();
         new FrmUsers().setVisible(true);
     }//GEN-LAST:event_btnNavUsersActionPerformed
@@ -898,6 +907,22 @@ public class FrmFlowdesk extends javax.swing.JFrame {
         btnToggleMenu.setIcon(UiHelper.createHamburgerIcon(Color.WHITE));
         btnToggleMenu.setText("");
         btnToggleMenu.setToolTipText("Abrir menú");
+        UiHelper.styleFlatIconButton(btnToggleMenu, new Color(15, 74, 108), new Color(27, 163, 220));
+
+        UiHelper.styleSidebarNavItem(btnNavDashboard, "dashboard", true, false);
+        UiHelper.styleSidebarNavItem(btnNavCustomers, "customers", false, false);
+        UiHelper.styleSidebarNavItem(btnNavOrders, "orders", false, false);
+        UiHelper.styleSidebarNavItem(btnNavPayments, "payments", false, false);
+        UiHelper.styleSidebarNavItem(btnNavProducts, "products", false, false);
+        UiHelper.styleSidebarNavItem(btnNavCategories, "categories", false, false);
+        UiHelper.styleSidebarNavItem(btnNavReports, "reports", false, false);
+        UiHelper.styleSidebarNavItem(btnNavUsers, "users", false, false);
+        UiHelper.styleSidebarNavItem(btnLogout, "logout", false, true);
+
+        lblUserSession.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(255, 255, 255, 38)),
+                BorderFactory.createEmptyBorder(10, 12, 2, 8)));
+
         Color border = new Color(213, 223, 232);
         pnlTopBar.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, border));
         styleKpiCard(pnlKpiCustomers, new Color(11, 74, 111), border);
@@ -908,9 +933,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
         pnlQuickSummary.setBorder(BorderFactory.createLineBorder(border, 1));
 
         JButton[] flatButtons = {
-            btnToggleMenu, btnNavDashboard, btnNavCustomers, btnNavOrders, btnNavPayments,
-            btnNavProducts, btnNavCategories, btnNavReports, btnNavUsers,
-            btnLogout, btnRefresh, btnQuickOrder, btnQuickCustomer,
+            btnRefresh, btnQuickOrder, btnQuickCustomer,
             btnQuickPayment, btnQuickReport
         };
         for (JButton button : flatButtons) {
@@ -920,6 +943,17 @@ public class FrmFlowdesk extends javax.swing.JFrame {
             button.setFocusPainted(false);
             button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         }
+    }
+
+    private void setActiveNav(JButton active) {
+        UiHelper.setSidebarNavSelected(btnNavDashboard, "dashboard", active == btnNavDashboard);
+        UiHelper.setSidebarNavSelected(btnNavCustomers, "customers", active == btnNavCustomers);
+        UiHelper.setSidebarNavSelected(btnNavOrders, "orders", active == btnNavOrders);
+        UiHelper.setSidebarNavSelected(btnNavPayments, "payments", active == btnNavPayments);
+        UiHelper.setSidebarNavSelected(btnNavProducts, "products", active == btnNavProducts);
+        UiHelper.setSidebarNavSelected(btnNavCategories, "categories", active == btnNavCategories);
+        UiHelper.setSidebarNavSelected(btnNavReports, "reports", active == btnNavReports);
+        UiHelper.setSidebarNavSelected(btnNavUsers, "users", active == btnNavUsers);
     }
 
     private void styleKpiCard(JPanel panel, Color accent, Color border) {
