@@ -76,11 +76,53 @@ public class AuthController {
     }
 
     public static boolean canAccessCash() {
-        if (currentUser == null) {
+        return hasAnyRole("ADMIN", "MANAGER", "CASHIER");
+    }
+
+    public static boolean canAccessCustomers() {
+        return hasAnyRole("ADMIN", "EMPLOYEE", "CASHIER");
+    }
+
+    public static boolean canAccessCategories() {
+        return hasAnyRole("ADMIN", "EMPLOYEE");
+    }
+
+    public static boolean canAccessProducts() {
+        return hasAnyRole("ADMIN", "EMPLOYEE", "CASHIER");
+    }
+
+    public static boolean canAccessOrders() {
+        return hasAnyRole("ADMIN", "EMPLOYEE", "CASHIER");
+    }
+
+    public static boolean canAccessReports() {
+        return hasAnyRole("ADMIN", "MANAGER");
+    }
+
+    public static boolean canAccessGenerateReports() {
+        return hasAnyRole("ADMIN", "MANAGER", "CASHIER", "EMPLOYEE");
+    }
+
+    public static String getPermissionsSummary(String role) {
+        return switch (toRoleCode(role)) {
+            case "ADMIN" -> "Acceso total: Clientes, Órdenes, Caja, Catálogo, Reportes PDF y Usuarios";
+            case "MANAGER" -> "Supervisión financiera: Caja y Pagos, Reportes Generales y Reportes PDF";
+            case "CASHIER" -> "Operación y cobros: Clientes, Órdenes, Catálogo, Caja y Reportes PDF";
+            default -> "Producción y atención: Clientes, Órdenes, Catálogo y Reportes de Órdenes";
+        };
+    }
+
+    private static boolean hasAnyRole(String... allowedRoles) {
+        if (currentUser == null || currentUser.getRole() == null) {
             return false;
         }
-        String role = currentUser.getRole().toUpperCase();
-        return "ADMIN".equals(role) || "MANAGER".equals(role) || "CASHIER".equals(role);
+        String currentRole = toRoleCode(currentUser.getRole());
+        for (String allowed : allowedRoles) {
+            if (currentRole.equalsIgnoreCase(allowed)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static String toRoleCode(String label) {

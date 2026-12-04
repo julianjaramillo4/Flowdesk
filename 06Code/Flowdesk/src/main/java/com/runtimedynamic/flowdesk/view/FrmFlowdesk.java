@@ -11,835 +11,705 @@ import com.runtimedynamic.flowdesk.model.WorkOrder;
 import com.runtimedynamic.flowdesk.utils.DisplayLabels;
 import com.runtimedynamic.flowdesk.utils.TableStyle;
 import com.runtimedynamic.flowdesk.utils.UiHelper;
+import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.GridLayout;
+import java.awt.Insets;
+import java.awt.RenderingHints;
+import java.awt.event.ActionEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
 import javax.swing.JButton;
+import javax.swing.JComponent;
+import javax.swing.JLabel;
+import javax.swing.JMenuItem;
 import javax.swing.JPanel;
-import javax.swing.Timer;
+import javax.swing.JPopupMenu;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.JTextField;
+import javax.swing.KeyStroke;
+import javax.swing.SwingConstants;
+import javax.swing.border.Border;
 import javax.swing.table.DefaultTableModel;
 
 public class FrmFlowdesk extends javax.swing.JFrame {
 
-    private static final int SIDEBAR_EXPANDED_WIDTH = 232;
+    private static final Color BG_PAGE = new Color(246, 248, 250);
+    private static final Color BORDER_LIGHT = new Color(208, 215, 222);
+    private static final Color TEXT_MAIN = new Color(31, 35, 40);
+    private static final Color TEXT_MUTED = new Color(89, 99, 110);
+    private static final Color TAB_HOVER = new Color(243, 244, 246);
+    private static final DateTimeFormatter SESSION_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+
     private final CustomerController customerController = new CustomerController();
     private final OrderController orderController = new OrderController();
     private final MovementController movementController = new MovementController();
     private final CatalogController catalogController = new CatalogController();
     private final UserController userController = new UserController();
-    private int currentSidebarWidth = 0;
-    private boolean menuExpanded = false;
-    private Timer menuTimer;
+
+    private JButton btnTabHome;
+    private JButton btnTabOperations;
+    private JButton btnTabCash;
+    private JButton btnTabCatalog;
+    private JButton btnTabReports;
+    private JButton btnTabAdmin;
+    private JButton activeTabButton;
+
+    private JPanel pnlSearchBox;
+    private JTextField txtQuickSearch;
+    private JLabel lblUserChip;
+    private JButton btnLogout;
+
+    private JLabel lblHeroBadge;
+    private JLabel lblHeroTitle;
+    private JLabel lblHeroSubtitle;
+    private JLabel lblInfoProgram;
+    private JLabel lblInfoUser;
+    private JLabel lblInfoRole;
+    private JLabel lblInfoPermissions;
+
+    private JPanel pnlKpiRow;
+    private JPanel pnlKpiCustomers;
+    private JLabel lblKpiCustomersValue;
+    private JPanel pnlKpiOrders;
+    private JLabel lblKpiOrdersValue;
+    private JLabel lblKpiOrdersHint;
+    private JPanel pnlKpiBilled;
+    private JLabel lblKpiBilledValue;
+    private JLabel lblKpiBilledHint;
+    private JPanel pnlKpiCash;
+    private JLabel lblKpiCashValue;
+
+    private JPanel pnlRecentOrders;
+    private javax.swing.JComboBox<String> cmbStatusFilter;
+    private JButton btnRefresh;
+    private JButton btnOpenOrders;
+    private JTable tblRecentOrders;
+
+    private JPanel pnlQuickSummary;
+    private JLabel lblIncomeLine;
+    private JLabel lblExpenseLine;
+    private JLabel lblCatalogLine;
+    private JLabel lblUsersLine;
+    private JButton btnQuickOrder;
+    private JButton btnQuickCustomer;
+    private JButton btnQuickPayment;
+    private JButton btnQuickGenerateReport;
+    private JButton btnQuickReport;
 
     public FrmFlowdesk() {
-        initComponents();
-        setMinimumSize(new Dimension(1040, 620));
-        setSize(1140, 680);
+        initUi();
+        setMinimumSize(new Dimension(1060, 660));
+        setSize(1180, 740);
         setLocationRelativeTo(null);
-        applyDashboardStyle();
-        applySidebarWidth(0);
         loadSession();
         refreshDashboard();
         addWindowFocusListener(new WindowAdapter() {
             @Override
             public void windowGainedFocus(WindowEvent e) {
-                setActiveNav(btnNavDashboard);
+                setActiveTab(btnTabHome);
                 refreshDashboard();
             }
         });
     }
 
-    @SuppressWarnings("unchecked")
-    private void initComponents() {//GEN-BEGIN:initComponents
-
-        pnlSidebar = new javax.swing.JPanel();
-        lblBrandSub = new javax.swing.JLabel();
-        lblBrand = new javax.swing.JLabel();
-        lblNavTitle = new javax.swing.JLabel();
-        btnNavDashboard = new javax.swing.JButton();
-        btnNavCustomers = new javax.swing.JButton();
-        btnNavOrders = new javax.swing.JButton();
-        btnNavPayments = new javax.swing.JButton();
-        btnNavProducts = new javax.swing.JButton();
-        btnNavCategories = new javax.swing.JButton();
-        btnNavReports = new javax.swing.JButton();
-        btnNavGenerateReports = new javax.swing.JButton();
-        btnNavUsers = new javax.swing.JButton();
-        lblUserSession = new javax.swing.JLabel();
-        btnLogout = new javax.swing.JButton();
-        pnlMainArea = new javax.swing.JPanel();
-        pnlTopBar = new javax.swing.JPanel();
-        btnToggleMenu = new javax.swing.JButton();
-        lblDashTitle = new javax.swing.JLabel();
-        lblDashSubtitle = new javax.swing.JLabel();
-        btnRefresh = new javax.swing.JButton();
-        btnQuickOrder = new javax.swing.JButton();
-        pnlKpiCustomers = new javax.swing.JPanel();
-        lblKpiCustomersTitle = new javax.swing.JLabel();
-        lblKpiCustomersValue = new javax.swing.JLabel();
-        lblKpiCustomersHint = new javax.swing.JLabel();
-        pnlKpiOrders = new javax.swing.JPanel();
-        lblKpiOrdersTitle = new javax.swing.JLabel();
-        lblKpiOrdersValue = new javax.swing.JLabel();
-        lblKpiOrdersHint = new javax.swing.JLabel();
-        pnlKpiBilled = new javax.swing.JPanel();
-        lblKpiBilledTitle = new javax.swing.JLabel();
-        lblKpiBilledValue = new javax.swing.JLabel();
-        lblKpiBilledHint = new javax.swing.JLabel();
-        pnlKpiCash = new javax.swing.JPanel();
-        lblKpiCashTitle = new javax.swing.JLabel();
-        lblKpiCashValue = new javax.swing.JLabel();
-        lblKpiCashHint = new javax.swing.JLabel();
-        pnlRecentOrders = new javax.swing.JPanel();
-        lblRecentTitle = new javax.swing.JLabel();
-        cmbStatusFilter = new javax.swing.JComboBox<>();
-        btnOpenOrders = new javax.swing.JButton();
-        jScrollPane1 = new javax.swing.JScrollPane();
-        tblRecentOrders = new javax.swing.JTable();
-        pnlQuickSummary = new javax.swing.JPanel();
-        lblQuickTitle = new javax.swing.JLabel();
-        lblIncomeLine = new javax.swing.JLabel();
-        lblExpenseLine = new javax.swing.JLabel();
-        lblCatalogLine = new javax.swing.JLabel();
-        lblUsersLine = new javax.swing.JLabel();
-        lblActionsTitle = new javax.swing.JLabel();
-        btnQuickCustomer = new javax.swing.JButton();
-        btnQuickPayment = new javax.swing.JButton();
-        btnQuickReport = new javax.swing.JButton();
-        btnQuickGenerateReport = new javax.swing.JButton();
-
+    private void initUi() {
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
-        setTitle("FlowDesk · Panel de Control - Imprenta Tumbaco");
+        setTitle("FlowDesk · Menú Principal - Imprenta Tumbaco");
+        getContentPane().setBackground(BG_PAGE);
+        getContentPane().setLayout(new BorderLayout());
 
-        pnlSidebar.setBackground(new java.awt.Color(15, 74, 108));
+        JPanel pnlHeaderContainer = new JPanel();
+        pnlHeaderContainer.setLayout(new BoxLayout(pnlHeaderContainer, BoxLayout.Y_AXIS));
+        pnlHeaderContainer.add(buildCmykStrip());
+        pnlHeaderContainer.add(buildTopNavBar());
+        getContentPane().add(pnlHeaderContainer, BorderLayout.NORTH);
 
-        lblBrandSub.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        lblBrandSub.setText("IMPRENTA TUMBACO");
+        JPanel pnlBody = new JPanel();
+        pnlBody.setLayout(new BoxLayout(pnlBody, BoxLayout.Y_AXIS));
+        pnlBody.setBackground(BG_PAGE);
+        pnlBody.add(buildHeroSection());
+        pnlBody.add(buildWorkspaceSection());
 
-        lblBrand.setFont(new java.awt.Font("Segoe UI", 1, 22));
-        lblBrand.setForeground(new java.awt.Color(255, 255, 255));
-        lblBrand.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        lblBrand.setText("FlowDesk");
+        JScrollPane scrollBody = new JScrollPane(pnlBody);
+        scrollBody.setBorder(null);
+        scrollBody.getVerticalScrollBar().setUnitIncrement(16);
+        getContentPane().add(scrollBody, BorderLayout.CENTER);
 
-        lblNavTitle.setFont(new java.awt.Font("Segoe UI", 1, 11));
-        lblNavTitle.setForeground(new java.awt.Color(140, 170, 200));
-        lblNavTitle.setText("NAVEGACIÓN");
-
-        btnNavDashboard.setBackground(new java.awt.Color(11, 74, 111));
-        btnNavDashboard.setFont(new java.awt.Font("Segoe UI", 1, 13));
-        btnNavDashboard.setForeground(new java.awt.Color(255, 255, 255));
-        btnNavDashboard.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnNavDashboard.setText("Resumen General");
-        btnNavDashboard.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnNavDashboardActionPerformed(evt);
+        getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW)
+                .put(KeyStroke.getKeyStroke('/'), "focusQuickSearch");
+        getRootPane().getActionMap().put("focusQuickSearch", new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                if (pnlSearchBox.isVisible()) {
+                    txtQuickSearch.requestFocusInWindow();
+                }
             }
         });
-
-        btnNavCustomers.setBackground(new java.awt.Color(7, 52, 80));
-        btnNavCustomers.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        btnNavCustomers.setForeground(new java.awt.Color(214, 232, 243));
-        btnNavCustomers.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnNavCustomers.setText("Clientes");
-        btnNavCustomers.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnNavCustomersActionPerformed(evt);
-            }
-        });
-
-        btnNavOrders.setBackground(new java.awt.Color(7, 52, 80));
-        btnNavOrders.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        btnNavOrders.setForeground(new java.awt.Color(214, 232, 243));
-        btnNavOrders.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnNavOrders.setText("Órdenes de Trabajo");
-        btnNavOrders.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnNavOrdersActionPerformed(evt);
-            }
-        });
-
-        btnNavPayments.setBackground(new java.awt.Color(7, 52, 80));
-        btnNavPayments.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        btnNavPayments.setForeground(new java.awt.Color(214, 232, 243));
-        btnNavPayments.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnNavPayments.setText("Caja y Pagos");
-        btnNavPayments.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnNavPaymentsActionPerformed(evt);
-            }
-        });
-
-        btnNavProducts.setBackground(new java.awt.Color(7, 52, 80));
-        btnNavProducts.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        btnNavProducts.setForeground(new java.awt.Color(214, 232, 243));
-        btnNavProducts.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnNavProducts.setText("Productos y Servicios");
-        btnNavProducts.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnNavProductsActionPerformed(evt);
-            }
-        });
-
-        btnNavCategories.setBackground(new java.awt.Color(7, 52, 80));
-        btnNavCategories.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        btnNavCategories.setForeground(new java.awt.Color(214, 232, 243));
-        btnNavCategories.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnNavCategories.setText("Categorías");
-        btnNavCategories.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnNavCategoriesActionPerformed(evt);
-            }
-        });
-
-        btnNavReports.setBackground(new java.awt.Color(7, 52, 80));
-        btnNavReports.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        btnNavReports.setForeground(new java.awt.Color(214, 232, 243));
-        btnNavReports.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnNavReports.setText("Reportes");
-        btnNavReports.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnNavReportsActionPerformed(evt);
-            }
-        });
-
-        btnNavGenerateReports.setBackground(new java.awt.Color(7, 52, 80));
-        btnNavGenerateReports.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        btnNavGenerateReports.setForeground(new java.awt.Color(214, 232, 243));
-        btnNavGenerateReports.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnNavGenerateReports.setText("Generar Reportes");
-        btnNavGenerateReports.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnNavGenerateReportsActionPerformed(evt);
-            }
-        });
-
-        btnNavUsers.setBackground(new java.awt.Color(7, 52, 80));
-        btnNavUsers.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        btnNavUsers.setForeground(new java.awt.Color(214, 232, 243));
-        btnNavUsers.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-        btnNavUsers.setText("Usuarios");
-        btnNavUsers.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnNavUsersActionPerformed(evt);
-            }
-        });
-
-        lblUserSession.setFont(new java.awt.Font("Segoe UI", 1, 12));
-        lblUserSession.setForeground(new java.awt.Color(214, 232, 243));
-        lblUserSession.setText("Sesión activa");
-
-        btnLogout.setBackground(new java.awt.Color(198, 40, 40));
-        btnLogout.setFont(new java.awt.Font("Segoe UI", 1, 12));
-        btnLogout.setForeground(new java.awt.Color(255, 255, 255));
-        btnLogout.setText("Cerrar sesión");
-        btnLogout.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnLogoutActionPerformed(evt);
-            }
-        });
-
-        javax.swing.GroupLayout pnlSidebarLayout = new javax.swing.GroupLayout(pnlSidebar);
-        pnlSidebar.setLayout(pnlSidebarLayout);
-        pnlSidebarLayout.setHorizontalGroup(
-            pnlSidebarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlSidebarLayout.createSequentialGroup()
-                .addGap(16, 16, 16)
-                .addGroup(pnlSidebarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                    .addComponent(lblBrandSub, javax.swing.GroupLayout.DEFAULT_SIZE, 188, Short.MAX_VALUE)
-                    .addComponent(lblBrand, javax.swing.GroupLayout.DEFAULT_SIZE, 188, Short.MAX_VALUE)
-                    .addComponent(lblNavTitle)
-                    .addComponent(btnNavDashboard, javax.swing.GroupLayout.DEFAULT_SIZE, 188, Short.MAX_VALUE)
-                    .addComponent(btnNavCustomers, javax.swing.GroupLayout.DEFAULT_SIZE, 188, Short.MAX_VALUE)
-                    .addComponent(btnNavOrders, javax.swing.GroupLayout.DEFAULT_SIZE, 188, Short.MAX_VALUE)
-                    .addComponent(btnNavPayments, javax.swing.GroupLayout.DEFAULT_SIZE, 188, Short.MAX_VALUE)
-                    .addComponent(btnNavProducts, javax.swing.GroupLayout.DEFAULT_SIZE, 188, Short.MAX_VALUE)
-                    .addComponent(btnNavCategories, javax.swing.GroupLayout.DEFAULT_SIZE, 188, Short.MAX_VALUE)
-                    .addComponent(btnNavReports, javax.swing.GroupLayout.DEFAULT_SIZE, 188, Short.MAX_VALUE)
-                    .addComponent(btnNavGenerateReports, javax.swing.GroupLayout.DEFAULT_SIZE, 188, Short.MAX_VALUE)
-                    .addComponent(btnNavUsers, javax.swing.GroupLayout.DEFAULT_SIZE, 188, Short.MAX_VALUE)
-                    .addComponent(lblUserSession, javax.swing.GroupLayout.DEFAULT_SIZE, 188, Short.MAX_VALUE)
-                    .addComponent(btnLogout, javax.swing.GroupLayout.DEFAULT_SIZE, 188, Short.MAX_VALUE))
-                .addContainerGap(16, Short.MAX_VALUE))
-        );
-        pnlSidebarLayout.setVerticalGroup(
-            pnlSidebarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlSidebarLayout.createSequentialGroup()
-                .addGap(14, 14, 14)
-                .addComponent(lblBrandSub, javax.swing.GroupLayout.PREFERRED_SIZE, 132, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(4, 4, 4)
-                .addComponent(lblBrand)
-                .addGap(16, 16, 16)
-                .addComponent(lblNavTitle)
-                .addGap(6, 6, 6)
-                .addComponent(btnNavDashboard, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(5, 5, 5)
-                .addComponent(btnNavCustomers, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(5, 5, 5)
-                .addComponent(btnNavOrders, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(5, 5, 5)
-                .addComponent(btnNavPayments, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(5, 5, 5)
-                .addComponent(btnNavProducts, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(5, 5, 5)
-                .addComponent(btnNavCategories, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(5, 5, 5)
-                .addComponent(btnNavReports, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(5, 5, 5)
-                .addComponent(btnNavGenerateReports, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(5, 5, 5)
-                .addComponent(btnNavUsers, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 20, Short.MAX_VALUE)
-                .addComponent(lblUserSession)
-                .addGap(6, 6, 6)
-                .addComponent(btnLogout, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(14, 14, 14))
-        );
-
-        pnlMainArea.setBackground(new java.awt.Color(244, 246, 249));
-
-        pnlTopBar.setBackground(new java.awt.Color(255, 255, 255));
-
-        btnToggleMenu.setBackground(new java.awt.Color(15, 74, 108));
-        btnToggleMenu.setFont(new java.awt.Font("Segoe UI", 1, 14));
-        btnToggleMenu.setForeground(new java.awt.Color(255, 255, 255));
-        btnToggleMenu.setText("");
-        btnToggleMenu.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnToggleMenuActionPerformed(evt);
-            }
-        });
-
-        lblDashTitle.setFont(new java.awt.Font("Segoe UI", 1, 20));
-        lblDashTitle.setForeground(new java.awt.Color(26, 37, 48));
-        lblDashTitle.setText("Panel de Control");
-
-        lblDashSubtitle.setFont(new java.awt.Font("Segoe UI", 0, 12));
-        lblDashSubtitle.setForeground(new java.awt.Color(91, 107, 122));
-        lblDashSubtitle.setText("Imprenta Tumbaco · Resumen operativo");
-
-        btnRefresh.setBackground(new java.awt.Color(230, 242, 248));
-        btnRefresh.setFont(new java.awt.Font("Segoe UI", 1, 12));
-        btnRefresh.setForeground(new java.awt.Color(11, 74, 111));
-        btnRefresh.setText("Actualizar");
-        btnRefresh.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnRefreshActionPerformed(evt);
-            }
-        });
-
-        btnQuickOrder.setBackground(new java.awt.Color(11, 74, 111));
-        btnQuickOrder.setFont(new java.awt.Font("Segoe UI", 1, 12));
-        btnQuickOrder.setForeground(new java.awt.Color(255, 255, 255));
-        btnQuickOrder.setText("+ Nueva Orden");
-        btnQuickOrder.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnQuickOrderActionPerformed(evt);
-            }
-        });
-
-        javax.swing.GroupLayout pnlTopBarLayout = new javax.swing.GroupLayout(pnlTopBar);
-        pnlTopBar.setLayout(pnlTopBarLayout);
-        pnlTopBarLayout.setHorizontalGroup(
-            pnlTopBarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlTopBarLayout.createSequentialGroup()
-                .addGap(16, 16, 16)
-                .addComponent(btnToggleMenu, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(14, 14, 14)
-                .addGroup(pnlTopBarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(lblDashTitle)
-                    .addComponent(lblDashSubtitle))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(btnRefresh, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(10, 10, 10)
-                .addComponent(btnQuickOrder, javax.swing.GroupLayout.PREFERRED_SIZE, 138, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(20, 20, 20))
-        );
-        pnlTopBarLayout.setVerticalGroup(
-            pnlTopBarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlTopBarLayout.createSequentialGroup()
-                .addGap(14, 14, 14)
-                .addGroup(pnlTopBarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
-                    .addComponent(btnToggleMenu, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addGroup(pnlTopBarLayout.createSequentialGroup()
-                        .addComponent(lblDashTitle)
-                        .addGap(2, 2, 2)
-                        .addComponent(lblDashSubtitle))
-                    .addComponent(btnRefresh, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnQuickOrder, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(14, Short.MAX_VALUE))
-        );
-
-        pnlKpiCustomers.setBackground(new java.awt.Color(255, 255, 255));
-
-        lblKpiCustomersTitle.setFont(new java.awt.Font("Segoe UI", 1, 11));
-        lblKpiCustomersTitle.setForeground(new java.awt.Color(91, 107, 122));
-        lblKpiCustomersTitle.setText("CLIENTES");
-
-        lblKpiCustomersValue.setFont(new java.awt.Font("Segoe UI", 1, 26));
-        lblKpiCustomersValue.setForeground(new java.awt.Color(11, 74, 111));
-        lblKpiCustomersValue.setText("0");
-
-        lblKpiCustomersHint.setFont(new java.awt.Font("Segoe UI", 0, 11));
-        lblKpiCustomersHint.setForeground(new java.awt.Color(91, 107, 122));
-        lblKpiCustomersHint.setText("Registrados activos");
-
-        javax.swing.GroupLayout pnlKpiCustomersLayout = new javax.swing.GroupLayout(pnlKpiCustomers);
-        pnlKpiCustomers.setLayout(pnlKpiCustomersLayout);
-        pnlKpiCustomersLayout.setHorizontalGroup(
-            pnlKpiCustomersLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlKpiCustomersLayout.createSequentialGroup()
-                .addGap(16, 16, 16)
-                .addGroup(pnlKpiCustomersLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(lblKpiCustomersTitle)
-                    .addComponent(lblKpiCustomersValue)
-                    .addComponent(lblKpiCustomersHint))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-        );
-        pnlKpiCustomersLayout.setVerticalGroup(
-            pnlKpiCustomersLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlKpiCustomersLayout.createSequentialGroup()
-                .addGap(14, 14, 14)
-                .addComponent(lblKpiCustomersTitle)
-                .addGap(6, 6, 6)
-                .addComponent(lblKpiCustomersValue)
-                .addGap(4, 4, 4)
-                .addComponent(lblKpiCustomersHint)
-                .addContainerGap(14, Short.MAX_VALUE))
-        );
-
-        pnlKpiOrders.setBackground(new java.awt.Color(255, 255, 255));
-
-        lblKpiOrdersTitle.setFont(new java.awt.Font("Segoe UI", 1, 11));
-        lblKpiOrdersTitle.setForeground(new java.awt.Color(91, 107, 122));
-        lblKpiOrdersTitle.setText("ÓRDENES");
-
-        lblKpiOrdersValue.setFont(new java.awt.Font("Segoe UI", 1, 26));
-        lblKpiOrdersValue.setForeground(new java.awt.Color(27, 163, 220));
-        lblKpiOrdersValue.setText("0");
-
-        lblKpiOrdersHint.setFont(new java.awt.Font("Segoe UI", 0, 11));
-        lblKpiOrdersHint.setForeground(new java.awt.Color(91, 107, 122));
-        lblKpiOrdersHint.setText("Trabajos registrados");
-
-        javax.swing.GroupLayout pnlKpiOrdersLayout = new javax.swing.GroupLayout(pnlKpiOrders);
-        pnlKpiOrders.setLayout(pnlKpiOrdersLayout);
-        pnlKpiOrdersLayout.setHorizontalGroup(
-            pnlKpiOrdersLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlKpiOrdersLayout.createSequentialGroup()
-                .addGap(16, 16, 16)
-                .addGroup(pnlKpiOrdersLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(lblKpiOrdersTitle)
-                    .addComponent(lblKpiOrdersValue)
-                    .addComponent(lblKpiOrdersHint))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-        );
-        pnlKpiOrdersLayout.setVerticalGroup(
-            pnlKpiOrdersLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlKpiOrdersLayout.createSequentialGroup()
-                .addGap(14, 14, 14)
-                .addComponent(lblKpiOrdersTitle)
-                .addGap(6, 6, 6)
-                .addComponent(lblKpiOrdersValue)
-                .addGap(4, 4, 4)
-                .addComponent(lblKpiOrdersHint)
-                .addContainerGap(14, Short.MAX_VALUE))
-        );
-
-        pnlKpiBilled.setBackground(new java.awt.Color(255, 255, 255));
-
-        lblKpiBilledTitle.setFont(new java.awt.Font("Segoe UI", 1, 11));
-        lblKpiBilledTitle.setForeground(new java.awt.Color(91, 107, 122));
-        lblKpiBilledTitle.setText("FACTURADO");
-
-        lblKpiBilledValue.setFont(new java.awt.Font("Segoe UI", 1, 26));
-        lblKpiBilledValue.setForeground(new java.awt.Color(200, 30, 120));
-        lblKpiBilledValue.setText("$0.00");
-
-        lblKpiBilledHint.setFont(new java.awt.Font("Segoe UI", 0, 11));
-        lblKpiBilledHint.setForeground(new java.awt.Color(91, 107, 122));
-        lblKpiBilledHint.setText("Total en órdenes");
-
-        javax.swing.GroupLayout pnlKpiBilledLayout = new javax.swing.GroupLayout(pnlKpiBilled);
-        pnlKpiBilled.setLayout(pnlKpiBilledLayout);
-        pnlKpiBilledLayout.setHorizontalGroup(
-            pnlKpiBilledLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlKpiBilledLayout.createSequentialGroup()
-                .addGap(16, 16, 16)
-                .addGroup(pnlKpiBilledLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(lblKpiBilledTitle)
-                    .addComponent(lblKpiBilledValue)
-                    .addComponent(lblKpiBilledHint))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-        );
-        pnlKpiBilledLayout.setVerticalGroup(
-            pnlKpiBilledLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlKpiBilledLayout.createSequentialGroup()
-                .addGap(14, 14, 14)
-                .addComponent(lblKpiBilledTitle)
-                .addGap(6, 6, 6)
-                .addComponent(lblKpiBilledValue)
-                .addGap(4, 4, 4)
-                .addComponent(lblKpiBilledHint)
-                .addContainerGap(14, Short.MAX_VALUE))
-        );
-
-        pnlKpiCash.setBackground(new java.awt.Color(255, 255, 255));
-
-        lblKpiCashTitle.setFont(new java.awt.Font("Segoe UI", 1, 11));
-        lblKpiCashTitle.setForeground(new java.awt.Color(91, 107, 122));
-        lblKpiCashTitle.setText("SALDO EN CAJA");
-
-        lblKpiCashValue.setFont(new java.awt.Font("Segoe UI", 1, 26));
-        lblKpiCashValue.setForeground(new java.awt.Color(27, 115, 64));
-        lblKpiCashValue.setText("$0.00");
-
-        lblKpiCashHint.setFont(new java.awt.Font("Segoe UI", 0, 11));
-        lblKpiCashHint.setForeground(new java.awt.Color(91, 107, 122));
-        lblKpiCashHint.setText("Ingresos menos egresos");
-
-        javax.swing.GroupLayout pnlKpiCashLayout = new javax.swing.GroupLayout(pnlKpiCash);
-        pnlKpiCash.setLayout(pnlKpiCashLayout);
-        pnlKpiCashLayout.setHorizontalGroup(
-            pnlKpiCashLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlKpiCashLayout.createSequentialGroup()
-                .addGap(16, 16, 16)
-                .addGroup(pnlKpiCashLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(lblKpiCashTitle)
-                    .addComponent(lblKpiCashValue)
-                    .addComponent(lblKpiCashHint))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-        );
-        pnlKpiCashLayout.setVerticalGroup(
-            pnlKpiCashLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlKpiCashLayout.createSequentialGroup()
-                .addGap(14, 14, 14)
-                .addComponent(lblKpiCashTitle)
-                .addGap(6, 6, 6)
-                .addComponent(lblKpiCashValue)
-                .addGap(4, 4, 4)
-                .addComponent(lblKpiCashHint)
-                .addContainerGap(14, Short.MAX_VALUE))
-        );
-
-        pnlRecentOrders.setBackground(new java.awt.Color(255, 255, 255));
-
-        lblRecentTitle.setFont(new java.awt.Font("Segoe UI", 1, 14));
-        lblRecentTitle.setForeground(new java.awt.Color(26, 37, 48));
-        lblRecentTitle.setText("Órdenes de Trabajo Recientes");
-
-        cmbStatusFilter.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Todos", "Pendiente", "Aprobado", "En proceso", "Finalizado", "Entregado" }));
-        cmbStatusFilter.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                cmbStatusFilterActionPerformed(evt);
-            }
-        });
-
-        btnOpenOrders.setText("Ver todas");
-        btnOpenOrders.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnOpenOrdersActionPerformed(evt);
-            }
-        });
-
-        jScrollPane1.setViewportView(tblRecentOrders);
-
-        javax.swing.GroupLayout pnlRecentOrdersLayout = new javax.swing.GroupLayout(pnlRecentOrders);
-        pnlRecentOrders.setLayout(pnlRecentOrdersLayout);
-        pnlRecentOrdersLayout.setHorizontalGroup(
-            pnlRecentOrdersLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlRecentOrdersLayout.createSequentialGroup()
-                .addGap(16, 16, 16)
-                .addGroup(pnlRecentOrdersLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 490, Short.MAX_VALUE)
-                    .addGroup(pnlRecentOrdersLayout.createSequentialGroup()
-                        .addComponent(lblRecentTitle)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(cmbStatusFilter, javax.swing.GroupLayout.PREFERRED_SIZE, 132, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(btnOpenOrders)))
-                .addGap(16, 16, 16))
-        );
-        pnlRecentOrdersLayout.setVerticalGroup(
-            pnlRecentOrdersLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlRecentOrdersLayout.createSequentialGroup()
-                .addGap(14, 14, 14)
-                .addGroup(pnlRecentOrdersLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lblRecentTitle)
-                    .addComponent(cmbStatusFilter, javax.swing.GroupLayout.PREFERRED_SIZE, 26, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnOpenOrders))
-                .addGap(10, 10, 10)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 280, Short.MAX_VALUE)
-                .addGap(14, 14, 14))
-        );
-
-        pnlQuickSummary.setBackground(new java.awt.Color(255, 255, 255));
-
-        lblQuickTitle.setFont(new java.awt.Font("Segoe UI", 1, 14));
-        lblQuickTitle.setForeground(new java.awt.Color(26, 37, 48));
-        lblQuickTitle.setText("Resumen de Caja");
-
-        lblIncomeLine.setFont(new java.awt.Font("Segoe UI", 1, 12));
-        lblIncomeLine.setForeground(new java.awt.Color(27, 115, 64));
-        lblIncomeLine.setText("Ingresos: $0.00");
-
-        lblExpenseLine.setFont(new java.awt.Font("Segoe UI", 1, 12));
-        lblExpenseLine.setForeground(new java.awt.Color(198, 40, 40));
-        lblExpenseLine.setText("Egresos: $0.00");
-
-        lblCatalogLine.setFont(new java.awt.Font("Segoe UI", 0, 12));
-        lblCatalogLine.setForeground(new java.awt.Color(91, 107, 122));
-        lblCatalogLine.setText("Catálogo: 0 ítems");
-
-        lblUsersLine.setFont(new java.awt.Font("Segoe UI", 0, 12));
-        lblUsersLine.setForeground(new java.awt.Color(91, 107, 122));
-        lblUsersLine.setText("Usuarios: 0 activos");
-
-        lblActionsTitle.setFont(new java.awt.Font("Segoe UI", 1, 13));
-        lblActionsTitle.setForeground(new java.awt.Color(26, 37, 48));
-        lblActionsTitle.setText("Accesos Rápidos");
-
-        btnQuickCustomer.setBackground(new java.awt.Color(230, 242, 248));
-        btnQuickCustomer.setFont(new java.awt.Font("Segoe UI", 1, 12));
-        btnQuickCustomer.setForeground(new java.awt.Color(11, 74, 111));
-        btnQuickCustomer.setText("+ Registrar Cliente");
-        btnQuickCustomer.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnQuickCustomerActionPerformed(evt);
-            }
-        });
-
-        btnQuickPayment.setBackground(new java.awt.Color(230, 245, 232));
-        btnQuickPayment.setFont(new java.awt.Font("Segoe UI", 1, 12));
-        btnQuickPayment.setForeground(new java.awt.Color(27, 115, 64));
-        btnQuickPayment.setText("+ Registrar Movimiento");
-        btnQuickPayment.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnQuickPaymentActionPerformed(evt);
-            }
-        });
-
-        btnQuickReport.setBackground(new java.awt.Color(244, 246, 249));
-        btnQuickReport.setFont(new java.awt.Font("Segoe UI", 1, 12));
-        btnQuickReport.setForeground(new java.awt.Color(26, 37, 48));
-        btnQuickReport.setText("Exportar / Imprimir");
-        btnQuickReport.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnQuickReportActionPerformed(evt);
-            }
-        });
-
-        btnQuickGenerateReport.setBackground(new java.awt.Color(27, 163, 220));
-        btnQuickGenerateReport.setFont(new java.awt.Font("Segoe UI", 1, 12));
-        btnQuickGenerateReport.setForeground(new java.awt.Color(255, 255, 255));
-        btnQuickGenerateReport.setText("Generar Reportes");
-        btnQuickGenerateReport.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnQuickGenerateReportActionPerformed(evt);
-            }
-        });
-
-        javax.swing.GroupLayout pnlQuickSummaryLayout = new javax.swing.GroupLayout(pnlQuickSummary);
-        pnlQuickSummary.setLayout(pnlQuickSummaryLayout);
-        pnlQuickSummaryLayout.setHorizontalGroup(
-            pnlQuickSummaryLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlQuickSummaryLayout.createSequentialGroup()
-                .addGap(16, 16, 16)
-                .addGroup(pnlQuickSummaryLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                    .addComponent(lblQuickTitle)
-                    .addComponent(lblIncomeLine, javax.swing.GroupLayout.DEFAULT_SIZE, 190, Short.MAX_VALUE)
-                    .addComponent(lblExpenseLine, javax.swing.GroupLayout.DEFAULT_SIZE, 190, Short.MAX_VALUE)
-                    .addComponent(lblCatalogLine, javax.swing.GroupLayout.DEFAULT_SIZE, 190, Short.MAX_VALUE)
-                    .addComponent(lblUsersLine, javax.swing.GroupLayout.DEFAULT_SIZE, 190, Short.MAX_VALUE)
-                    .addComponent(lblActionsTitle)
-                    .addComponent(btnQuickCustomer, javax.swing.GroupLayout.DEFAULT_SIZE, 190, Short.MAX_VALUE)
-                    .addComponent(btnQuickPayment, javax.swing.GroupLayout.DEFAULT_SIZE, 190, Short.MAX_VALUE)
-                    .addComponent(btnQuickReport, javax.swing.GroupLayout.DEFAULT_SIZE, 190, Short.MAX_VALUE)
-                    .addComponent(btnQuickGenerateReport, javax.swing.GroupLayout.DEFAULT_SIZE, 190, Short.MAX_VALUE))
-                .addContainerGap(16, Short.MAX_VALUE))
-        );
-        pnlQuickSummaryLayout.setVerticalGroup(
-            pnlQuickSummaryLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlQuickSummaryLayout.createSequentialGroup()
-                .addGap(14, 14, 14)
-                .addComponent(lblQuickTitle)
-                .addGap(12, 12, 12)
-                .addComponent(lblIncomeLine)
-                .addGap(8, 8, 8)
-                .addComponent(lblExpenseLine)
-                .addGap(8, 8, 8)
-                .addComponent(lblCatalogLine)
-                .addGap(8, 8, 8)
-                .addComponent(lblUsersLine)
-                .addGap(22, 22, 22)
-                .addComponent(lblActionsTitle)
-                .addGap(10, 10, 10)
-                .addComponent(btnQuickCustomer, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(8, 8, 8)
-                .addComponent(btnQuickPayment, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(8, 8, 8)
-                .addComponent(btnQuickReport, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(8, 8, 8)
-                .addComponent(btnQuickGenerateReport, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-        );
-
-        javax.swing.GroupLayout pnlMainAreaLayout = new javax.swing.GroupLayout(pnlMainArea);
-        pnlMainArea.setLayout(pnlMainAreaLayout);
-        pnlMainAreaLayout.setHorizontalGroup(
-            pnlMainAreaLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(pnlTopBar, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addGroup(pnlMainAreaLayout.createSequentialGroup()
-                .addGap(20, 20, 20)
-                .addGroup(pnlMainAreaLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(pnlMainAreaLayout.createSequentialGroup()
-                        .addComponent(pnlKpiCustomers, javax.swing.GroupLayout.DEFAULT_SIZE, 175, Short.MAX_VALUE)
-                        .addGap(14, 14, 14)
-                        .addComponent(pnlKpiOrders, javax.swing.GroupLayout.DEFAULT_SIZE, 175, Short.MAX_VALUE)
-                        .addGap(14, 14, 14)
-                        .addComponent(pnlKpiBilled, javax.swing.GroupLayout.DEFAULT_SIZE, 175, Short.MAX_VALUE)
-                        .addGap(14, 14, 14)
-                        .addComponent(pnlKpiCash, javax.swing.GroupLayout.DEFAULT_SIZE, 175, Short.MAX_VALUE))
-                    .addGroup(pnlMainAreaLayout.createSequentialGroup()
-                        .addComponent(pnlRecentOrders, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addGap(14, 14, 14)
-                        .addComponent(pnlQuickSummary, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addGap(20, 20, 20))
-        );
-        pnlMainAreaLayout.setVerticalGroup(
-            pnlMainAreaLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(pnlMainAreaLayout.createSequentialGroup()
-                .addComponent(pnlTopBar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(18, 18, 18)
-                .addGroup(pnlMainAreaLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                    .addComponent(pnlKpiCustomers, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(pnlKpiOrders, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(pnlKpiBilled, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(pnlKpiCash, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                .addGap(18, 18, 18)
-                .addGroup(pnlMainAreaLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(pnlRecentOrders, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(pnlQuickSummary, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                .addGap(18, 18, 18))
-        );
-
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
-        getContentPane().setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addComponent(pnlSidebar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 0, 0)
-                .addComponent(pnlMainArea, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(pnlSidebar, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addComponent(pnlMainArea, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-        );
-
-        pack();
-        setLocationRelativeTo(null);
-    }//GEN-END:initComponents
-
-    private void btnToggleMenuActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnToggleMenuActionPerformed
-        toggleMenu();
-    }//GEN-LAST:event_btnToggleMenuActionPerformed
-
-    private void btnNavDashboardActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNavDashboardActionPerformed
-        setActiveNav(btnNavDashboard);
-        collapseMenu();
-        refreshDashboard();
-    }//GEN-LAST:event_btnNavDashboardActionPerformed
-
-    private void btnNavCustomersActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNavCustomersActionPerformed
-        setActiveNav(btnNavCustomers);
-        collapseMenu();
-        new FrmCustomers().setVisible(true);
-    }//GEN-LAST:event_btnNavCustomersActionPerformed
-
-    private void btnNavOrdersActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNavOrdersActionPerformed
-        setActiveNav(btnNavOrders);
-        collapseMenu();
-        new FrmOrders().setVisible(true);
-    }//GEN-LAST:event_btnNavOrdersActionPerformed
-
-    private void btnNavPaymentsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNavPaymentsActionPerformed
-        setActiveNav(btnNavPayments);
-        collapseMenu();
-        new FrmPayments().setVisible(true);
-    }//GEN-LAST:event_btnNavPaymentsActionPerformed
-
-    private void btnNavProductsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNavProductsActionPerformed
-        setActiveNav(btnNavProducts);
-        collapseMenu();
-        new FrmProducts().setVisible(true);
-    }//GEN-LAST:event_btnNavProductsActionPerformed
-
-    private void btnNavCategoriesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNavCategoriesActionPerformed
-        setActiveNav(btnNavCategories);
-        collapseMenu();
-        new FrmCategories().setVisible(true);
-    }//GEN-LAST:event_btnNavCategoriesActionPerformed
-
-    private void btnNavReportsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNavReportsActionPerformed
-        setActiveNav(btnNavReports);
-        collapseMenu();
-        new FrmReports().setVisible(true);
-    }//GEN-LAST:event_btnNavReportsActionPerformed
-
-    private void btnNavGenerateReportsActionPerformed(java.awt.event.ActionEvent evt) {
-        setActiveNav(btnNavGenerateReports);
-        collapseMenu();
-        new FrmGenerateReport().setVisible(true);
     }
 
-    private void btnNavUsersActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNavUsersActionPerformed
-        setActiveNav(btnNavUsers);
-        collapseMenu();
-        new FrmUsers().setVisible(true);
-    }//GEN-LAST:event_btnNavUsersActionPerformed
-
-    private void btnLogoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogoutActionPerformed
-        doLogout();
-    }//GEN-LAST:event_btnLogoutActionPerformed
-
-    private void btnRefreshActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefreshActionPerformed
-        refreshDashboard();
-    }//GEN-LAST:event_btnRefreshActionPerformed
-
-    private void btnQuickOrderActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnQuickOrderActionPerformed
-        new FrmOrders().setVisible(true);
-    }//GEN-LAST:event_btnQuickOrderActionPerformed
-
-    private void btnOpenOrdersActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnOpenOrdersActionPerformed
-        new FrmOrders().setVisible(true);
-    }//GEN-LAST:event_btnOpenOrdersActionPerformed
-
-    private void btnQuickCustomerActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnQuickCustomerActionPerformed
-        new FrmCustomers().setVisible(true);
-    }//GEN-LAST:event_btnQuickCustomerActionPerformed
-
-    private void btnQuickPaymentActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnQuickPaymentActionPerformed
-        new FrmPayments().setVisible(true);
-    }//GEN-LAST:event_btnQuickPaymentActionPerformed
-
-    private void btnQuickReportActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnQuickReportActionPerformed
-        new FrmReports().setVisible(true);
-    }//GEN-LAST:event_btnQuickReportActionPerformed
-
-    private void btnQuickGenerateReportActionPerformed(java.awt.event.ActionEvent evt) {
-        new FrmGenerateReport().setVisible(true);
+    private JPanel buildCmykStrip() {
+        JPanel strip = new JPanel(new GridLayout(1, 4));
+        strip.setPreferredSize(new Dimension(100, 4));
+        strip.setMaximumSize(new Dimension(Integer.MAX_VALUE, 4));
+        Color[] cmyk = {UiHelper.CYAN, UiHelper.MAGENTA, UiHelper.YELLOW, new Color(35, 31, 32)};
+        for (Color color : cmyk) {
+            JPanel p = new JPanel();
+            p.setBackground(color);
+            strip.add(p);
+        }
+        return strip;
     }
 
-    private void cmbStatusFilterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbStatusFilterActionPerformed
-        refreshDashboard();
-    }//GEN-LAST:event_cmbStatusFilterActionPerformed
+    private JPanel buildTopNavBar() {
+        JPanel bar = new JPanel(new BorderLayout(16, 0));
+        bar.setBackground(Color.WHITE);
+        bar.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 1, 0, BORDER_LIGHT),
+                BorderFactory.createEmptyBorder(10, 20, 10, 20)));
+
+        JPanel leftGroup = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        leftGroup.setOpaque(false);
+
+        JLabel lblLogo = new JLabel();
+        lblLogo.setPreferredSize(new Dimension(38, 28));
+        UiHelper.setLogo(lblLogo, 38, 28);
+        leftGroup.add(lblLogo);
+
+        JLabel lblBrand = new JLabel("FlowDesk");
+        lblBrand.setFont(new Font("Segoe UI", Font.BOLD, 17));
+        lblBrand.setForeground(UiHelper.PRIMARY);
+        lblBrand.setBorder(BorderFactory.createEmptyBorder(0, 2, 0, 12));
+        leftGroup.add(lblBrand);
+
+        btnTabHome = createNavTab("Inicio", false);
+        btnTabOperations = createNavTab("Operaciones", true);
+        btnTabCash = createNavTab("Caja y Pagos", true);
+        btnTabCatalog = createNavTab("Catálogo", true);
+        btnTabReports = createNavTab("Reportes", true);
+        btnTabAdmin = createNavTab("Administración", true);
+
+        btnTabHome.addActionListener(e -> {
+            setActiveTab(btnTabHome);
+            UiHelper.clearField(txtQuickSearch);
+            refreshDashboard();
+        });
+        btnTabOperations.addActionListener(e -> showOperationsMenu());
+        btnTabCash.addActionListener(e -> showCashMenu());
+        btnTabCatalog.addActionListener(e -> showCatalogMenu());
+        btnTabReports.addActionListener(e -> showReportsMenu());
+        btnTabAdmin.addActionListener(e -> showAdminMenu());
+
+        leftGroup.add(btnTabHome);
+        leftGroup.add(btnTabOperations);
+        leftGroup.add(btnTabCash);
+        leftGroup.add(btnTabCatalog);
+        leftGroup.add(btnTabReports);
+        leftGroup.add(btnTabAdmin);
+        setActiveTab(btnTabHome);
+
+        JPanel rightGroup = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        rightGroup.setOpaque(false);
+
+        pnlSearchBox = new JPanel(new BorderLayout(6, 0));
+        pnlSearchBox.setBackground(Color.WHITE);
+        pnlSearchBox.setPreferredSize(new Dimension(220, 32));
+        pnlSearchBox.setBorder(BorderFactory.createCompoundBorder(
+                new RoundedBorder(BORDER_LIGHT, 8),
+                BorderFactory.createEmptyBorder(3, 10, 3, 6)));
+
+        txtQuickSearch = new JTextField();
+        txtQuickSearch.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        txtQuickSearch.setBorder(null);
+        txtQuickSearch.setOpaque(false);
+        UiHelper.setPlaceholder(txtQuickSearch, "Buscar orden o cliente...", "Presione Enter para filtrar órdenes");
+        txtQuickSearch.addActionListener(e -> refreshDashboard());
+
+        JLabel lblSlashHint = new JLabel("/", SwingConstants.CENTER);
+        lblSlashHint.setFont(new Font("Segoe UI", Font.BOLD, 11));
+        lblSlashHint.setForeground(TEXT_MUTED);
+        lblSlashHint.setPreferredSize(new Dimension(20, 20));
+        lblSlashHint.setBorder(new RoundedBorder(BORDER_LIGHT, 4));
+        pnlSearchBox.add(txtQuickSearch, BorderLayout.CENTER);
+        pnlSearchBox.add(lblSlashHint, BorderLayout.EAST);
+
+        lblUserChip = new JLabel("Sesión");
+        lblUserChip.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        lblUserChip.setForeground(UiHelper.PRIMARY);
+        lblUserChip.setOpaque(true);
+        lblUserChip.setBackground(new Color(235, 243, 250));
+        lblUserChip.setBorder(BorderFactory.createCompoundBorder(
+                new RoundedBorder(new Color(185, 211, 232), 14),
+                BorderFactory.createEmptyBorder(5, 12, 5, 12)));
+
+        btnLogout = new JButton("Cerrar sesión");
+        btnLogout.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        btnLogout.setForeground(UiHelper.DANGER);
+        btnLogout.setBackground(new Color(255, 240, 240));
+        btnLogout.setFocusPainted(false);
+        btnLogout.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        btnLogout.setPreferredSize(new Dimension(112, 32));
+        btnLogout.setBorder(BorderFactory.createCompoundBorder(
+                new RoundedBorder(new Color(239, 178, 178), 8),
+                BorderFactory.createEmptyBorder(4, 10, 4, 10)));
+        btnLogout.addActionListener(e -> doLogout());
+
+        rightGroup.add(pnlSearchBox);
+        rightGroup.add(lblUserChip);
+        rightGroup.add(btnLogout);
+
+        bar.add(leftGroup, BorderLayout.WEST);
+        bar.add(rightGroup, BorderLayout.EAST);
+        return bar;
+    }
+
+    private JButton createNavTab(String text, boolean hasDropdown) {
+        JButton tab = new JButton(hasDropdown ? text + "  ▾" : text);
+        tab.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        tab.setForeground(TEXT_MAIN);
+        tab.setBackground(Color.WHITE);
+        tab.setOpaque(true);
+        tab.setContentAreaFilled(true);
+        tab.setFocusPainted(false);
+        tab.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        tab.setBorder(BorderFactory.createEmptyBorder(7, 11, 7, 11));
+        tab.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                if (tab != activeTabButton) {
+                    tab.setBackground(TAB_HOVER);
+                }
+            }
+
+            @Override
+            public void mouseExited(MouseEvent e) {
+                if (tab != activeTabButton) {
+                    tab.setBackground(Color.WHITE);
+                }
+            }
+        });
+        return tab;
+    }
+
+    private void setActiveTab(JButton tab) {
+        JButton[] all = {btnTabHome, btnTabOperations, btnTabCash, btnTabCatalog, btnTabReports, btnTabAdmin};
+        activeTabButton = tab;
+        for (JButton btn : all) {
+            if (btn == null) {
+                continue;
+            }
+            boolean selected = (btn == tab);
+            btn.setFont(new Font("Segoe UI", selected ? Font.BOLD : Font.PLAIN, 13));
+            btn.setForeground(selected ? UiHelper.PRIMARY : TEXT_MAIN);
+            btn.setBackground(selected ? new Color(240, 246, 252) : Color.WHITE);
+            btn.setBorder(selected
+                    ? BorderFactory.createCompoundBorder(
+                            BorderFactory.createMatteBorder(0, 0, 2, 0, UiHelper.PRIMARY),
+                            BorderFactory.createEmptyBorder(7, 11, 5, 11))
+                    : BorderFactory.createEmptyBorder(7, 11, 7, 11));
+        }
+    }
+
+    private JPanel buildHeroSection() {
+        JPanel hero = new JPanel(new GridBagLayout());
+        hero.setBackground(Color.WHITE);
+        hero.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(225, 230, 236)),
+                BorderFactory.createEmptyBorder(26, 28, 24, 28)));
+        hero.setMaximumSize(new Dimension(Integer.MAX_VALUE, 285));
+
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.insets = new Insets(0, 0, 12, 0);
+
+        lblHeroBadge = new JLabel("Imprenta Tumbaco · Sistema Autorizado SRI · FlowDesk  ›");
+        lblHeroBadge.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        lblHeroBadge.setForeground(TEXT_MAIN);
+        lblHeroBadge.setOpaque(true);
+        lblHeroBadge.setBackground(BG_PAGE);
+        lblHeroBadge.setBorder(BorderFactory.createCompoundBorder(
+                new RoundedBorder(BORDER_LIGHT, 18),
+                BorderFactory.createEmptyBorder(6, 16, 6, 16)));
+        hero.add(lblHeroBadge, gbc);
+
+        gbc.gridy = 1;
+        gbc.insets = new Insets(0, 0, 6, 0);
+        lblHeroTitle = new JLabel("FlowDesk · Imprenta Tumbaco", SwingConstants.CENTER);
+        lblHeroTitle.setFont(new Font("Segoe UI", Font.BOLD, 30));
+        lblHeroTitle.setForeground(TEXT_MAIN);
+        hero.add(lblHeroTitle, gbc);
+
+        gbc.gridy = 2;
+        gbc.insets = new Insets(0, 0, 18, 0);
+        lblHeroSubtitle = new JLabel("Sistema de Gestión de Órdenes de Trabajo, Clientes, Caja y Reportes PDF", SwingConstants.CENTER);
+        lblHeroSubtitle.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        lblHeroSubtitle.setForeground(TEXT_MUTED);
+        hero.add(lblHeroSubtitle, gbc);
+
+        gbc.gridy = 3;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.weightx = 1.0;
+        gbc.insets = new Insets(0, 0, 0, 0);
+
+        JPanel infoCard = new JPanel(new GridLayout(1, 4, 14, 0));
+        infoCard.setBackground(BG_PAGE);
+        infoCard.setBorder(BorderFactory.createCompoundBorder(
+                new RoundedBorder(BORDER_LIGHT, 12),
+                BorderFactory.createEmptyBorder(12, 18, 12, 18)));
+        infoCard.setPreferredSize(new Dimension(980, 72));
+
+        lblInfoProgram = new JLabel();
+        lblInfoUser = new JLabel();
+        lblInfoRole = new JLabel();
+        lblInfoPermissions = new JLabel();
+
+        infoCard.add(createInfoBlock("PROGRAMA", lblInfoProgram));
+        infoCard.add(createInfoBlock("USUARIO EN SESIÓN", lblInfoUser));
+        infoCard.add(createInfoBlock("ROL / PERFIL", lblInfoRole));
+        infoCard.add(createInfoBlock("FUNCIONES HABILITADAS", lblInfoPermissions));
+
+        JPanel cardWrapper = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
+        cardWrapper.setOpaque(false);
+        cardWrapper.add(infoCard);
+        hero.add(cardWrapper, gbc);
+
+        return hero;
+    }
+
+    private JPanel createInfoBlock(String title, JLabel valueLabel) {
+        JPanel block = new JPanel();
+        block.setOpaque(false);
+        block.setLayout(new BoxLayout(block, BoxLayout.Y_AXIS));
+        JLabel lblHeader = new JLabel(title);
+        lblHeader.setFont(new Font("Segoe UI", Font.BOLD, 10));
+        lblHeader.setForeground(TEXT_MUTED);
+        valueLabel.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        valueLabel.setForeground(TEXT_MAIN);
+        block.add(lblHeader);
+        block.add(Box.createVerticalStrut(3));
+        block.add(valueLabel);
+        return block;
+    }
+
+    private JPanel buildWorkspaceSection() {
+        JPanel workspace = new JPanel();
+        workspace.setLayout(new BoxLayout(workspace, BoxLayout.Y_AXIS));
+        workspace.setBackground(BG_PAGE);
+        workspace.setBorder(BorderFactory.createEmptyBorder(18, 24, 22, 24));
+
+        pnlKpiRow = new JPanel(new GridLayout(1, 4, 14, 0));
+        pnlKpiRow.setOpaque(false);
+        pnlKpiRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 104));
+
+        lblKpiCustomersValue = new JLabel("0");
+        pnlKpiCustomers = buildKpiCard("CLIENTES", lblKpiCustomersValue, new JLabel("Registrados activos"), UiHelper.PRIMARY);
+
+        lblKpiOrdersValue = new JLabel("0");
+        lblKpiOrdersHint = new JLabel("Trabajos registrados");
+        pnlKpiOrders = buildKpiCard("ÓRDENES", lblKpiOrdersValue, lblKpiOrdersHint, UiHelper.CYAN);
+
+        lblKpiBilledValue = new JLabel("$0.00");
+        lblKpiBilledHint = new JLabel("Total en órdenes");
+        pnlKpiBilled = buildKpiCard("FACTURADO", lblKpiBilledValue, lblKpiBilledHint, UiHelper.MAGENTA);
+
+        lblKpiCashValue = new JLabel("$0.00");
+        pnlKpiCash = buildKpiCard("SALDO EN CAJA", lblKpiCashValue, new JLabel("Ingresos menos egresos"), UiHelper.SUCCESS);
+
+        pnlKpiRow.add(pnlKpiCustomers);
+        pnlKpiRow.add(pnlKpiOrders);
+        pnlKpiRow.add(pnlKpiBilled);
+        pnlKpiRow.add(pnlKpiCash);
+        workspace.add(pnlKpiRow);
+        workspace.add(Box.createVerticalStrut(16));
+
+        JPanel bottomRow = new JPanel(new BorderLayout(16, 0));
+        bottomRow.setOpaque(false);
+
+        pnlRecentOrders = buildRecentOrdersPanel();
+        pnlQuickSummary = buildQuickSummaryPanel();
+
+        bottomRow.add(pnlRecentOrders, BorderLayout.CENTER);
+        bottomRow.add(pnlQuickSummary, BorderLayout.EAST);
+        workspace.add(bottomRow);
+
+        return workspace;
+    }
+
+    private JPanel buildKpiCard(String title, JLabel valueLabel, JLabel hintLabel, Color accent) {
+        JPanel card = new JPanel();
+        card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
+        card.setBackground(Color.WHITE);
+        card.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(4, 0, 0, 0, accent),
+                BorderFactory.createCompoundBorder(
+                        BorderFactory.createMatteBorder(0, 1, 1, 1, BORDER_LIGHT),
+                        BorderFactory.createEmptyBorder(12, 16, 12, 16))));
+
+        JLabel lblTitle = new JLabel(title);
+        lblTitle.setFont(new Font("Segoe UI", Font.BOLD, 11));
+        lblTitle.setForeground(TEXT_MUTED);
+
+        valueLabel.setFont(new Font("Segoe UI", Font.BOLD, 25));
+        valueLabel.setForeground(accent);
+
+        hintLabel.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+        hintLabel.setForeground(TEXT_MUTED);
+
+        card.add(lblTitle);
+        card.add(Box.createVerticalStrut(4));
+        card.add(valueLabel);
+        card.add(Box.createVerticalStrut(3));
+        card.add(hintLabel);
+        return card;
+    }
+
+    private JPanel buildRecentOrdersPanel() {
+        JPanel panel = new JPanel(new BorderLayout(0, 10));
+        panel.setBackground(Color.WHITE);
+        panel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(BORDER_LIGHT, 1),
+                BorderFactory.createEmptyBorder(14, 16, 14, 16)));
+
+        JPanel top = new JPanel(new BorderLayout());
+        top.setOpaque(false);
+
+        JLabel lblRecentTitle = new JLabel("Órdenes de Trabajo Recientes");
+        lblRecentTitle.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        lblRecentTitle.setForeground(TEXT_MAIN);
+
+        JPanel controls = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        controls.setOpaque(false);
+
+        cmbStatusFilter = new javax.swing.JComboBox<>(new String[]{
+            "Todos", "Pendiente", "Aprobado", "En proceso", "Finalizado", "Entregado"
+        });
+        cmbStatusFilter.setPreferredSize(new Dimension(132, 28));
+        cmbStatusFilter.addActionListener(e -> refreshDashboard());
+
+        btnRefresh = createFlatButton("Actualizar", new Color(230, 242, 248), UiHelper.PRIMARY, 96, 28);
+        btnRefresh.addActionListener(e -> refreshDashboard());
+
+        btnOpenOrders = createFlatButton("Abrir Órdenes", UiHelper.PRIMARY, Color.WHITE, 118, 28);
+        btnOpenOrders.addActionListener(e -> new FrmOrders().setVisible(true));
+
+        controls.add(cmbStatusFilter);
+        controls.add(btnRefresh);
+        controls.add(btnOpenOrders);
+
+        top.add(lblRecentTitle, BorderLayout.WEST);
+        top.add(controls, BorderLayout.EAST);
+
+        tblRecentOrders = new JTable();
+        TableStyle.apply(tblRecentOrders);
+        JScrollPane scroll = new JScrollPane(tblRecentOrders);
+        scroll.setPreferredSize(new Dimension(600, 230));
+
+        panel.add(top, BorderLayout.NORTH);
+        panel.add(scroll, BorderLayout.CENTER);
+        return panel;
+    }
+
+    private JPanel buildQuickSummaryPanel() {
+        JPanel panel = new JPanel();
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+        panel.setBackground(Color.WHITE);
+        panel.setPreferredSize(new Dimension(255, 280));
+        panel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(BORDER_LIGHT, 1),
+                BorderFactory.createEmptyBorder(14, 16, 14, 16)));
+
+        JLabel lblQuickTitle = new JLabel("Resumen y Accesos");
+        lblQuickTitle.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        lblQuickTitle.setForeground(TEXT_MAIN);
+        lblQuickTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        lblIncomeLine = new JLabel("Ingresos: $0.00");
+        lblIncomeLine.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        lblIncomeLine.setForeground(UiHelper.SUCCESS);
+        lblIncomeLine.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        lblExpenseLine = new JLabel("Egresos: $0.00");
+        lblExpenseLine.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        lblExpenseLine.setForeground(UiHelper.DANGER);
+        lblExpenseLine.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        lblCatalogLine = new JLabel("Catálogo: 0 ítems");
+        lblCatalogLine.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        lblCatalogLine.setForeground(TEXT_MUTED);
+        lblCatalogLine.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        lblUsersLine = new JLabel("Usuarios: 0 activos");
+        lblUsersLine.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        lblUsersLine.setForeground(TEXT_MUTED);
+        lblUsersLine.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JLabel lblActionsTitle = new JLabel("Acciones permitidas");
+        lblActionsTitle.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        lblActionsTitle.setForeground(TEXT_MAIN);
+        lblActionsTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        btnQuickOrder = createFullWidthQuickButton("+ Nueva Orden", UiHelper.PRIMARY, Color.WHITE);
+        btnQuickOrder.addActionListener(e -> new FrmOrders().setVisible(true));
+
+        btnQuickCustomer = createFullWidthQuickButton("+ Registrar Cliente", new Color(230, 242, 248), UiHelper.PRIMARY);
+        btnQuickCustomer.addActionListener(e -> new FrmCustomers().setVisible(true));
+
+        btnQuickPayment = createFullWidthQuickButton("+ Registrar Movimiento", new Color(230, 245, 232), UiHelper.SUCCESS);
+        btnQuickPayment.addActionListener(e -> new FrmPayments().setVisible(true));
+
+        btnQuickGenerateReport = createFullWidthQuickButton("Generar Reportes PDF", UiHelper.CYAN, Color.WHITE);
+        btnQuickGenerateReport.addActionListener(e -> new FrmGenerateReport().setVisible(true));
+
+        btnQuickReport = createFullWidthQuickButton("Reportes Generales", BG_PAGE, TEXT_MAIN);
+        btnQuickReport.addActionListener(e -> new FrmReports().setVisible(true));
+
+        panel.add(lblQuickTitle);
+        panel.add(Box.createVerticalStrut(10));
+        panel.add(lblIncomeLine);
+        panel.add(Box.createVerticalStrut(5));
+        panel.add(lblExpenseLine);
+        panel.add(Box.createVerticalStrut(5));
+        panel.add(lblCatalogLine);
+        panel.add(Box.createVerticalStrut(5));
+        panel.add(lblUsersLine);
+        panel.add(Box.createVerticalStrut(14));
+        panel.add(lblActionsTitle);
+        panel.add(Box.createVerticalStrut(8));
+        panel.add(btnQuickOrder);
+        panel.add(Box.createVerticalStrut(6));
+        panel.add(btnQuickCustomer);
+        panel.add(Box.createVerticalStrut(6));
+        panel.add(btnQuickPayment);
+        panel.add(Box.createVerticalStrut(6));
+        panel.add(btnQuickGenerateReport);
+        panel.add(Box.createVerticalStrut(6));
+        panel.add(btnQuickReport);
+        panel.add(Box.createVerticalGlue());
+        return panel;
+    }
+
+    private JButton createFlatButton(String text, Color bg, Color fg, int width, int height) {
+        JButton btn = new JButton(text);
+        btn.setBackground(bg);
+        btn.setForeground(fg);
+        btn.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        btn.setOpaque(true);
+        btn.setContentAreaFilled(true);
+        btn.setBorderPainted(false);
+        btn.setFocusPainted(false);
+        btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        btn.setPreferredSize(new Dimension(width, height));
+        return btn;
+    }
+
+    private JButton createFullWidthQuickButton(String text, Color bg, Color fg) {
+        JButton btn = createFlatButton(text, bg, fg, 220, 32);
+        btn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 32));
+        btn.setAlignmentX(Component.LEFT_ALIGNMENT);
+        return btn;
+    }
+
+    private void showOperationsMenu() {
+        setActiveTab(btnTabOperations);
+        JPopupMenu menu = createStyledPopupMenu();
+        if (AuthController.canAccessOrders()) {
+            menu.add(createMenuItem("Órdenes de Trabajo", () -> new FrmOrders().setVisible(true)));
+        }
+        if (AuthController.canAccessCustomers()) {
+            menu.add(createMenuItem("Gestión de Clientes", () -> new FrmCustomers().setVisible(true)));
+        }
+        showMenuBelowTab(menu, btnTabOperations);
+    }
+
+    private void showCashMenu() {
+        setActiveTab(btnTabCash);
+        JPopupMenu menu = createStyledPopupMenu();
+        if (AuthController.canAccessCash()) {
+            menu.add(createMenuItem("Gestión de Caja y Pagos", () -> new FrmPayments().setVisible(true)));
+            menu.add(createMenuItem("Reporte de Caja PDF", () -> new FrmGenerateReport(FrmGenerateReport.TYPE_CASH).setVisible(true)));
+        }
+        showMenuBelowTab(menu, btnTabCash);
+    }
+
+    private void showCatalogMenu() {
+        setActiveTab(btnTabCatalog);
+        JPopupMenu menu = createStyledPopupMenu();
+        if (AuthController.canAccessProducts()) {
+            menu.add(createMenuItem("Productos y Servicios", () -> new FrmProducts().setVisible(true)));
+        }
+        if (AuthController.canAccessCategories()) {
+            menu.add(createMenuItem("Categorías", () -> new FrmCategories().setVisible(true)));
+        }
+        showMenuBelowTab(menu, btnTabCatalog);
+    }
+
+    private void showReportsMenu() {
+        setActiveTab(btnTabReports);
+        JPopupMenu menu = createStyledPopupMenu();
+        if (AuthController.canAccessGenerateReports()) {
+            menu.add(createMenuItem("Generar Reportes PDF (Diario/Semanal/Mensual/Anual/Rango)", () -> new FrmGenerateReport().setVisible(true)));
+        }
+        if (AuthController.canAccessReports()) {
+            menu.add(createMenuItem("Reportes y Resumen General", () -> new FrmReports().setVisible(true)));
+        }
+        showMenuBelowTab(menu, btnTabReports);
+    }
+
+    private void showAdminMenu() {
+        setActiveTab(btnTabAdmin);
+        JPopupMenu menu = createStyledPopupMenu();
+        if (AuthController.canManageUsers()) {
+            menu.add(createMenuItem("Gestión de Usuarios", () -> new FrmUsers().setVisible(true)));
+        }
+        showMenuBelowTab(menu, btnTabAdmin);
+    }
+
+    private JPopupMenu createStyledPopupMenu() {
+        JPopupMenu menu = new JPopupMenu();
+        menu.setBackground(Color.WHITE);
+        menu.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(BORDER_LIGHT, 1),
+                BorderFactory.createEmptyBorder(4, 2, 4, 2)));
+        return menu;
+    }
+
+    private JMenuItem createMenuItem(String label, Runnable action) {
+        JMenuItem item = new JMenuItem(label);
+        item.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        item.setForeground(TEXT_MAIN);
+        item.setBackground(Color.WHITE);
+        item.setBorder(BorderFactory.createEmptyBorder(6, 12, 6, 16));
+        item.addActionListener(e -> action.run());
+        return item;
+    }
+
+    private void showMenuBelowTab(JPopupMenu menu, JButton tab) {
+        if (menu.getComponentCount() > 0) {
+            menu.show(tab, 0, tab.getHeight() + 4);
+        }
+    }
 
     private void doLogout() {
         AuthController.logout();
@@ -849,161 +719,77 @@ public class FrmFlowdesk extends javax.swing.JFrame {
 
     private void loadSession() {
         User current = AuthController.getCurrentUser();
+        String nowText = LocalDateTime.now().format(SESSION_FMT);
         if (current != null) {
             String roleLabel = AuthController.toRoleLabel(current.getRole());
-            setTitle("FlowDesk · Imprenta Tumbaco [Perfil: " + roleLabel + "]");
-            lblDashTitle.setText("Panel de Control · " + roleLabel);
-            lblUserSession.setText(roleLabel + ": " + current.getUsername());
-            lblDashSubtitle.setText("Imprenta Tumbaco · Perfil activo: " + roleLabel + " (" + current.getUsername() + ")");
-            applyRolePermissions(current.getRole());
+            setTitle("FlowDesk · Imprenta Tumbaco [" + current.getUsername() + " · " + roleLabel + "]");
+            lblUserChip.setText(current.getUsername() + " · " + roleLabel);
+            lblHeroBadge.setText("Imprenta Tumbaco · Sesión iniciada por " + current.getUsername() + " (" + roleLabel + ") · " + nowText + "  ›");
+            lblHeroTitle.setText("Bienvenido, " + current.getUsername());
+            lblHeroSubtitle.setText("FlowDesk · Imprenta Tumbaco — Panel inicial para perfil " + roleLabel);
+            lblInfoProgram.setText("FlowDesk v1.0 · Imprenta Tumbaco");
+            lblInfoUser.setText(current.getUsername() + " (" + current.getUserId() + ")");
+            lblInfoRole.setText(roleLabel);
+            String summary = AuthController.getPermissionsSummary(current.getRole());
+            lblInfoPermissions.setText("<html>" + summary + "</html>");
+            lblInfoPermissions.setToolTipText(summary);
+        } else {
+            lblUserChip.setText("Sin sesión");
+            lblInfoProgram.setText("FlowDesk v1.0 · Imprenta Tumbaco");
+            lblInfoUser.setText("Invitado");
+            lblInfoRole.setText("Sin perfil");
+            lblInfoPermissions.setText("Inicie sesión para habilitar módulos");
         }
+        applyRolePermissions();
     }
 
-    private void applyRolePermissions(String role) {
-        String code = AuthController.toRoleCode(role);
-        boolean isAdmin = "ADMIN".equals(code);
-        boolean isManager = "MANAGER".equals(code);
-        boolean isCashier = "CASHIER".equals(code);
-        boolean isEmployee = "EMPLOYEE".equals(code);
+    private void applyRolePermissions() {
+        boolean canUsers = AuthController.canManageUsers();
+        boolean canCustomers = AuthController.canAccessCustomers();
+        boolean canCategories = AuthController.canAccessCategories();
+        boolean canProducts = AuthController.canAccessProducts();
+        boolean canOrders = AuthController.canAccessOrders();
+        boolean canPayments = AuthController.canAccessCash();
+        boolean canReports = AuthController.canAccessReports();
+        boolean canGenerateReports = AuthController.canAccessGenerateReports();
 
-        boolean canUsers = isAdmin;
-        boolean canCustomers = isAdmin || isEmployee || isCashier;
-        boolean canCategories = isAdmin || isEmployee;
-        boolean canProducts = isAdmin || isEmployee || isCashier;
-        boolean canOrders = isAdmin || isEmployee || isCashier;
-        boolean canPayments = isAdmin || isCashier || isManager;
-        boolean canReports = isAdmin || isManager;
+        // Top tabs visibility
+        btnTabOperations.setVisible(canOrders || canCustomers);
+        btnTabCash.setVisible(canPayments);
+        btnTabCatalog.setVisible(canProducts || canCategories);
+        btnTabReports.setVisible(canReports || canGenerateReports);
+        btnTabAdmin.setVisible(canUsers);
 
-        btnNavUsers.setVisible(canUsers);
+        // KPI cards visibility
+        pnlKpiCustomers.setVisible(canCustomers || canReports);
+        pnlKpiOrders.setVisible(canOrders || canReports);
+        pnlKpiBilled.setVisible(canOrders || canReports);
+        pnlKpiCash.setVisible(canPayments);
 
-        btnNavCustomers.setVisible(canCustomers);
-        btnQuickCustomer.setVisible(canCustomers);
+        int visibleKpis = (pnlKpiCustomers.isVisible() ? 1 : 0)
+                + (pnlKpiOrders.isVisible() ? 1 : 0)
+                + (pnlKpiBilled.isVisible() ? 1 : 0)
+                + (pnlKpiCash.isVisible() ? 1 : 0);
+        pnlKpiRow.setLayout(new GridLayout(1, Math.max(1, visibleKpis), 14, 0));
 
-        btnNavCategories.setVisible(canCategories);
-        btnNavProducts.setVisible(canProducts);
-
-        btnNavOrders.setVisible(canOrders);
-        btnQuickOrder.setVisible(canOrders);
+        // Workspace & quick actions visibility
+        pnlRecentOrders.setVisible(canOrders || canReports);
         btnOpenOrders.setVisible(canOrders);
+        pnlSearchBox.setVisible(canOrders || canReports);
 
-        btnNavPayments.setVisible(canPayments);
+        lblIncomeLine.setVisible(canPayments);
+        lblExpenseLine.setVisible(canPayments);
+        lblCatalogLine.setVisible(canProducts || canCategories || canReports);
+        lblUsersLine.setVisible(canUsers);
+
+        btnQuickOrder.setVisible(canOrders);
+        btnQuickCustomer.setVisible(canCustomers);
         btnQuickPayment.setVisible(canPayments);
-
-        btnNavReports.setVisible(canReports);
-        btnQuickReport.setVisible(canReports);
-        boolean canGenerateReports = canReports || canPayments || canOrders;
-        btnNavGenerateReports.setVisible(canGenerateReports);
         btnQuickGenerateReport.setVisible(canGenerateReports);
-    }
+        btnQuickReport.setVisible(canReports);
 
-    private void toggleMenu() {
-        animateSidebar(!menuExpanded);
-    }
-
-    private void collapseMenu() {
-        if (menuExpanded) {
-            animateSidebar(false);
-        }
-    }
-
-    private void animateSidebar(boolean expand) {
-        menuExpanded = expand;
-        int targetWidth = expand ? SIDEBAR_EXPANDED_WIDTH : 0;
-        btnToggleMenu.setIcon(expand ? UiHelper.createCloseMenuIcon(Color.WHITE) : UiHelper.createHamburgerIcon(Color.WHITE));
-        btnToggleMenu.setToolTipText(expand ? "Ocultar menú" : "Abrir menú");
-        if (menuTimer != null && menuTimer.isRunning()) {
-            menuTimer.stop();
-        }
-        if (expand && !pnlSidebar.isVisible()) {
-            pnlSidebar.setVisible(true);
-        }
-        menuTimer = new Timer(10, e -> {
-            int step = 28;
-            if (expand) {
-                currentSidebarWidth = Math.min(targetWidth, currentSidebarWidth + step);
-            } else {
-                currentSidebarWidth = Math.max(targetWidth, currentSidebarWidth - step);
-            }
-            applySidebarWidth(currentSidebarWidth);
-            if (currentSidebarWidth == targetWidth) {
-                ((Timer) e.getSource()).stop();
-            }
-        });
-        menuTimer.start();
-    }
-
-    private void applySidebarWidth(int width) {
-        currentSidebarWidth = width;
-        pnlSidebar.setVisible(width > 0);
-        Dimension size = new Dimension(width, pnlSidebar.getHeight());
-        pnlSidebar.setPreferredSize(size);
-        pnlSidebar.setMinimumSize(new Dimension(width, 0));
-        pnlSidebar.setMaximumSize(new Dimension(width, Integer.MAX_VALUE));
-        getContentPane().revalidate();
-        getContentPane().repaint();
-    }
-
-    private void applyDashboardStyle() {
-        TableStyle.apply(tblRecentOrders);
-        UiHelper.setLogo(lblBrandSub, 176, 132);
-        btnToggleMenu.setIcon(UiHelper.createHamburgerIcon(Color.WHITE));
-        btnToggleMenu.setText("");
-        btnToggleMenu.setToolTipText("Abrir menú");
-        UiHelper.styleFlatIconButton(btnToggleMenu, new Color(15, 74, 108), new Color(27, 163, 220));
-
-        UiHelper.styleSidebarNavItem(btnNavDashboard, "dashboard", true, false);
-        UiHelper.styleSidebarNavItem(btnNavCustomers, "customers", false, false);
-        UiHelper.styleSidebarNavItem(btnNavOrders, "orders", false, false);
-        UiHelper.styleSidebarNavItem(btnNavPayments, "payments", false, false);
-        UiHelper.styleSidebarNavItem(btnNavProducts, "products", false, false);
-        UiHelper.styleSidebarNavItem(btnNavCategories, "categories", false, false);
-        UiHelper.styleSidebarNavItem(btnNavReports, "reports", false, false);
-        UiHelper.styleSidebarNavItem(btnNavGenerateReports, "reports", false, false);
-        UiHelper.styleSidebarNavItem(btnNavUsers, "users", false, false);
-        UiHelper.styleSidebarNavItem(btnLogout, "logout", false, true);
-
-        lblUserSession.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(255, 255, 255, 38)),
-                BorderFactory.createEmptyBorder(10, 12, 2, 8)));
-
-        Color border = new Color(213, 223, 232);
-        pnlTopBar.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, border));
-        styleKpiCard(pnlKpiCustomers, new Color(11, 74, 111), border);
-        styleKpiCard(pnlKpiOrders, new Color(27, 163, 220), border);
-        styleKpiCard(pnlKpiBilled, new Color(200, 30, 120), border);
-        styleKpiCard(pnlKpiCash, new Color(27, 115, 64), border);
-        pnlRecentOrders.setBorder(BorderFactory.createLineBorder(border, 1));
-        pnlQuickSummary.setBorder(BorderFactory.createLineBorder(border, 1));
-
-        JButton[] flatButtons = {
-            btnRefresh, btnQuickOrder, btnQuickCustomer,
-            btnQuickPayment, btnQuickReport, btnQuickGenerateReport
-        };
-        for (JButton button : flatButtons) {
-            button.setOpaque(true);
-            button.setContentAreaFilled(true);
-            button.setBorderPainted(false);
-            button.setFocusPainted(false);
-            button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        }
-    }
-
-    private void setActiveNav(JButton active) {
-        UiHelper.setSidebarNavSelected(btnNavDashboard, "dashboard", active == btnNavDashboard);
-        UiHelper.setSidebarNavSelected(btnNavCustomers, "customers", active == btnNavCustomers);
-        UiHelper.setSidebarNavSelected(btnNavOrders, "orders", active == btnNavOrders);
-        UiHelper.setSidebarNavSelected(btnNavPayments, "payments", active == btnNavPayments);
-        UiHelper.setSidebarNavSelected(btnNavProducts, "products", active == btnNavProducts);
-        UiHelper.setSidebarNavSelected(btnNavCategories, "categories", active == btnNavCategories);
-        UiHelper.setSidebarNavSelected(btnNavReports, "reports", active == btnNavReports);
-        UiHelper.setSidebarNavSelected(btnNavGenerateReports, "reports", active == btnNavGenerateReports);
-        UiHelper.setSidebarNavSelected(btnNavUsers, "users", active == btnNavUsers);
-    }
-
-    private void styleKpiCard(JPanel panel, Color accent, Color border) {
-        panel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(4, 0, 0, 0, accent),
-                BorderFactory.createMatteBorder(0, 1, 1, 1, border)));
+        revalidate();
+        repaint();
     }
 
     private void refreshDashboard() {
@@ -1046,6 +832,15 @@ public class FrmFlowdesk extends javax.swing.JFrame {
                 ? orders
                 : orderController.findByStatus(selectedFilter);
 
+        String quickQuery = UiHelper.getFieldValue(txtQuickSearch).toLowerCase(Locale.ROOT);
+        if (!quickQuery.isEmpty()) {
+            visibleOrders = visibleOrders.stream()
+                    .filter(o -> o.getOrderId().toLowerCase(Locale.ROOT).contains(quickQuery)
+                            || o.getCustomerName().toLowerCase(Locale.ROOT).contains(quickQuery)
+                            || o.getItemsSummary().toLowerCase(Locale.ROOT).contains(quickQuery))
+                    .toList();
+        }
+
         DefaultTableModel model = new DefaultTableModel(
                 new Object[]{"Orden", "Cliente", "Producto / Servicio", "Total", "Saldo", "Estado"}, 0) {
             @Override
@@ -1066,61 +861,33 @@ public class FrmFlowdesk extends javax.swing.JFrame {
         tblRecentOrders.setModel(model);
     }
 
-    //GEN-BEGIN:variables
-    private javax.swing.JButton btnLogout;
-    private javax.swing.JButton btnNavCategories;
-    private javax.swing.JButton btnNavCustomers;
-    private javax.swing.JButton btnNavDashboard;
-    private javax.swing.JButton btnNavGenerateReports;
-    private javax.swing.JButton btnNavOrders;
-    private javax.swing.JButton btnNavPayments;
-    private javax.swing.JButton btnNavProducts;
-    private javax.swing.JButton btnNavReports;
-    private javax.swing.JButton btnNavUsers;
-    private javax.swing.JButton btnOpenOrders;
-    private javax.swing.JButton btnQuickCustomer;
-    private javax.swing.JButton btnQuickGenerateReport;
-    private javax.swing.JButton btnQuickOrder;
-    private javax.swing.JButton btnQuickPayment;
-    private javax.swing.JButton btnQuickReport;
-    private javax.swing.JButton btnRefresh;
-    private javax.swing.JButton btnToggleMenu;
-    private javax.swing.JComboBox<String> cmbStatusFilter;
-    private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JLabel lblActionsTitle;
-    private javax.swing.JLabel lblBrand;
-    private javax.swing.JLabel lblBrandSub;
-    private javax.swing.JLabel lblCatalogLine;
-    private javax.swing.JLabel lblDashSubtitle;
-    private javax.swing.JLabel lblDashTitle;
-    private javax.swing.JLabel lblExpenseLine;
-    private javax.swing.JLabel lblIncomeLine;
-    private javax.swing.JLabel lblKpiBilledHint;
-    private javax.swing.JLabel lblKpiBilledTitle;
-    private javax.swing.JLabel lblKpiBilledValue;
-    private javax.swing.JLabel lblKpiCashHint;
-    private javax.swing.JLabel lblKpiCashTitle;
-    private javax.swing.JLabel lblKpiCashValue;
-    private javax.swing.JLabel lblKpiCustomersHint;
-    private javax.swing.JLabel lblKpiCustomersTitle;
-    private javax.swing.JLabel lblKpiCustomersValue;
-    private javax.swing.JLabel lblKpiOrdersHint;
-    private javax.swing.JLabel lblKpiOrdersTitle;
-    private javax.swing.JLabel lblKpiOrdersValue;
-    private javax.swing.JLabel lblNavTitle;
-    private javax.swing.JLabel lblQuickTitle;
-    private javax.swing.JLabel lblRecentTitle;
-    private javax.swing.JLabel lblUserSession;
-    private javax.swing.JLabel lblUsersLine;
-    private javax.swing.JPanel pnlKpiBilled;
-    private javax.swing.JPanel pnlKpiCash;
-    private javax.swing.JPanel pnlKpiCustomers;
-    private javax.swing.JPanel pnlKpiOrders;
-    private javax.swing.JPanel pnlMainArea;
-    private javax.swing.JPanel pnlQuickSummary;
-    private javax.swing.JPanel pnlRecentOrders;
-    private javax.swing.JPanel pnlSidebar;
-    private javax.swing.JPanel pnlTopBar;
-    private javax.swing.JTable tblRecentOrders;
-    //GEN-END:variables
+    private static class RoundedBorder implements Border {
+
+        private final Color color;
+        private final int radius;
+
+        private RoundedBorder(Color color, int radius) {
+            this.color = color;
+            this.radius = radius;
+        }
+
+        @Override
+        public Insets getBorderInsets(Component c) {
+            return new Insets(1, 1, 1, 1);
+        }
+
+        @Override
+        public boolean isBorderOpaque() {
+            return false;
+        }
+
+        @Override
+        public void paintBorder(Component c, Graphics g, int x, int y, int width, int height) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setColor(color);
+            g2.drawRoundRect(x, y, width - 1, height - 1, radius, radius);
+            g2.dispose();
+        }
+    }
 }

@@ -54,19 +54,52 @@ public class FlowdeskMvcTest {
         assertTrue(AuthController.canManageUsers());
         assertTrue(AuthController.canDeleteRecords());
         assertTrue(AuthController.canAccessCash());
+        assertTrue(AuthController.canAccessCustomers());
+        assertTrue(AuthController.canAccessCategories());
+        assertTrue(AuthController.canAccessProducts());
+        assertTrue(AuthController.canAccessOrders());
+        assertTrue(AuthController.canAccessReports());
+        assertTrue(AuthController.canAccessGenerateReports());
+        assertTrue(AuthController.getPermissionsSummary("ADMIN").contains("Acceso total"));
+
+        AuthController.setCurrentUser(new User("U-002", "gerente1", "hash", "MANAGER"));
+        assertFalse(AuthController.canManageUsers());
+        assertTrue(AuthController.canDeleteRecords());
+        assertTrue(AuthController.canAccessCash());
+        assertFalse(AuthController.canAccessCustomers());
+        assertFalse(AuthController.canAccessCategories());
+        assertFalse(AuthController.canAccessProducts());
+        assertFalse(AuthController.canAccessOrders());
+        assertTrue(AuthController.canAccessReports());
+        assertTrue(AuthController.canAccessGenerateReports());
 
         AuthController.setCurrentUser(new User("U-003", "cajero1", "hash", "CASHIER"));
         assertFalse(AuthController.canManageUsers());
         assertFalse(AuthController.canDeleteRecords());
         assertTrue(AuthController.canAccessCash());
+        assertTrue(AuthController.canAccessCustomers());
+        assertFalse(AuthController.canAccessCategories());
+        assertTrue(AuthController.canAccessProducts());
+        assertTrue(AuthController.canAccessOrders());
+        assertFalse(AuthController.canAccessReports());
+        assertTrue(AuthController.canAccessGenerateReports());
 
         AuthController.setCurrentUser(new User("U-004", "empleado1", "hash", "EMPLOYEE"));
         assertFalse(AuthController.canManageUsers());
         assertFalse(AuthController.canDeleteRecords());
         assertFalse(AuthController.canAccessCash());
+        assertTrue(AuthController.canAccessCustomers());
+        assertTrue(AuthController.canAccessCategories());
+        assertTrue(AuthController.canAccessProducts());
+        assertTrue(AuthController.canAccessOrders());
+        assertFalse(AuthController.canAccessReports());
+        assertTrue(AuthController.canAccessGenerateReports());
 
         AuthController.logout();
         assertFalse(AuthController.hasActiveSession());
+        assertFalse(AuthController.canAccessOrders());
+        assertFalse(AuthController.canAccessCash());
+        assertFalse(AuthController.canAccessGenerateReports());
     }
 
     @Test
