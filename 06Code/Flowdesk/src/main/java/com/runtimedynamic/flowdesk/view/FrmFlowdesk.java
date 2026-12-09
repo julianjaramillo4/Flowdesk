@@ -770,6 +770,14 @@ public class FrmFlowdesk extends javax.swing.JFrame {
         return item;
     }
 
+    private JMenuItem createConfigMenuItem(String label, String iconKind, Runnable action) {
+        JMenuItem item = new JMenuItem(label, UiHelper.createActionIcon(iconKind, UiHelper.PRIMARY));
+        item.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        item.setBorder(BorderFactory.createEmptyBorder(7, 12, 7, 16));
+        item.addActionListener(e -> action.run());
+        return item;
+    }
+
     private void openOperationsMenu() {
         JPopupMenu menu = new JPopupMenu();
         if (AuthController.canAccessCustomers()) {
@@ -856,37 +864,33 @@ public class FrmFlowdesk extends javax.swing.JFrame {
             menu.addSeparator();
         }
         boolean dark = UiHelper.isDarkMode();
-        JMenuItem themeItem = new JMenuItem(
+        menu.add(createConfigMenuItem(
                 dark ? "Cambiar a Modo Claro" : "Cambiar a Modo Oscuro",
-                UiHelper.createActionIcon(dark ? "sun" : "moon", UiHelper.PRIMARY));
-        themeItem.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        themeItem.setBorder(BorderFactory.createEmptyBorder(7, 12, 7, 16));
-        themeItem.addActionListener(e -> UiHelper.toggleTheme());
-        menu.add(themeItem);
+                dark ? "sun" : "moon",
+                UiHelper::toggleTheme));
 
-        JMenuItem refreshItem = new JMenuItem(
+        menu.add(createConfigMenuItem(
                 "Sincronizar base de datos",
-                UiHelper.createActionIcon("refresh", UiHelper.PRIMARY));
-        refreshItem.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        refreshItem.setBorder(BorderFactory.createEmptyBorder(7, 12, 7, 16));
-        refreshItem.addActionListener(e -> {
-            MongoConnection.invalidateAllCaches();
-            refreshDashboardAsync();
-        });
-        menu.add(refreshItem);
+                "refresh",
+                () -> {
+                    MongoConnection.invalidateAllCaches();
+                    refreshDashboardAsync();
+                }));
 
-        JMenuItem infoItem = new JMenuItem(
+        menu.add(createConfigMenuItem(
+                "Manual de Usuario (PDF)",
+                "pdf",
+                () -> UiHelper.openUserManual(this)));
+
+        menu.add(createConfigMenuItem(
                 "Acerca de FlowDesk",
-                UiHelper.createActionIcon("preview", UiHelper.PRIMARY));
-        infoItem.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        infoItem.setBorder(BorderFactory.createEmptyBorder(7, 12, 7, 16));
-        infoItem.addActionListener(e -> UiHelper.showInfoDialog(
-                this,
-                "Configuración y Estado del Sistema",
-                "FlowDesk · Imprenta Tumbaco\n"
-                        + "Tema activo: " + (UiHelper.isDarkMode() ? "Modo Oscuro" : "Modo Claro") + "\n"
-                        + "Carpeta de descargas: " + UiHelper.resolveDownloadsDirectory().toAbsolutePath()));
-        menu.add(infoItem);
+                "preview",
+                () -> UiHelper.showInfoDialog(
+                        this,
+                        "Configuración y Estado del Sistema",
+                        "FlowDesk · Imprenta Tumbaco\n"
+                                + "Tema activo: " + (UiHelper.isDarkMode() ? "Modo Oscuro" : "Modo Claro") + "\n"
+                                + "Carpeta de descargas: " + UiHelper.resolveDownloadsDirectory().toAbsolutePath())));
 
         menu.addSeparator();
         JMenuItem logoutItem = new JMenuItem(
@@ -963,7 +967,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
         btnMenuOperations.setToolTipText("Desplegar Clientes, Órdenes de Trabajo y Caja");
         btnMenuCatalog.setToolTipText("Desplegar Productos, Servicios y Categorías");
         btnMenuReports.setToolTipText("Desplegar reportes y exportación PDF");
-        btnMenuConfig.setToolTipText("Usuarios, Modo Oscuro/Claro, Sincronización y Salir");
+        btnMenuConfig.setToolTipText("Usuarios, Modo Oscuro/Claro, Sincronización, Manual de Usuario y Salir");
 
         Color border = new Color(213, 223, 232);
         pnlTopBar.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, border));

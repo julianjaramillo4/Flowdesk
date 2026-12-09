@@ -6,6 +6,7 @@ import java.awt.Color;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Cursor;
+import java.awt.Desktop;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Graphics;
@@ -19,9 +20,12 @@ import java.awt.event.ActionEvent;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 import java.awt.event.KeyEvent;
+import java.io.IOException;
+import java.io.InputStream;
 import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.prefs.Preferences;
 import javax.swing.AbstractAction;
 import javax.swing.AbstractButton;
@@ -44,6 +48,7 @@ import javax.swing.JTextField;
 import javax.swing.JViewport;
 import javax.swing.KeyStroke;
 import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.plaf.basic.BasicButtonUI;
@@ -417,6 +422,66 @@ public class UiHelper {
 
     public static void showInfoDialog(Component parent, String title, String message) {
         FrmAlertDialog.showAlert(parent, title, message, FrmAlertDialog.TYPE_INFO);
+    }
+
+    /**
+     * Extracts the bundled User Manual PDF to a temporary file and opens it
+     * with the system's default PDF viewer.
+     */
+    public static void openUserManual(Component parent) {
+        Thread worker = new Thread(() -> {
+            try {
+                Path pdfToOpen = resolveUserManualTempFile();
+                if (pdfToOpen == null || !Files.isRegularFile(pdfToOpen)) {
+                    SwingUtilities.invokeLater(() -> FrmAlertDialog.showAlert(
+                            parent,
+                            "Manual de Usuario",
+                            "No se encontró el archivo User_Manual_FlowDesk.pdf.",
+                            FrmAlertDialog.TYPE_ERROR));
+                    return;
+                }
+                if (!Desktop.isDesktopSupported() || !Desktop.getDesktop().isSupported(Desktop.Action.OPEN)) {
+                    Path fallbackPath = pdfToOpen.toAbsolutePath();
+                    SwingUtilities.invokeLater(() -> showWarningDialog(
+                            parent,
+                            "Manual de Usuario",
+                            "El sistema no permite abrir el visor PDF automáticamente.\nUbicación del manual:\n" + fallbackPath));
+                    return;
+                }
+                Desktop.getDesktop().open(pdfToOpen.toFile());
+            } catch (Exception ex) {
+                SwingUtilities.invokeLater(() -> FrmAlertDialog.showAlert(
+                        parent,
+                        "Error al abrir el Manual",
+                        "No se pudo abrir el Manual de Usuario en PDF: " + ex.getMessage(),
+                        FrmAlertDialog.TYPE_ERROR));
+            }
+        }, "flowdesk-open-manual");
+        worker.setDaemon(true);
+        worker.start();
+    }
+
+    private static Path resolveUserManualTempFile() throws IOException {
+        try (InputStream in = UiHelper.class.getResourceAsStream("/User_manual/User_Manual_FlowDesk.pdf")) {
+            if (in != null) {
+                Path tempPdf = Files.createTempFile("User_Manual_FlowDesk_", ".pdf");
+                tempPdf.toFile().deleteOnExit();
+                Files.copy(in, tempPdf, StandardCopyOption.REPLACE_EXISTING);
+                return tempPdf;
+            }
+        }
+        Path[] fallbackCandidates = {
+            Path.of("src", "main", "resources", "User_manual", "User_Manual_FlowDesk.pdf"),
+            Path.of("06Code", "Flowdesk", "src", "main", "resources", "User_manual", "User_Manual_FlowDesk.pdf"),
+            Path.of("..", "..", "07Other", "User_Manual_FlowDesk.pdf"),
+            Path.of("07Other", "User_Manual_FlowDesk.pdf")
+        };
+        for (Path candidate : fallbackCandidates) {
+            if (Files.isRegularFile(candidate)) {
+                return candidate;
+            }
+        }
+        return null;
     }
 
     public static void showWarningDialog(Component parent, String title, String message) {
