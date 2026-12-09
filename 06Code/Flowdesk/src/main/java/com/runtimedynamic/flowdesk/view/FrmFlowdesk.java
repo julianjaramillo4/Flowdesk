@@ -44,6 +44,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
     private final CatalogController catalogController = new CatalogController();
     private final UserController userController = new UserController();
     private volatile boolean refreshing = false;
+    private JButton btnMenuLogout;
     private double widgetBilled = 0.0;
     private double widgetCollected = 0.0;
     private double widgetIncome = 0.0;
@@ -962,6 +963,13 @@ public class FrmFlowdesk extends javax.swing.JFrame {
         UiHelper.styleTopNavButton(btnMenuCatalog, "products", false, false, true);
         UiHelper.styleTopNavButton(btnMenuReports, "reports", false, false, true);
         UiHelper.styleTopNavButton(btnMenuConfig, "config", false, false, true);
+
+        btnMenuLogout = new JButton("Cerrar sesión");
+        UiHelper.styleTopNavButton(btnMenuLogout, "logout", false, true);
+        btnMenuLogout.setToolTipText("Cerrar la sesión actual y volver al inicio de sesión");
+        btnMenuLogout.addActionListener(e -> doLogout());
+        pnlNavBar.add(btnMenuLogout);
+        pnlNavBar.revalidate();
 
         btnMenuHome.setToolTipText("Volver y actualizar el resumen general");
         btnMenuOperations.setToolTipText("Desplegar Clientes, Órdenes de Trabajo y Caja");

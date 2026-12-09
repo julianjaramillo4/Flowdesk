@@ -13,7 +13,7 @@ public class FrmLogin extends javax.swing.JFrame {
         UiHelper.setWindowIcon(this);
         UiHelper.setLogo(lblLogo, 200, 150);
         UiHelper.setPlaceholder(txtUser, "Ej: admin, cajero1, empleado1", "Ingrese su nombre de usuario");
-        UiHelper.configurePasswordDots(pwdPassword);
+        UiHelper.installPasswordToggle(pwdPassword);
         pwdPassword.setToolTipText("Ingrese su contraseña de acceso");
         UiHelper.styleActionButtons(btnLogin, btnCreateUser, btnCancel);
         btnLogin.setToolTipText("Iniciar sesión detectando su perfil automáticamente");

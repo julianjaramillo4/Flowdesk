@@ -2,6 +2,7 @@ package com.runtimedynamic.flowdesk.utils;
 
 import com.runtimedynamic.flowdesk.view.FrmAlertDialog;
 import java.awt.BasicStroke;
+import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Container;
@@ -13,6 +14,7 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.GraphicsEnvironment;
 import java.awt.Image;
+import java.awt.Insets;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.Window;
@@ -288,6 +290,38 @@ public class UiHelper {
         }
     }
 
+    public static void installPasswordToggle(JPasswordField field) {
+        if (field == null) {
+            return;
+        }
+        field.setEchoChar(PASSWORD_DOT);
+        field.setLayout(new BorderLayout());
+        Insets currentMargin = field.getMargin();
+        int top = currentMargin != null ? currentMargin.top : 2;
+        int left = currentMargin != null ? currentMargin.left : 6;
+        int bottom = currentMargin != null ? currentMargin.bottom : 2;
+        int right = Math.max(currentMargin != null ? currentMargin.right : 0, 34);
+        field.setMargin(new Insets(top, left, bottom, right));
+
+        JButton btnTogglePassword = new JButton();
+        btnTogglePassword.setPreferredSize(new Dimension(32, 24));
+        btnTogglePassword.setOpaque(false);
+        btnTogglePassword.setContentAreaFilled(false);
+        btnTogglePassword.setBorderPainted(false);
+        btnTogglePassword.setFocusPainted(false);
+        btnTogglePassword.setFocusable(false);
+        btnTogglePassword.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        btnTogglePassword.setIcon(createActionIcon("preview", PRIMARY));
+        btnTogglePassword.setToolTipText("Mostrar contraseña");
+        btnTogglePassword.addActionListener(e -> {
+            boolean hidden = field.getEchoChar() != (char) 0;
+            field.setEchoChar(hidden ? (char) 0 : PASSWORD_DOT);
+            btnTogglePassword.setIcon(createActionIcon(hidden ? "preview-off" : "preview", hidden ? CYAN : PRIMARY));
+            btnTogglePassword.setToolTipText(hidden ? "Ocultar contraseña" : "Mostrar contraseña");
+        });
+        field.add(btnTogglePassword, BorderLayout.EAST);
+    }
+
     public static void makeReadOnlyId(JTextField field) {
         field.setEditable(false);
         field.setFocusable(false);
@@ -424,10 +458,6 @@ public class UiHelper {
         FrmAlertDialog.showAlert(parent, title, message, FrmAlertDialog.TYPE_INFO);
     }
 
-    /**
-     * Extracts the bundled User Manual PDF to a temporary file and opens it
-     * with the system's default PDF viewer.
-     */
     public static void openUserManual(Component parent) {
         Thread worker = new Thread(() -> {
             try {
@@ -691,6 +721,12 @@ public class UiHelper {
                         g2.drawArc(x + 1, y + 3, 12, 8, 0, 180);
                         g2.drawArc(x + 1, y + 3, 12, 8, 180, 180);
                         g2.drawOval(x + 5, y + 5, 4, 4);
+                    }
+                    case "preview-off" -> {
+                        g2.drawArc(x + 1, y + 3, 12, 8, 0, 180);
+                        g2.drawArc(x + 1, y + 3, 12, 8, 180, 180);
+                        g2.drawOval(x + 5, y + 5, 4, 4);
+                        g2.drawLine(x + 2, y + 12, x + 12, y + 2);
                     }
                     case "pdf" -> {
                         g2.drawRoundRect(x + 2, y + 1, 9, 12, 2, 2);
