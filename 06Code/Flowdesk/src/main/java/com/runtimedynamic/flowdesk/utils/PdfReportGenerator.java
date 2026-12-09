@@ -168,11 +168,14 @@ public final class PdfReportGenerator {
         } else {
             for (int i = 0; i < details.size(); i++) {
                 OrderDetail d = details.get(i);
+                String extraDetail = (d.getDescription() != null && !d.getDescription().isBlank())
+                        ? d.getDescription()
+                        : "Orden " + safe(order.getOrderId());
                 rows.add(List.of(
                         String.format("%03d", i + 1),
                         String.valueOf(d.getQuantity()),
                         safe(d.getItemName()),
-                        "Orden " + safe(order.getOrderId()),
+                        extraDetail,
                         money(d.getUnitPrice()),
                         "0.00",
                         money(d.calculateSubtotal())));

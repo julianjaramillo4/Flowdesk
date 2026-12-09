@@ -127,6 +127,7 @@ public class OrderDAO implements IGenericDAO<WorkOrder> {
         List<Document> details = new ArrayList<>();
         for (OrderDetail detail : o.getDetails()) {
             details.add(new Document("itemName", detail.getItemName())
+                    .append("description", detail.getDescription())
                     .append("quantity", detail.getQuantity())
                     .append("unitPrice", detail.getUnitPrice())
                     .append("subtotal", detail.calculateSubtotal()));
@@ -170,10 +171,11 @@ public class OrderDAO implements IGenericDAO<WorkOrder> {
             for (Object obj : rawDetails) {
                 if (obj instanceof Document dDoc) {
                     String dName = safe(dDoc.getString("itemName"));
+                    String dDesc = safe(dDoc.getString("description"));
                     int dQty = dDoc.getInteger("quantity", 1);
                     double dPrice = MongoConnection.extractDouble(dDoc, "unitPrice");
                     if (!dName.isEmpty()) {
-                        details.add(new OrderDetail(dName, dQty, dPrice));
+                        details.add(new OrderDetail(dName, dDesc, dQty, dPrice));
                     }
                 }
             }

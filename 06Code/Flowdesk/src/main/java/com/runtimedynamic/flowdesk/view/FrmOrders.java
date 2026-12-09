@@ -8,32 +8,63 @@ import com.runtimedynamic.flowdesk.controller.CustomerController;
 import com.runtimedynamic.flowdesk.controller.OrderController;
 import com.runtimedynamic.flowdesk.model.CatalogItem;
 import com.runtimedynamic.flowdesk.model.Customer;
+import com.runtimedynamic.flowdesk.model.OrderDetail;
 import com.runtimedynamic.flowdesk.model.WorkOrder;
 import com.runtimedynamic.flowdesk.utils.DisplayLabels;
 import com.runtimedynamic.flowdesk.utils.MoneyUtils;
 import com.runtimedynamic.flowdesk.utils.PdfReportGenerator;
 import com.runtimedynamic.flowdesk.utils.TableStyle;
 import com.runtimedynamic.flowdesk.utils.UiHelper;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import javax.swing.BorderFactory;
+import javax.swing.GroupLayout;
+import javax.swing.JButton;
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 
 public class FrmOrders extends javax.swing.JFrame {
 
+    private static final String CUSTOM_ITEM_OPTION = "Otro (Personalizado)";
+
     private final OrderController controller = new OrderController();
     private final CustomerController customerController = new CustomerController();
     private final CatalogController catalogController = new CatalogController();
+    private final List<OrderDetail> orderDetails = new ArrayList<>();
     private boolean rowSelected = false;
+    private boolean customModeActive = false;
+    private JPanel pnlCustomItem;
+    private JTextField txtCustomName;
+    private JTextField txtCustomDescription;
+    private JPanel pnlOrderDetails;
+    private JButton btnAddDetail;
+    private JButton btnRemoveDetail;
+    private JLabel lblDetailsSummary;
+    private JTable tblDetails;
 
     public FrmOrders() {
         initComponents();
+        initMultiItemSection();
         UiHelper.setWindowIcon(this);
         UiHelper.enableEscapeToClose(this);
         UiHelper.maximizeModuleWindow(this);
         TableStyle.apply(tblData);
-        UiHelper.styleActionButtons(btnCalendarOrderDate, btnSave, btnUpdate, btnDelete, btnClear, btnFinalConsumer, btnClose, btnSearch, btnShowAll, btnVoucher, btnExportPdf);
+        TableStyle.apply(tblDetails);
+        UiHelper.styleActionButtons(btnCalendarOrderDate, btnAddDetail, btnRemoveDetail, btnSave, btnUpdate, btnDelete, btnClear, btnFinalConsumer, btnClose, btnSearch, btnShowAll, btnVoucher, btnExportPdf);
         btnVoucher.setToolTipText("Vista previa y PDF individual de la orden seleccionada");
         btnExportPdf.setToolTipText("Vista previa y PDF del listado actual de órdenes");
         btnClose.setToolTipText("Cerrar ventana (Esc)");
@@ -47,11 +78,14 @@ public class FrmOrders extends javax.swing.JFrame {
         UiHelper.setPlaceholder(txtUnitPrice, "Ej: 15.00", "Precio unitario en dólares");
         UiHelper.setPlaceholder(txtBalance, "Ej: 15.00 (opcional)", "Saldo pendiente (si se deja vacío toma el total)");
         UiHelper.setPlaceholder(txtOrderDate, "AAAA-MM-DD", "Use el botón Calendario o AAAA-MM-DD");
+        UiHelper.setPlaceholder(txtCustomName, "Ej: Diseño de logotipo", "Nombre del producto o servicio personalizado");
+        UiHelper.setPlaceholder(txtCustomDescription, "Ej: Arte final + 2 cambios", "Descripción o detalle adicional");
         cmbItem.addActionListener(e -> applySelectedItemPrice());
         UiHelper.attachChangeListener(this::applySelectedItemPrice, txtQuantity);
-        UiHelper.attachChangeListener(this::updateButtonStates, txtQuantity, txtUnitPrice, txtBalance, txtOrderDate);
+        UiHelper.attachChangeListener(this::updateButtonStates, txtQuantity, txtUnitPrice, txtBalance, txtOrderDate, txtCustomName, txtCustomDescription);
         loadCombos();
         loadTable();
+        refreshDetailsTable();
         txtOrderId.setText(controller.nextId());
         UiHelper.setFieldValue(txtOrderDate, LocalDate.now().toString());
         applySelectedItemPrice();
@@ -503,15 +537,15 @@ public class FrmOrders extends javax.swing.JFrame {
 
     private void btnSaveActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSaveActionPerformed
         try {
-            controller.create(
+            List<OrderDetail> detailsToSave = resolveDetailsForSubmit();
+            controller.createWithDetails(
                     txtOrderId.getText(),
                     String.valueOf(cmbCustomer.getSelectedItem()),
-                    String.valueOf(cmbItem.getSelectedItem()),
-                    UiHelper.getFieldValue(txtQuantity),
-                    UiHelper.getFieldValue(txtUnitPrice),
+                    detailsToSave,
                     UiHelper.getFieldValue(txtBalance),
                     String.valueOf(cmbStatus.getSelectedItem()),
-                    UiHelper.getFieldValue(txtOrderDate));
+                    UiHelper.getFieldValue(txtOrderDate),
+                    "Efectivo");
             clearForm();
             loadTable();
             UiHelper.showSuccess(lblStatus, "Orden de trabajo guardada correctamente.");
@@ -522,15 +556,15 @@ public class FrmOrders extends javax.swing.JFrame {
 
     private void btnUpdateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUpdateActionPerformed
         try {
-            controller.update(
+            List<OrderDetail> detailsToSave = resolveDetailsForSubmit();
+            controller.updateWithDetails(
                     txtOrderId.getText(),
                     String.valueOf(cmbCustomer.getSelectedItem()),
-                    String.valueOf(cmbItem.getSelectedItem()),
-                    UiHelper.getFieldValue(txtQuantity),
-                    UiHelper.getFieldValue(txtUnitPrice),
+                    detailsToSave,
                     UiHelper.getFieldValue(txtBalance),
                     String.valueOf(cmbStatus.getSelectedItem()),
-                    UiHelper.getFieldValue(txtOrderDate));
+                    UiHelper.getFieldValue(txtOrderDate),
+                    false);
             clearForm();
             loadTable();
             UiHelper.showSuccess(lblStatus, "Orden de trabajo actualizada correctamente.");
@@ -542,12 +576,11 @@ public class FrmOrders extends javax.swing.JFrame {
                         ex.getMessage() + "\n¿Desea autorizar entrega a crédito manteniendo el saldo en Cuentas por Cobrar?",
                         "Autorizar crédito")) {
                     try {
-                        controller.update(
+                        List<OrderDetail> detailsToSave = resolveDetailsForSubmit();
+                        controller.updateWithDetails(
                                 txtOrderId.getText(),
                                 String.valueOf(cmbCustomer.getSelectedItem()),
-                                String.valueOf(cmbItem.getSelectedItem()),
-                                UiHelper.getFieldValue(txtQuantity),
-                                UiHelper.getFieldValue(txtUnitPrice),
+                                detailsToSave,
                                 UiHelper.getFieldValue(txtBalance),
                                 String.valueOf(cmbStatus.getSelectedItem()),
                                 UiHelper.getFieldValue(txtOrderDate),
@@ -679,15 +712,36 @@ public class FrmOrders extends javax.swing.JFrame {
         int row = tblData.getSelectedRow();
         if (row >= 0) {
             rowSelected = true;
-            txtOrderId.setText(String.valueOf(tblData.getValueAt(row, 0)));
+            String orderId = String.valueOf(tblData.getValueAt(row, 0));
+            txtOrderId.setText(orderId);
             cmbCustomer.setSelectedItem(String.valueOf(tblData.getValueAt(row, 1)));
-            cmbItem.setSelectedItem(String.valueOf(tblData.getValueAt(row, 2)));
-            UiHelper.setFieldValue(txtQuantity, String.valueOf(tblData.getValueAt(row, 3)));
-            UiHelper.setFieldValue(txtUnitPrice, String.valueOf(tblData.getValueAt(row, 4)).replace("$", ""));
+            WorkOrder selectedOrder = controller.findById(orderId);
+            orderDetails.clear();
+            if (selectedOrder != null && !selectedOrder.getDetails().isEmpty()) {
+                orderDetails.addAll(selectedOrder.getDetails());
+            } else {
+                String fallbackName = String.valueOf(tblData.getValueAt(row, 2));
+                int fallbackQty = Integer.parseInt(String.valueOf(tblData.getValueAt(row, 3)));
+                double fallbackPrice = Double.parseDouble(String.valueOf(tblData.getValueAt(row, 4)).replace("$", ""));
+                orderDetails.add(new OrderDetail(fallbackName, fallbackQty, fallbackPrice));
+            }
+            refreshDetailsTable();
+            if (orderDetails.size() == 1) {
+                OrderDetail single = orderDetails.get(0);
+                selectItemInCombo(single);
+                UiHelper.setFieldValue(txtQuantity, String.valueOf(single.getQuantity()));
+                UiHelper.setFieldValue(txtUnitPrice, String.format(Locale.US, "%.2f", single.getUnitPrice()));
+            } else {
+                UiHelper.clearField(txtQuantity);
+                UiHelper.clearField(txtUnitPrice);
+                UiHelper.clearField(txtCustomName);
+                UiHelper.clearField(txtCustomDescription);
+                pnlCustomItem.setVisible(false);
+            }
             UiHelper.setFieldValue(txtBalance, String.valueOf(tblData.getValueAt(row, 6)).replace("$", ""));
             cmbStatus.setSelectedItem(String.valueOf(tblData.getValueAt(row, 7)));
             UiHelper.setFieldValue(txtOrderDate, String.valueOf(tblData.getValueAt(row, 8)));
-            UiHelper.showInfoStatus(lblStatus, "Orden " + txtOrderId.getText() + " seleccionada.");
+            UiHelper.showInfoStatus(lblStatus, "Orden " + txtOrderId.getText() + " seleccionada (" + orderDetails.size() + " ítem(s)).");
             updateButtonStates();
         }
     }//GEN-LAST:event_tblDataMouseClicked
@@ -699,8 +753,236 @@ public class FrmOrders extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_btnCalendarOrderDateActionPerformed
 
+    private void initMultiItemSection() {
+        pnlCustomItem = new JPanel(new GridBagLayout());
+        pnlCustomItem.setBackground(Color.WHITE);
+        pnlCustomItem.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(224, 232, 240)),
+                BorderFactory.createEmptyBorder(8, 14, 8, 14)));
+        JLabel lblCustomName = new JLabel("Nombre personalizado:");
+        lblCustomName.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        txtCustomName = new JTextField();
+        JLabel lblCustomDesc = new JLabel("Descripción:");
+        lblCustomDesc.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        txtCustomDescription = new JTextField();
+
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(2, 4, 2, 8);
+        gbc.anchor = GridBagConstraints.WEST;
+        gbc.gridy = 0;
+        gbc.gridx = 0;
+        pnlCustomItem.add(lblCustomName, gbc);
+
+        gbc.gridx = 1;
+        gbc.weightx = 0.42;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        txtCustomName.setPreferredSize(new Dimension(180, 28));
+        pnlCustomItem.add(txtCustomName, gbc);
+
+        gbc.gridx = 2;
+        gbc.weightx = 0;
+        gbc.fill = GridBagConstraints.NONE;
+        pnlCustomItem.add(lblCustomDesc, gbc);
+
+        gbc.gridx = 3;
+        gbc.weightx = 0.58;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.insets = new Insets(2, 4, 2, 0);
+        txtCustomDescription.setPreferredSize(new Dimension(220, 28));
+        pnlCustomItem.add(txtCustomDescription, gbc);
+        pnlCustomItem.setVisible(false);
+
+        pnlOrderDetails = new JPanel(new BorderLayout(0, 6));
+        pnlOrderDetails.setBackground(Color.WHITE);
+        pnlOrderDetails.setBorder(BorderFactory.createEmptyBorder(8, 14, 8, 14));
+
+        JPanel pnlDetailsBar = new JPanel(new BorderLayout(8, 0));
+        pnlDetailsBar.setOpaque(false);
+        JPanel pnlDetailsActions = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        pnlDetailsActions.setOpaque(false);
+
+        btnAddDetail = new JButton("+ Agregar a la orden");
+        btnAddDetail.setBackground(UiHelper.PRIMARY);
+        btnAddDetail.setForeground(Color.WHITE);
+        btnAddDetail.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        btnAddDetail.setToolTipText("Agregar el producto, servicio o ítem personalizado actual a esta orden");
+        btnAddDetail.addActionListener(e -> addDetailToOrder());
+
+        btnRemoveDetail = new JButton("Quitar ítem");
+        btnRemoveDetail.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        btnRemoveDetail.setToolTipText("Quitar la fila seleccionada del detalle de esta orden");
+        btnRemoveDetail.addActionListener(e -> removeSelectedDetail());
+
+        pnlDetailsActions.add(btnAddDetail);
+        pnlDetailsActions.add(btnRemoveDetail);
+
+        lblDetailsSummary = new JLabel("Ítems en la orden: 0 · Total: $0.00");
+        lblDetailsSummary.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        lblDetailsSummary.setForeground(UiHelper.PRIMARY);
+
+        pnlDetailsBar.add(pnlDetailsActions, BorderLayout.WEST);
+        pnlDetailsBar.add(lblDetailsSummary, BorderLayout.EAST);
+
+        tblDetails = new JTable();
+        tblDetails.getSelectionModel().addListSelectionListener(e -> updateButtonStates());
+        JScrollPane detailsScroll = new JScrollPane(tblDetails);
+        detailsScroll.setPreferredSize(new Dimension(400, 96));
+
+        pnlOrderDetails.add(pnlDetailsBar, BorderLayout.NORTH);
+        pnlOrderDetails.add(detailsScroll, BorderLayout.CENTER);
+
+        getContentPane().removeAll();
+        GroupLayout layout = new GroupLayout(getContentPane());
+        getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(
+                layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+                        .addComponent(pnlHeader, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(pnlCmyk, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addGroup(layout.createSequentialGroup()
+                                .addGap(14, 14, 14)
+                                .addGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+                                        .addComponent(pnlData, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                        .addComponent(pnlCustomItem, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                        .addComponent(pnlOrderDetails, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                        .addComponent(pnlButtons, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                        .addComponent(pnlSearch, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                        .addComponent(jScrollPane1, GroupLayout.DEFAULT_SIZE, 920, Short.MAX_VALUE))
+                                .addGap(14, 14, 14)));
+        layout.setVerticalGroup(
+                layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+                        .addGroup(layout.createSequentialGroup()
+                                .addComponent(pnlHeader, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
+                                .addGap(0, 0, 0)
+                                .addComponent(pnlCmyk, GroupLayout.PREFERRED_SIZE, 6, GroupLayout.PREFERRED_SIZE)
+                                .addGap(8, 8, 8)
+                                .addComponent(pnlData, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
+                                .addGap(4, 4, 4)
+                                .addComponent(pnlCustomItem, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
+                                .addGap(6, 6, 6)
+                                .addComponent(pnlOrderDetails, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
+                                .addGap(6, 6, 6)
+                                .addComponent(pnlButtons, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
+                                .addGap(6, 6, 6)
+                                .addComponent(pnlSearch, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
+                                .addGap(6, 6, 6)
+                                .addComponent(jScrollPane1, GroupLayout.DEFAULT_SIZE, 180, Short.MAX_VALUE)
+                                .addGap(10, 10, 10)));
+    }
+
+    private boolean isCustomItemSelected() {
+        return CUSTOM_ITEM_OPTION.equals(cmbItem.getSelectedItem());
+    }
+
+    private void selectItemInCombo(OrderDetail detail) {
+        for (int i = 0; i < cmbItem.getItemCount(); i++) {
+            String entry = cmbItem.getItemAt(i);
+            if (entry != null && entry.equalsIgnoreCase(detail.getItemName())) {
+                cmbItem.setSelectedIndex(i);
+                pnlCustomItem.setVisible(false);
+                customModeActive = false;
+                return;
+            }
+        }
+        cmbItem.setSelectedItem(CUSTOM_ITEM_OPTION);
+        customModeActive = true;
+        pnlCustomItem.setVisible(true);
+        UiHelper.setFieldValue(txtCustomName, detail.getItemName());
+        UiHelper.setFieldValue(txtCustomDescription, detail.getDescription());
+    }
+
+    private void addDetailToOrder() {
+        try {
+            OrderDetail detail = buildCurrentInputDetail();
+            orderDetails.add(detail);
+            refreshDetailsTable();
+            UiHelper.clearField(txtQuantity);
+            UiHelper.clearField(txtUnitPrice);
+            UiHelper.clearField(txtCustomName);
+            UiHelper.clearField(txtCustomDescription);
+            double orderTotal = controller.calculateDetailsTotal(orderDetails);
+            UiHelper.showSuccess(lblStatus, String.format(Locale.US, "Ítem agregado (%d en la orden · Total: $%.2f).", orderDetails.size(), orderTotal));
+            updateButtonStates();
+        } catch (IllegalArgumentException ex) {
+            UiHelper.showError(this, lblStatus, ex.getMessage());
+        }
+    }
+
+    private void removeSelectedDetail() {
+        int selected = tblDetails.getSelectedRow();
+        if (selected >= 0 && selected < orderDetails.size()) {
+            orderDetails.remove(selected);
+            refreshDetailsTable();
+            updateButtonStates();
+            double orderTotal = controller.calculateDetailsTotal(orderDetails);
+            UiHelper.showInfoStatus(lblStatus, String.format(Locale.US, "Ítem eliminado (%d en la orden · Total: $%.2f).", orderDetails.size(), orderTotal));
+        }
+    }
+
+    private OrderDetail buildCurrentInputDetail() {
+        String itemName = isCustomItemSelected()
+                ? UiHelper.getFieldValue(txtCustomName)
+                : String.valueOf(cmbItem.getSelectedItem());
+        String description = isCustomItemSelected()
+                ? UiHelper.getFieldValue(txtCustomDescription)
+                : "";
+        return controller.buildOrderDetail(
+                itemName,
+                description,
+                UiHelper.getFieldValue(txtQuantity),
+                UiHelper.getFieldValue(txtUnitPrice));
+    }
+
+    private List<OrderDetail> resolveDetailsForSubmit() {
+        if (!orderDetails.isEmpty()) {
+            return new ArrayList<>(orderDetails);
+        }
+        return List.of(buildCurrentInputDetail());
+    }
+
+    private void refreshDetailsTable() {
+        DefaultTableModel model = new DefaultTableModel(
+                new Object[]{"Producto / Servicio", "Descripción", "Cant.", "P. Unit.", "Subtotal"}, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+        for (OrderDetail detail : orderDetails) {
+            model.addRow(new Object[]{
+                detail.getItemName(),
+                detail.getDescription().isEmpty() ? "-" : detail.getDescription(),
+                detail.getQuantity(),
+                String.format(Locale.US, "$%.2f", detail.getUnitPrice()),
+                String.format(Locale.US, "$%.2f", detail.calculateSubtotal())
+            });
+        }
+        tblDetails.setModel(model);
+        double orderTotal = controller.calculateDetailsTotal(orderDetails);
+        lblDetailsSummary.setText(String.format(Locale.US, "Ítems en la orden: %d · Total: $%.2f", orderDetails.size(), orderTotal));
+    }
+
     private void applySelectedItemPrice() {
-        if (rowSelected || cmbItem.getSelectedItem() == null) {
+        if (cmbItem.getSelectedItem() == null) {
+            return;
+        }
+        if (isCustomItemSelected()) {
+            boolean wasCustom = customModeActive;
+            customModeActive = true;
+            pnlCustomItem.setVisible(true);
+            if (!wasCustom && !rowSelected) {
+                UiHelper.clearField(txtUnitPrice);
+                txtCustomName.requestFocus();
+            }
+            getContentPane().revalidate();
+            getContentPane().repaint();
+            updateButtonStates();
+            return;
+        }
+        customModeActive = false;
+        pnlCustomItem.setVisible(false);
+        getContentPane().revalidate();
+        getContentPane().repaint();
+        if (rowSelected) {
             return;
         }
         String itemName = String.valueOf(cmbItem.getSelectedItem());
@@ -726,13 +1008,22 @@ public class FrmOrders extends javax.swing.JFrame {
         }
     }
 
+    private boolean hasValidCurrentItemInput() {
+        boolean hasItemName = isCustomItemSelected()
+                ? !UiHelper.getFieldValue(txtCustomName).isEmpty()
+                : cmbItem.getSelectedItem() != null;
+        return hasItemName
+                && !UiHelper.getFieldValue(txtQuantity).isEmpty()
+                && !UiHelper.getFieldValue(txtUnitPrice).isEmpty();
+    }
+
     private void updateButtonStates() {
-        boolean hasRequired = !UiHelper.getFieldValue(txtQuantity).isEmpty()
-                && !UiHelper.getFieldValue(txtUnitPrice).isEmpty()
-                && cmbCustomer.getSelectedItem() != null
-                && cmbItem.getSelectedItem() != null;
-        btnSave.setEnabled(!rowSelected && hasRequired);
-        btnUpdate.setEnabled(rowSelected && hasRequired);
+        boolean hasCurrentItem = hasValidCurrentItemInput();
+        boolean canSubmit = cmbCustomer.getSelectedItem() != null && (!orderDetails.isEmpty() || hasCurrentItem);
+        btnAddDetail.setEnabled(hasCurrentItem);
+        btnRemoveDetail.setEnabled(tblDetails.getSelectedRow() >= 0);
+        btnSave.setEnabled(!rowSelected && canSubmit);
+        btnUpdate.setEnabled(rowSelected && canSubmit);
         btnDelete.setEnabled(rowSelected && AuthController.canDeleteRecords());
         btnVoucher.setEnabled(rowSelected);
     }
@@ -747,19 +1038,29 @@ public class FrmOrders extends javax.swing.JFrame {
         for (CatalogItem item : catalogController.findAll()) {
             cmbItem.addItem(item.getName());
         }
+        cmbItem.addItem(CUSTOM_ITEM_OPTION);
     }
 
     private void clearForm() {
         rowSelected = false;
+        customModeActive = false;
+        orderDetails.clear();
         tblData.clearSelection();
         txtOrderId.setText(controller.nextId());
         UiHelper.clearField(txtQuantity);
         UiHelper.clearField(txtUnitPrice);
         UiHelper.clearField(txtBalance);
+        UiHelper.clearField(txtCustomName);
+        UiHelper.clearField(txtCustomDescription);
         UiHelper.setFieldValue(txtOrderDate, LocalDate.now().toString());
+        if (cmbItem.getItemCount() > 0) {
+            cmbItem.setSelectedIndex(0);
+        }
         cmbStatus.setSelectedIndex(0);
+        pnlCustomItem.setVisible(false);
+        refreshDetailsTable();
         applySelectedItemPrice();
-        UiHelper.showInfoStatus(lblStatus, "Seleccione cliente, producto/servicio y cantidad para crear una orden.");
+        UiHelper.showInfoStatus(lblStatus, "Agregue uno o varios productos/servicios (o 'Otro (Personalizado)') para crear la orden.");
         updateButtonStates();
     }
 

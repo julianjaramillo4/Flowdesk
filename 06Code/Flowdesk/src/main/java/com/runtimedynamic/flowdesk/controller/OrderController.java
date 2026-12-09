@@ -33,6 +33,27 @@ public class OrderController {
         persistNewOrderWithInitialAdvance(order, "CASH");
     }
 
+    public OrderDetail buildOrderDetail(String itemName, String description, String qtyText, String unitPriceText) {
+        String cleanName = Validation.requireText(itemName, "Producto / Servicio");
+        String cleanDesc = description == null ? "" : description.trim();
+        int quantity = Validation.requirePositiveInt(qtyText, "Cantidad");
+        double unitPrice = MoneyUtils.round(Validation.requirePositiveDouble(unitPriceText, "Precio unitario"));
+        return new OrderDetail(cleanName, cleanDesc, quantity, unitPrice);
+    }
+
+    public double calculateDetailsTotal(List<OrderDetail> details) {
+        if (details == null || details.isEmpty()) {
+            return 0.0;
+        }
+        double total = 0.0;
+        for (OrderDetail detail : details) {
+            if (detail != null) {
+                total = MoneyUtils.add(total, detail.calculateSubtotal());
+            }
+        }
+        return total;
+    }
+
     public void createWithDetails(
             String orderId,
             String customerName,
@@ -41,6 +62,33 @@ public class OrderController {
             String statusLabel,
             String dateText,
             String paymentMethodLabel) {
+        WorkOrder order = buildOrderFromDetails(orderId, customerName, details, balanceText, statusLabel, dateText, false);
+        String methodCode = DisplayLabels.paymentMethodToCode(paymentMethodLabel == null ? "Efectivo" : paymentMethodLabel);
+        persistNewOrderWithInitialAdvance(order, methodCode);
+    }
+
+    public void updateWithDetails(
+            String orderId,
+            String customerName,
+            List<OrderDetail> details,
+            String balanceText,
+            String statusLabel,
+            String dateText,
+            boolean allowCreditDelivery) {
+        String id = Validation.requireText(orderId, "ID de orden");
+        WorkOrder existing = dao.findById(id);
+        WorkOrder updated = buildOrderFromDetails(id, customerName, details, balanceText, statusLabel, dateText, allowCreditDelivery);
+        applyUpdateWithPaymentSync(existing, updated);
+    }
+
+    private WorkOrder buildOrderFromDetails(
+            String orderId,
+            String customerName,
+            List<OrderDetail> details,
+            String balanceText,
+            String statusLabel,
+            String dateText,
+            boolean allowCreditDelivery) {
         if (details == null || details.isEmpty()) {
             throw new IllegalArgumentException("Agregue al menos un producto o servicio a la orden.");
         }
@@ -48,6 +96,7 @@ public class OrderController {
         String customer = Validation.requireText(customerName, "Cliente");
         double total = 0.0;
         int totalQty = 0;
+        List<OrderDetail> cleanDetails = new ArrayList<>();
         for (OrderDetail detail : details) {
             if (detail == null || detail.getItemName() == null || detail.getItemName().isBlank()) {
                 throw new IllegalArgumentException("Cada detalle debe tener un producto o servicio válido.");
@@ -55,6 +104,7 @@ public class OrderController {
             if (detail.getQuantity() <= 0 || detail.getUnitPrice() <= 0) {
                 throw new IllegalArgumentException("Cantidad y precio unitario deben ser mayores a cero.");
             }
+            cleanDetails.add(new OrderDetail(detail.getItemName(), detail.getDescription(), detail.getQuantity(), detail.getUnitPrice()));
             total = MoneyUtils.add(total, detail.calculateSubtotal());
             totalQty += detail.getQuantity();
         }
@@ -65,18 +115,43 @@ public class OrderController {
             throw new IllegalArgumentException("El saldo pendiente ($" + String.format("%.2f", balance) + ") no puede ser mayor al total ($" + String.format("%.2f", total) + ").");
         }
         String statusCode = DisplayLabels.orderStatusToCode(Validation.requireText(statusLabel, "Estado"));
-        if ("DELIVERED".equalsIgnoreCase(statusCode) && balance > 0.009) {
+        if (!allowCreditDelivery && "DELIVERED".equalsIgnoreCase(statusCode) && balance > 0.009) {
             throw new IllegalArgumentException("No se puede marcar como ENTREGADO una orden con saldo pendiente ($" + String.format("%.2f", balance) + ").");
         }
         String cleanDate = (dateText == null || dateText.isBlank()) ? LocalDate.now().toString() : dateText.trim();
         MoneyUtils.parseIsoDate(cleanDate, "Fecha");
-        OrderDetail first = details.get(0);
-        String summaryName = details.size() == 1 ? first.getItemName() : buildSummaryLabel(details);
-        double effectiveUnit = details.size() == 1 ? first.getUnitPrice() : total;
-        int effectiveQty = details.size() == 1 ? first.getQuantity() : totalQty;
-        WorkOrder order = new WorkOrder(id, customer, summaryName, effectiveQty, effectiveUnit, total, balance, statusCode, cleanDate, details, null);
-        String methodCode = DisplayLabels.paymentMethodToCode(paymentMethodLabel == null ? "Efectivo" : paymentMethodLabel);
-        persistNewOrderWithInitialAdvance(order, methodCode);
+        OrderDetail first = cleanDetails.get(0);
+        String summaryName = cleanDetails.size() == 1 ? first.getItemName() : buildSummaryLabel(cleanDetails);
+        double effectiveUnit = cleanDetails.size() == 1 ? first.getUnitPrice() : total;
+        int effectiveQty = cleanDetails.size() == 1 ? first.getQuantity() : totalQty;
+        return new WorkOrder(id, customer, summaryName, effectiveQty, effectiveUnit, total, balance, statusCode, cleanDate, cleanDetails, null);
+    }
+
+    private void applyUpdateWithPaymentSync(WorkOrder existing, WorkOrder updated) {
+        if (existing != null) {
+            updated.setPayments(existing.getPayments());
+        }
+        double additionalPayment = existing == null ? 0.0 : MoneyUtils.subtract(existing.getBalance(), updated.getBalance());
+        if (additionalPayment > 0.009) {
+            String payId = nextPaymentId(updated);
+            String today = LocalDate.now().toString();
+            updated.addPayment(new OrderPayment(payId, updated.getOrderId(), additionalPayment, "CASH", today));
+            dao.update(updated);
+            try {
+                movementController.registerOrderPaymentIncome(
+                        updated.getOrderId(),
+                        payId,
+                        additionalPayment,
+                        "CASH",
+                        "Pago / Cancelación Orden " + updated.getOrderId() + " - " + updated.getCustomerName(),
+                        today);
+            } catch (RuntimeException ex) {
+                dao.update(existing);
+                throw ex;
+            }
+        } else {
+            dao.update(updated);
+        }
     }
 
     public void update(String orderId, String customerName, String itemName, String qtyText, String unitPriceText, String balanceText, String statusLabel, String dateText) {
