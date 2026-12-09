@@ -105,6 +105,25 @@ public class CatalogController {
         return MoneyUtils.applyDiscount(basePrice, discount);
     }
 
+    public List<CatalogItem> findByTypeAndQuery(String itemTypeLabel, String query) {
+        String typeCode = DisplayLabels.itemTypeToCode(itemTypeLabel);
+        String lower = query == null ? "" : query.trim().toLowerCase();
+        List<CatalogItem> result = new ArrayList<>();
+        for (CatalogItem item : findAll()) {
+            if (!typeCode.equalsIgnoreCase(item.getItemType())) {
+                continue;
+            }
+            if (lower.isEmpty()
+                    || item.getId().toLowerCase().contains(lower)
+                    || item.getName().toLowerCase().contains(lower)
+                    || item.getCategoryName().toLowerCase().contains(lower)
+                    || item.getDescription().toLowerCase().contains(lower)) {
+                result.add(item);
+            }
+        }
+        return result;
+    }
+
     public List<CatalogItem> search(String query) {
         if (query == null || query.isBlank()) {
             return findAll();

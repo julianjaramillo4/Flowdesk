@@ -22,23 +22,36 @@ import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import javax.swing.BorderFactory;
+import javax.swing.DefaultListModel;
 import javax.swing.GroupLayout;
 import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JDialog;
 import javax.swing.JLabel;
+import javax.swing.JList;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
+import javax.swing.ListSelectionModel;
+import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
 
 public class FrmOrders extends javax.swing.JFrame {
 
+    private static final String TYPE_PRODUCT_OPTION = "Producto";
+    private static final String TYPE_SERVICE_OPTION = "Servicio";
     private static final String CUSTOM_ITEM_OPTION = "Otro (Personalizado)";
 
     private final OrderController controller = new OrderController();
@@ -47,6 +60,17 @@ public class FrmOrders extends javax.swing.JFrame {
     private final List<OrderDetail> orderDetails = new ArrayList<>();
     private boolean rowSelected = false;
     private boolean customModeActive = false;
+    private boolean updatingItemSearch = false;
+    private String selectedCatalogItemName = null;
+    private JPanel pnlCatalogSelector;
+    private JComboBox<String> cmbItemType;
+    private JLabel lblItemFilter;
+    private JTextField txtItemFilter;
+    private JPopupMenu itemSuggestionsPopup;
+    private JList<String> lstItemSuggestions;
+    private DefaultListModel<String> itemSuggestionsModel;
+    private List<CatalogItem> currentSuggestions = new ArrayList<>();
+    private JButton btnBrowseCatalog;
     private JPanel pnlCustomItem;
     private JTextField txtCustomName;
     private JTextField txtCustomDescription;
@@ -64,7 +88,7 @@ public class FrmOrders extends javax.swing.JFrame {
         UiHelper.maximizeModuleWindow(this);
         TableStyle.apply(tblData);
         TableStyle.apply(tblDetails);
-        UiHelper.styleActionButtons(btnCalendarOrderDate, btnAddDetail, btnRemoveDetail, btnSave, btnUpdate, btnDelete, btnClear, btnFinalConsumer, btnClose, btnSearch, btnShowAll, btnVoucher, btnExportPdf);
+        UiHelper.styleActionButtons(btnCalendarOrderDate, btnBrowseCatalog, btnAddDetail, btnRemoveDetail, btnSave, btnUpdate, btnDelete, btnClear, btnFinalConsumer, btnClose, btnSearch, btnShowAll, btnVoucher, btnExportPdf);
         btnVoucher.setToolTipText("Vista previa y PDF individual de la orden seleccionada");
         btnExportPdf.setToolTipText("Vista previa y PDF del listado actual de órdenes");
         btnClose.setToolTipText("Cerrar ventana (Esc)");
@@ -78,9 +102,11 @@ public class FrmOrders extends javax.swing.JFrame {
         UiHelper.setPlaceholder(txtUnitPrice, "Ej: 15.00", "Precio unitario en dólares");
         UiHelper.setPlaceholder(txtBalance, "Ej: 15.00 (opcional)", "Saldo pendiente (si se deja vacío toma el total)");
         UiHelper.setPlaceholder(txtOrderDate, "AAAA-MM-DD", "Use el botón Calendario o AAAA-MM-DD");
+        UiHelper.setPlaceholder(txtItemFilter, "Escriba para buscar producto...", "Escriba el nombre o categoría y seleccione una opción");
         UiHelper.setPlaceholder(txtCustomName, "Ej: Diseño de logotipo", "Nombre del producto o servicio personalizado");
         UiHelper.setPlaceholder(txtCustomDescription, "Ej: Arte final + 2 cambios", "Descripción o detalle adicional");
-        cmbItem.addActionListener(e -> applySelectedItemPrice());
+        cmbItemType.addActionListener(e -> onItemTypeChanged());
+        UiHelper.attachChangeListener(this::onItemSearchChanged, txtItemFilter);
         UiHelper.attachChangeListener(this::applySelectedItemPrice, txtQuantity);
         UiHelper.attachChangeListener(this::updateButtonStates, txtQuantity, txtUnitPrice, txtBalance, txtOrderDate, txtCustomName, txtCustomDescription);
         loadCombos();
@@ -88,7 +114,7 @@ public class FrmOrders extends javax.swing.JFrame {
         refreshDetailsTable();
         txtOrderId.setText(controller.nextId());
         UiHelper.setFieldValue(txtOrderDate, LocalDate.now().toString());
-        applySelectedItemPrice();
+        onItemTypeChanged();
         updateButtonStates();
     }
 
@@ -754,6 +780,46 @@ public class FrmOrders extends javax.swing.JFrame {
     }//GEN-LAST:event_btnCalendarOrderDateActionPerformed
 
     private void initMultiItemSection() {
+        cmbItemType = new JComboBox<>(new String[]{TYPE_PRODUCT_OPTION, TYPE_SERVICE_OPTION, CUSTOM_ITEM_OPTION});
+        cmbItemType.setPreferredSize(new Dimension(270, 28));
+        lblItem.setText("Tipo de ítem:");
+        ((GroupLayout) pnlData.getLayout()).replace(cmbItem, cmbItemType);
+
+        pnlCatalogSelector = new JPanel(new GridBagLayout());
+        pnlCatalogSelector.setBackground(Color.WHITE);
+        pnlCatalogSelector.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(224, 232, 240)),
+                BorderFactory.createEmptyBorder(8, 14, 8, 14)));
+        lblItemFilter = new JLabel("Buscar producto:");
+        lblItemFilter.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        txtItemFilter = new JTextField();
+        txtItemFilter.setPreferredSize(new Dimension(320, 28));
+        btnBrowseCatalog = new JButton("Explorar catálogo");
+        btnBrowseCatalog.setBackground(new Color(230, 242, 248));
+        btnBrowseCatalog.setForeground(UiHelper.PRIMARY);
+        btnBrowseCatalog.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        btnBrowseCatalog.setPreferredSize(new Dimension(160, 28));
+        btnBrowseCatalog.setToolTipText("Abrir buscador completo de productos y servicios separados por tipo");
+        btnBrowseCatalog.addActionListener(e -> openCatalogPicker());
+
+        initItemSuggestionsPopup();
+
+        GridBagConstraints sgbc = new GridBagConstraints();
+        sgbc.insets = new Insets(2, 4, 2, 8);
+        sgbc.anchor = GridBagConstraints.WEST;
+        sgbc.gridy = 0;
+        sgbc.gridx = 0;
+        pnlCatalogSelector.add(lblItemFilter, sgbc);
+        sgbc.gridx = 1;
+        sgbc.weightx = 1.0;
+        sgbc.fill = GridBagConstraints.HORIZONTAL;
+        pnlCatalogSelector.add(txtItemFilter, sgbc);
+        sgbc.gridx = 2;
+        sgbc.weightx = 0;
+        sgbc.fill = GridBagConstraints.NONE;
+        sgbc.insets = new Insets(2, 4, 2, 0);
+        pnlCatalogSelector.add(btnBrowseCatalog, sgbc);
+
         pnlCustomItem = new JPanel(new GridBagLayout());
         pnlCustomItem.setBackground(Color.WHITE);
         pnlCustomItem.setBorder(BorderFactory.createCompoundBorder(
@@ -801,7 +867,7 @@ public class FrmOrders extends javax.swing.JFrame {
         JPanel pnlDetailsActions = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         pnlDetailsActions.setOpaque(false);
 
-        btnAddDetail = new JButton("+ Agregar a la orden");
+        btnAddDetail = new JButton("Agregar a la orden");
         btnAddDetail.setBackground(UiHelper.PRIMARY);
         btnAddDetail.setForeground(Color.WHITE);
         btnAddDetail.setFont(new Font("Segoe UI", Font.BOLD, 12));
@@ -842,6 +908,7 @@ public class FrmOrders extends javax.swing.JFrame {
                                 .addGap(14, 14, 14)
                                 .addGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING)
                                         .addComponent(pnlData, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                        .addComponent(pnlCatalogSelector, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                         .addComponent(pnlCustomItem, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                         .addComponent(pnlOrderDetails, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                         .addComponent(pnlButtons, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
@@ -857,6 +924,8 @@ public class FrmOrders extends javax.swing.JFrame {
                                 .addGap(8, 8, 8)
                                 .addComponent(pnlData, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
                                 .addGap(4, 4, 4)
+                                .addComponent(pnlCatalogSelector, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
+                                .addGap(4, 4, 4)
                                 .addComponent(pnlCustomItem, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
                                 .addGap(6, 6, 6)
                                 .addComponent(pnlOrderDetails, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
@@ -865,25 +934,274 @@ public class FrmOrders extends javax.swing.JFrame {
                                 .addGap(6, 6, 6)
                                 .addComponent(pnlSearch, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
                                 .addGap(6, 6, 6)
-                                .addComponent(jScrollPane1, GroupLayout.DEFAULT_SIZE, 180, Short.MAX_VALUE)
+                                .addComponent(jScrollPane1, GroupLayout.DEFAULT_SIZE, 170, Short.MAX_VALUE)
                                 .addGap(10, 10, 10)));
     }
 
+    private void initItemSuggestionsPopup() {
+        itemSuggestionsPopup = new JPopupMenu();
+        itemSuggestionsPopup.setFocusable(false);
+        itemSuggestionsPopup.setBorder(BorderFactory.createLineBorder(new Color(203, 213, 225), 1));
+
+        itemSuggestionsModel = new DefaultListModel<>();
+        lstItemSuggestions = new JList<>(itemSuggestionsModel);
+        lstItemSuggestions.setFocusable(false);
+        lstItemSuggestions.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        lstItemSuggestions.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        lstItemSuggestions.setFixedCellHeight(28);
+        lstItemSuggestions.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                int index = lstItemSuggestions.locationToIndex(e.getPoint());
+                if (index >= 0 && index < currentSuggestions.size()) {
+                    selectCatalogItem(currentSuggestions.get(index));
+                }
+            }
+        });
+
+        JScrollPane suggestionsScroll = new JScrollPane(lstItemSuggestions);
+        suggestionsScroll.setBorder(null);
+        itemSuggestionsPopup.add(suggestionsScroll);
+
+        txtItemFilter.addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyPressed(KeyEvent e) {
+                if (!itemSuggestionsPopup.isVisible() || currentSuggestions.isEmpty()) {
+                    return;
+                }
+                int idx = lstItemSuggestions.getSelectedIndex();
+                if (e.getKeyCode() == KeyEvent.VK_DOWN) {
+                    int next = Math.min(currentSuggestions.size() - 1, idx + 1);
+                    lstItemSuggestions.setSelectedIndex(next);
+                    lstItemSuggestions.ensureIndexIsVisible(next);
+                    e.consume();
+                } else if (e.getKeyCode() == KeyEvent.VK_UP) {
+                    int prev = Math.max(0, idx - 1);
+                    lstItemSuggestions.setSelectedIndex(prev);
+                    lstItemSuggestions.ensureIndexIsVisible(prev);
+                    e.consume();
+                } else if (e.getKeyCode() == KeyEvent.VK_ENTER) {
+                    int pick = idx >= 0 ? idx : 0;
+                    selectCatalogItem(currentSuggestions.get(pick));
+                    e.consume();
+                } else if (e.getKeyCode() == KeyEvent.VK_ESCAPE) {
+                    itemSuggestionsPopup.setVisible(false);
+                    e.consume();
+                }
+            }
+        });
+    }
+
     private boolean isCustomItemSelected() {
-        return CUSTOM_ITEM_OPTION.equals(cmbItem.getSelectedItem());
+        return CUSTOM_ITEM_OPTION.equals(cmbItemType.getSelectedItem());
+    }
+
+    private void onItemTypeChanged() {
+        boolean custom = isCustomItemSelected();
+        pnlCatalogSelector.setVisible(!custom);
+        if (itemSuggestionsPopup != null) {
+            itemSuggestionsPopup.setVisible(false);
+        }
+        selectedCatalogItemName = null;
+        if (!custom) {
+            boolean isService = TYPE_SERVICE_OPTION.equals(cmbItemType.getSelectedItem());
+            lblItemFilter.setText(isService ? "Buscar servicio:" : "Buscar producto:");
+            updatingItemSearch = true;
+            UiHelper.clearField(txtItemFilter);
+            updatingItemSearch = false;
+            UiHelper.clearField(txtUnitPrice);
+        }
+        applySelectedItemPrice();
+        updateButtonStates();
+    }
+
+    private void onItemSearchChanged() {
+        if (updatingItemSearch || isCustomItemSelected()) {
+            return;
+        }
+        selectedCatalogItemName = null;
+        String query = UiHelper.getFieldValue(txtItemFilter);
+        if (query.isEmpty()) {
+            itemSuggestionsPopup.setVisible(false);
+            updateButtonStates();
+            return;
+        }
+        String selectedType = cmbItemType.getSelectedItem() == null
+                ? TYPE_PRODUCT_OPTION
+                : String.valueOf(cmbItemType.getSelectedItem());
+        List<CatalogItem> matches = catalogController.findByTypeAndQuery(selectedType, query);
+        currentSuggestions = new ArrayList<>();
+        itemSuggestionsModel.clear();
+        int limit = Math.min(matches.size(), 10);
+        for (int i = 0; i < limit; i++) {
+            CatalogItem item = matches.get(i);
+            currentSuggestions.add(item);
+            itemSuggestionsModel.addElement(String.format(
+                    Locale.US,
+                    "%s  ·  %s  —  $%.2f",
+                    item.getName(),
+                    item.getCategoryName(),
+                    item.getPrice()));
+        }
+        if (currentSuggestions.isEmpty() || !txtItemFilter.isShowing()) {
+            itemSuggestionsPopup.setVisible(false);
+        } else {
+            lstItemSuggestions.setSelectedIndex(0);
+            int rows = Math.min(currentSuggestions.size(), 6);
+            int width = Math.max(txtItemFilter.getWidth(), 380);
+            itemSuggestionsPopup.setPopupSize(width, rows * 28 + 6);
+            itemSuggestionsPopup.show(txtItemFilter, 0, txtItemFilter.getHeight());
+            SwingUtilities.invokeLater(txtItemFilter::requestFocusInWindow);
+        }
+        updateButtonStates();
+    }
+
+    private void selectCatalogItem(CatalogItem item) {
+        if (item == null) {
+            return;
+        }
+        selectedCatalogItemName = item.getName();
+        updatingItemSearch = true;
+        UiHelper.setFieldValue(txtItemFilter, item.getName());
+        updatingItemSearch = false;
+        itemSuggestionsPopup.setVisible(false);
+        applySelectedItemPrice();
+        updateButtonStates();
+    }
+
+    private void openCatalogPicker() {
+        JDialog picker = new JDialog(this, "Buscador de Productos y Servicios", true);
+        picker.setSize(760, 440);
+        picker.setLocationRelativeTo(this);
+        UiHelper.setWindowIcon(picker);
+        UiHelper.enableEscapeToClose(picker);
+
+        JPanel pnlRoot = new JPanel(new BorderLayout(0, 8));
+        pnlRoot.setBackground(Color.WHITE);
+        pnlRoot.setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
+
+        JPanel pnlTop = new JPanel(new GridBagLayout());
+        pnlTop.setOpaque(false);
+        JLabel lblType = new JLabel("Mostrar:");
+        lblType.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        JComboBox<String> cmbPickerType = new JComboBox<>(new String[]{TYPE_PRODUCT_OPTION, TYPE_SERVICE_OPTION});
+        cmbPickerType.setSelectedItem(isCustomItemSelected() ? TYPE_PRODUCT_OPTION : cmbItemType.getSelectedItem());
+        JLabel lblFilter = new JLabel("Buscar:");
+        lblFilter.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        JTextField txtPickerSearch = new JTextField();
+        UiHelper.setPlaceholder(txtPickerSearch, "Nombre, categoría o descripción...", "Filtrar resultados");
+        UiHelper.setFieldValue(txtPickerSearch, UiHelper.getFieldValue(txtItemFilter));
+
+        GridBagConstraints pgbc = new GridBagConstraints();
+        pgbc.insets = new Insets(2, 4, 2, 8);
+        pgbc.gridy = 0;
+        pgbc.gridx = 0;
+        pnlTop.add(lblType, pgbc);
+        pgbc.gridx = 1;
+        pnlTop.add(cmbPickerType, pgbc);
+        pgbc.gridx = 2;
+        pnlTop.add(lblFilter, pgbc);
+        pgbc.gridx = 3;
+        pgbc.weightx = 1.0;
+        pgbc.fill = GridBagConstraints.HORIZONTAL;
+        pgbc.insets = new Insets(2, 4, 2, 0);
+        pnlTop.add(txtPickerSearch, pgbc);
+
+        JTable tblPicker = new JTable();
+        TableStyle.apply(tblPicker);
+        JScrollPane scroll = new JScrollPane(tblPicker);
+
+        Runnable reloadPicker = () -> {
+            String typeLabel = String.valueOf(cmbPickerType.getSelectedItem());
+            String query = UiHelper.getFieldValue(txtPickerSearch);
+            List<CatalogItem> items = catalogController.findByTypeAndQuery(typeLabel, query);
+            DefaultTableModel model = new DefaultTableModel(
+                    new Object[]{"Código", "Nombre", "Categoría", "Descripción", "Precio ($)"}, 0) {
+                @Override
+                public boolean isCellEditable(int row, int column) {
+                    return false;
+                }
+            };
+            for (CatalogItem item : items) {
+                model.addRow(new Object[]{
+                    item.getId(),
+                    item.getName(),
+                    item.getCategoryName(),
+                    item.getDescription(),
+                    String.format(Locale.US, "$%.2f", item.getPrice())
+                });
+            }
+            tblPicker.setModel(model);
+        };
+
+        cmbPickerType.addActionListener(e -> reloadPicker.run());
+        UiHelper.attachChangeListener(reloadPicker, txtPickerSearch);
+        reloadPicker.run();
+
+        JButton btnSelect = new JButton("Seleccionar");
+        btnSelect.setBackground(UiHelper.PRIMARY);
+        btnSelect.setForeground(Color.WHITE);
+        btnSelect.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        JButton btnCancelPicker = new JButton("Cancelar");
+        btnCancelPicker.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        UiHelper.styleActionButtons(btnSelect, btnCancelPicker);
+
+        Runnable confirmSelection = () -> {
+            int row = tblPicker.getSelectedRow();
+            if (row < 0) {
+                return;
+            }
+            String chosenType = String.valueOf(cmbPickerType.getSelectedItem());
+            String chosenName = String.valueOf(tblPicker.getValueAt(row, 1));
+            cmbItemType.setSelectedItem(chosenType);
+            for (CatalogItem item : catalogController.findByTypeAndQuery(chosenType, chosenName)) {
+                if (item.getName().equalsIgnoreCase(chosenName)) {
+                    selectCatalogItem(item);
+                    break;
+                }
+            }
+            picker.dispose();
+        };
+
+        btnSelect.addActionListener(e -> confirmSelection.run());
+        btnCancelPicker.addActionListener(e -> picker.dispose());
+        tblPicker.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (e.getClickCount() == 2 && tblPicker.getSelectedRow() >= 0) {
+                    confirmSelection.run();
+                }
+            }
+        });
+
+        JPanel pnlBottom = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        pnlBottom.setOpaque(false);
+        pnlBottom.add(btnSelect);
+        pnlBottom.add(btnCancelPicker);
+
+        pnlRoot.add(pnlTop, BorderLayout.NORTH);
+        pnlRoot.add(scroll, BorderLayout.CENTER);
+        pnlRoot.add(pnlBottom, BorderLayout.SOUTH);
+        picker.setContentPane(pnlRoot);
+        picker.setVisible(true);
     }
 
     private void selectItemInCombo(OrderDetail detail) {
-        for (int i = 0; i < cmbItem.getItemCount(); i++) {
-            String entry = cmbItem.getItemAt(i);
-            if (entry != null && entry.equalsIgnoreCase(detail.getItemName())) {
-                cmbItem.setSelectedIndex(i);
-                pnlCustomItem.setVisible(false);
-                customModeActive = false;
-                return;
+        CatalogItem matched = null;
+        for (CatalogItem item : catalogController.findAll()) {
+            if (item.getName().equalsIgnoreCase(detail.getItemName())) {
+                matched = item;
+                break;
             }
         }
-        cmbItem.setSelectedItem(CUSTOM_ITEM_OPTION);
+        if (matched != null) {
+            cmbItemType.setSelectedItem(DisplayLabels.itemTypeToSpanish(matched.getItemType()));
+            selectCatalogItem(matched);
+            pnlCustomItem.setVisible(false);
+            customModeActive = false;
+            return;
+        }
+        cmbItemType.setSelectedItem(CUSTOM_ITEM_OPTION);
         customModeActive = true;
         pnlCustomItem.setVisible(true);
         UiHelper.setFieldValue(txtCustomName, detail.getItemName());
@@ -895,6 +1213,10 @@ public class FrmOrders extends javax.swing.JFrame {
             OrderDetail detail = buildCurrentInputDetail();
             orderDetails.add(detail);
             refreshDetailsTable();
+            selectedCatalogItemName = null;
+            updatingItemSearch = true;
+            UiHelper.clearField(txtItemFilter);
+            updatingItemSearch = false;
             UiHelper.clearField(txtQuantity);
             UiHelper.clearField(txtUnitPrice);
             UiHelper.clearField(txtCustomName);
@@ -921,7 +1243,7 @@ public class FrmOrders extends javax.swing.JFrame {
     private OrderDetail buildCurrentInputDetail() {
         String itemName = isCustomItemSelected()
                 ? UiHelper.getFieldValue(txtCustomName)
-                : String.valueOf(cmbItem.getSelectedItem());
+                : (selectedCatalogItemName != null ? selectedCatalogItemName : UiHelper.getFieldValue(txtItemFilter));
         String description = isCustomItemSelected()
                 ? UiHelper.getFieldValue(txtCustomDescription)
                 : "";
@@ -962,9 +1284,6 @@ public class FrmOrders extends javax.swing.JFrame {
     }
 
     private void applySelectedItemPrice() {
-        if (cmbItem.getSelectedItem() == null) {
-            return;
-        }
         if (isCustomItemSelected()) {
             boolean wasCustom = customModeActive;
             customModeActive = true;
@@ -982,10 +1301,10 @@ public class FrmOrders extends javax.swing.JFrame {
         pnlCustomItem.setVisible(false);
         getContentPane().revalidate();
         getContentPane().repaint();
-        if (rowSelected) {
+        if (rowSelected || selectedCatalogItemName == null) {
             return;
         }
-        String itemName = String.valueOf(cmbItem.getSelectedItem());
+        String itemName = selectedCatalogItemName;
         int qty = 1;
         String qtyText = UiHelper.getFieldValue(txtQuantity);
         if (!qtyText.isEmpty()) {
@@ -1011,7 +1330,7 @@ public class FrmOrders extends javax.swing.JFrame {
     private boolean hasValidCurrentItemInput() {
         boolean hasItemName = isCustomItemSelected()
                 ? !UiHelper.getFieldValue(txtCustomName).isEmpty()
-                : cmbItem.getSelectedItem() != null;
+                : selectedCatalogItemName != null && !selectedCatalogItemName.isBlank();
         return hasItemName
                 && !UiHelper.getFieldValue(txtQuantity).isEmpty()
                 && !UiHelper.getFieldValue(txtUnitPrice).isEmpty();
@@ -1034,33 +1353,30 @@ public class FrmOrders extends javax.swing.JFrame {
         for (Customer customer : customerController.findAll()) {
             cmbCustomer.addItem(customer.getName());
         }
-        cmbItem.removeAllItems();
-        for (CatalogItem item : catalogController.findAll()) {
-            cmbItem.addItem(item.getName());
-        }
-        cmbItem.addItem(CUSTOM_ITEM_OPTION);
     }
 
     private void clearForm() {
         rowSelected = false;
         customModeActive = false;
+        selectedCatalogItemName = null;
         orderDetails.clear();
         tblData.clearSelection();
         txtOrderId.setText(controller.nextId());
         UiHelper.clearField(txtQuantity);
         UiHelper.clearField(txtUnitPrice);
         UiHelper.clearField(txtBalance);
+        updatingItemSearch = true;
+        UiHelper.clearField(txtItemFilter);
+        updatingItemSearch = false;
         UiHelper.clearField(txtCustomName);
         UiHelper.clearField(txtCustomDescription);
         UiHelper.setFieldValue(txtOrderDate, LocalDate.now().toString());
-        if (cmbItem.getItemCount() > 0) {
-            cmbItem.setSelectedIndex(0);
-        }
+        cmbItemType.setSelectedItem(TYPE_PRODUCT_OPTION);
+        onItemTypeChanged();
         cmbStatus.setSelectedIndex(0);
         pnlCustomItem.setVisible(false);
         refreshDetailsTable();
-        applySelectedItemPrice();
-        UiHelper.showInfoStatus(lblStatus, "Agregue uno o varios productos/servicios (o 'Otro (Personalizado)') para crear la orden.");
+        UiHelper.showInfoStatus(lblStatus, "Seleccione Producto, Servicio u Otro (Personalizado), busque el ítem y agréguelo a la orden.");
         updateButtonStates();
     }
 
