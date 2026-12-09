@@ -18,9 +18,8 @@ public class FrmCategories extends javax.swing.JFrame {
     public FrmCategories() {
         initComponents();
         UiHelper.setWindowIcon(this);
-        setMinimumSize(new Dimension(920, 580));
-        setSize(980, 650);
-        setLocationRelativeTo(null);
+        UiHelper.enableEscapeToClose(this);
+        UiHelper.maximizeModuleWindow(this);
         TableStyle.apply(tblData);
         UiHelper.styleActionButtons(btnSave, btnUpdate, btnDelete, btnClear, btnClose, btnSearch, btnShowAll);
         UiHelper.setPlaceholder(txtSearch, "Escriba para buscar...", "Buscar registros en la tabla");
@@ -401,6 +400,9 @@ public class FrmCategories extends javax.swing.JFrame {
     }//GEN-LAST:event_btnUpdateActionPerformed
 
     private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteActionPerformed
+        if (!UiHelper.confirmDelete(this, "la categoría " + txtCategoryId.getText())) {
+            return;
+        }
         try {
             controller.delete(txtCategoryId.getText());
             clearForm();
@@ -420,7 +422,14 @@ public class FrmCategories extends javax.swing.JFrame {
     }//GEN-LAST:event_btnCloseActionPerformed
 
     private void btnSearchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSearchActionPerformed
-        fillTable(controller.search(UiHelper.getFieldValue(txtSearch)));
+        String q = UiHelper.getFieldValue(txtSearch);
+        List<Category> matches = controller.search(q);
+        fillTable(matches);
+        if (matches.isEmpty()) {
+            UiHelper.showInfoStatus(lblStatus, "No se encontraron categorías para \"" + q + "\".");
+        } else {
+            UiHelper.showInfoStatus(lblStatus, "Se encontraron " + matches.size() + " categorías.");
+        }
     }//GEN-LAST:event_btnSearchActionPerformed
 
     private void btnShowAllActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnShowAllActionPerformed

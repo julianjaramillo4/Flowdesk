@@ -10,6 +10,14 @@ public class AuthController {
     private static User currentUser;
     private final UserDAO userDAO = new UserDAO();
 
+    public boolean login(String username, String password) {
+        return loginWithMessage(username, password) == null;
+    }
+
+    public String loginWithMessage(String username, String password) {
+        return loginWithMessage(username, password, null);
+    }
+
     public boolean login(String username, String password, String selectedRoleLabel) {
         return loginWithMessage(username, password, selectedRoleLabel) == null;
     }
@@ -18,16 +26,27 @@ public class AuthController {
         if (username == null || password == null || username.isBlank() || password.isBlank()) {
             return "Ingrese su usuario y contraseña.";
         }
-        String expectedRole = toRoleCode(selectedRoleLabel);
         User user = userDAO.findByUsername(username.trim());
         if (user == null || !PasswordEncryptor.matches(password, user.getPassword())) {
             return "Credenciales incorrectas. Verifique usuario y contraseña.";
         }
-        if (!user.getRole().equalsIgnoreCase(expectedRole)) {
-            return "Este usuario tiene perfil " + toRoleLabel(user.getRole()) + ". Seleccione ese perfil.";
+        if (selectedRoleLabel != null && !selectedRoleLabel.isBlank()) {
+            String expectedRole = toRoleCode(selectedRoleLabel);
+            if (!user.getRole().equalsIgnoreCase(expectedRole)) {
+                return "Este usuario tiene perfil " + toRoleLabel(user.getRole()) + ". Seleccione ese perfil.";
+            }
         }
         currentUser = user;
         return null;
+    }
+
+    public void registerUserWithAdminPassword(String username, String password, String confirmPassword, String roleLabel, String adminPassword) {
+        String cleanPassword = Validation.requireText(password, "Contraseña");
+        String cleanConfirm = Validation.requireText(confirmPassword, "Confirmar contraseña");
+        if (!cleanPassword.equals(cleanConfirm)) {
+            throw new IllegalArgumentException("Las contraseñas no coinciden. Verifique e intente de nuevo.");
+        }
+        registerUserWithAdminPassword(username, cleanPassword, roleLabel, adminPassword);
     }
 
     public boolean verifyAdminPassword(String adminPassword) {
@@ -55,7 +74,14 @@ public class AuthController {
             throw new IllegalArgumentException("Ese nombre de usuario ya existe.");
         }
         String roleCode = toRoleCode(roleLabel);
-        String newId = "U-" + String.format("%03d", userDAO.findAll().size() + 1);
+        int max = 0;
+        for (User u : userDAO.findAll()) {
+            String digits = u.getUserId().replaceAll("\\D+", "");
+            if (!digits.isEmpty()) {
+                max = Math.max(max, Integer.parseInt(digits));
+            }
+        }
+        String newId = "US-" + String.format("%03d", max + 1);
         userDAO.create(new User(newId, cleanUsername, cleanPassword, roleCode));
     }
 

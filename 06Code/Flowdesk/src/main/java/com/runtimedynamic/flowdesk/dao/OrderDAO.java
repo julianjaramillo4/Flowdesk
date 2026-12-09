@@ -12,6 +12,11 @@ import org.bson.Document;
 
 public class OrderDAO implements IGenericDAO<WorkOrder> {
 
+    private static final long CACHE_TTL_MS = 10_000L;
+    private static volatile List<WorkOrder> cachedList = null;
+    private static volatile long cacheTimestamp = 0L;
+    private static volatile long cachedEpoch = -1L;
+
     private final MongoConnection connection;
     private final boolean memoryOnly;
     private final List<WorkOrder> memory = new ArrayList<>();
@@ -28,6 +33,11 @@ public class OrderDAO implements IGenericDAO<WorkOrder> {
         }
     }
 
+    private static void invalidateCache() {
+        cachedList = null;
+        cacheTimestamp = 0L;
+    }
+
     private boolean useMongo() {
         return !memoryOnly && connection != null && connection.isConnected();
     }
@@ -39,6 +49,7 @@ public class OrderDAO implements IGenericDAO<WorkOrder> {
                     Filters.eq("orderId", order.getOrderId()),
                     toDocument(order),
                     new ReplaceOptions().upsert(true));
+            invalidateCache();
         } else {
             delete(order.getOrderId());
             memory.add(order.copy());
@@ -54,10 +65,26 @@ public class OrderDAO implements IGenericDAO<WorkOrder> {
             }
             return copy;
         }
+        long now = System.currentTimeMillis();
+        long epoch = MongoConnection.getCacheEpoch();
+        List<WorkOrder> cached = cachedList;
+        if (cached != null && cachedEpoch == epoch && (now - cacheTimestamp) < CACHE_TTL_MS) {
+            List<WorkOrder> copy = new ArrayList<>();
+            for (WorkOrder order : cached) {
+                copy.add(order.copy());
+            }
+            return copy;
+        }
         List<WorkOrder> list = new ArrayList<>();
         for (Document doc : getCollection().find()) {
             list.add(fromDocument(doc));
         }
+        cachedList = new ArrayList<>();
+        for (WorkOrder order : list) {
+            cachedList.add(order.copy());
+        }
+        cacheTimestamp = now;
+        cachedEpoch = epoch;
         return list;
     }
 
@@ -75,6 +102,7 @@ public class OrderDAO implements IGenericDAO<WorkOrder> {
     public void update(WorkOrder order) {
         if (useMongo()) {
             getCollection().replaceOne(Filters.eq("orderId", order.getOrderId()), toDocument(order));
+            invalidateCache();
         } else {
             delete(order.getOrderId());
             memory.add(order.copy());
@@ -84,7 +112,9 @@ public class OrderDAO implements IGenericDAO<WorkOrder> {
     @Override
     public boolean delete(String id) {
         if (useMongo()) {
-            return getCollection().deleteOne(Filters.eq("orderId", id)).getDeletedCount() > 0;
+            boolean removed = getCollection().deleteOne(Filters.eq("orderId", id)).getDeletedCount() > 0;
+            invalidateCache();
+            return removed;
         }
         return memory.removeIf(o -> o.getOrderId().equalsIgnoreCase(id));
     }

@@ -94,7 +94,7 @@
             <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
               <Color blue="f3" green="e8" red="d6" type="rgb"/>
             </Property>
-            <Property name="text" type="java.lang.String" value="Requiere autorización con contraseña de Administrador"/>
+            <Property name="text" type="java.lang.String" value="Seleccione el perfil, cree sus credenciales y valide con el Administrador"/>
           </Properties>
         </Component>
       </SubComponents>
@@ -112,19 +112,21 @@
               <Group type="102" alignment="0" attributes="0">
                   <EmptySpace min="-2" pref="32" max="-2" attributes="0"/>
                   <Group type="103" groupAlignment="0" attributes="0">
-                      <Component id="lblMessage" min="-2" pref="390" max="-2" attributes="0"/>
+                      <Component id="lblMessage" min="-2" pref="410" max="-2" attributes="0"/>
                       <Group type="102" attributes="0">
                           <Group type="103" groupAlignment="1" attributes="0">
+                              <Component id="lblRole" min="-2" max="-2" attributes="0"/>
                               <Component id="lblNewUser" min="-2" max="-2" attributes="0"/>
                               <Component id="lblNewPassword" min="-2" max="-2" attributes="0"/>
-                              <Component id="lblRole" min="-2" max="-2" attributes="0"/>
+                              <Component id="lblConfirmPassword" min="-2" max="-2" attributes="0"/>
                               <Component id="lblAdminPassword" min="-2" max="-2" attributes="0"/>
                           </Group>
                           <EmptySpace type="separate" max="-2" attributes="0"/>
                           <Group type="103" groupAlignment="0" max="-2" attributes="0">
+                              <Component id="cmbRole" pref="235" max="32767" attributes="0"/>
                               <Component id="txtNewUser" max="32767" attributes="0"/>
                               <Component id="pwdNewPassword" max="32767" attributes="0"/>
-                              <Component id="cmbRole" pref="220" max="32767" attributes="0"/>
+                              <Component id="pwdConfirmPassword" max="32767" attributes="0"/>
                               <Component id="pwdAdminPassword" max="32767" attributes="0"/>
                           </Group>
                       </Group>
@@ -138,45 +140,67 @@
               <Group type="102" alignment="0" attributes="0">
                   <EmptySpace min="-2" pref="20" max="-2" attributes="0"/>
                   <Group type="103" groupAlignment="3" attributes="0">
-                      <Component id="lblNewUser" alignment="3" min="-2" max="-2" attributes="0"/>
-                      <Component id="txtNewUser" alignment="3" min="-2" max="-2" attributes="0"/>
+                      <Component id="lblRole" alignment="3" min="-2" max="-2" attributes="0"/>
+                      <Component id="cmbRole" alignment="3" min="-2" pref="28" max="-2" attributes="0"/>
                   </Group>
-                  <EmptySpace min="-2" pref="16" max="-2" attributes="0"/>
+                  <EmptySpace min="-2" pref="14" max="-2" attributes="0"/>
+                  <Group type="103" groupAlignment="3" attributes="0">
+                      <Component id="lblNewUser" alignment="3" min="-2" max="-2" attributes="0"/>
+                      <Component id="txtNewUser" alignment="3" min="-2" pref="28" max="-2" attributes="0"/>
+                  </Group>
+                  <EmptySpace min="-2" pref="14" max="-2" attributes="0"/>
                   <Group type="103" groupAlignment="3" attributes="0">
                       <Component id="lblNewPassword" alignment="3" min="-2" max="-2" attributes="0"/>
-                      <Component id="pwdNewPassword" alignment="3" min="-2" max="-2" attributes="0"/>
+                      <Component id="pwdNewPassword" alignment="3" min="-2" pref="28" max="-2" attributes="0"/>
                   </Group>
-                  <EmptySpace min="-2" pref="16" max="-2" attributes="0"/>
+                  <EmptySpace min="-2" pref="14" max="-2" attributes="0"/>
                   <Group type="103" groupAlignment="3" attributes="0">
-                      <Component id="lblRole" alignment="3" min="-2" max="-2" attributes="0"/>
-                      <Component id="cmbRole" alignment="3" min="-2" max="-2" attributes="0"/>
+                      <Component id="lblConfirmPassword" alignment="3" min="-2" max="-2" attributes="0"/>
+                      <Component id="pwdConfirmPassword" alignment="3" min="-2" pref="28" max="-2" attributes="0"/>
                   </Group>
-                  <EmptySpace min="-2" pref="16" max="-2" attributes="0"/>
+                  <EmptySpace min="-2" pref="14" max="-2" attributes="0"/>
                   <Group type="103" groupAlignment="3" attributes="0">
                       <Component id="lblAdminPassword" alignment="3" min="-2" max="-2" attributes="0"/>
-                      <Component id="pwdAdminPassword" alignment="3" min="-2" max="-2" attributes="0"/>
+                      <Component id="pwdAdminPassword" alignment="3" min="-2" pref="28" max="-2" attributes="0"/>
                   </Group>
                   <EmptySpace type="separate" max="-2" attributes="0"/>
-                  <Component id="lblMessage" min="-2" pref="20" max="-2" attributes="0"/>
+                  <Component id="lblMessage" min="-2" pref="26" max="-2" attributes="0"/>
                   <EmptySpace pref="14" max="32767" attributes="0"/>
               </Group>
           </Group>
         </DimensionLayout>
       </Layout>
       <SubComponents>
+        <Component class="javax.swing.JLabel" name="lblRole">
+          <Properties>
+            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+              <Font name="Segoe UI" size="12" style="1"/>
+            </Property>
+            <Property name="text" type="java.lang.String" value="Perfil / Rol:"/>
+          </Properties>
+        </Component>
         <Component class="javax.swing.JLabel" name="lblNewUser">
           <Properties>
+            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+              <Font name="Segoe UI" size="12" style="1"/>
+            </Property>
             <Property name="text" type="java.lang.String" value="Nuevo usuario:"/>
           </Properties>
         </Component>
         <Component class="javax.swing.JLabel" name="lblNewPassword">
           <Properties>
+            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+              <Font name="Segoe UI" size="12" style="1"/>
+            </Property>
             <Property name="text" type="java.lang.String" value="Contraseña:"/>
           </Properties>
         </Component>
-        <Component class="javax.swing.JLabel" name="lblRole">
+        <Component class="javax.swing.JLabel" name="lblConfirmPassword">
           <Properties>
-            <Property name="text" type="java.lang.String" value="Perfil:"/>
+            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+              <Font name="Segoe UI" size="12" style="1"/>
+            </Property>
+            <Property name="text" type="java.lang.String" value="Repetir contraseña:"/>
           </Properties>
         </Component>
         <Component class="javax.swing.JLabel" name="lblAdminPassword">
@@ -189,10 +213,6 @@
             </Property>
             <Property name="text" type="java.lang.String" value="Contraseña Admin:"/>
           </Properties>
-        </Component>
-        <Component class="javax.swing.JTextField" name="txtNewUser">
-        </Component>
-        <Component class="javax.swing.JPasswordField" name="pwdNewPassword">
         </Component>
         <Component class="javax.swing.JComboBox" name="cmbRole">
           <Properties>
@@ -209,6 +229,12 @@
             <AuxValue name="JavaCodeGenerator_TypeParameters" type="java.lang.String" value="&lt;String&gt;"/>
           </AuxValues>
         </Component>
+        <Component class="javax.swing.JTextField" name="txtNewUser">
+        </Component>
+        <Component class="javax.swing.JPasswordField" name="pwdNewPassword">
+        </Component>
+        <Component class="javax.swing.JPasswordField" name="pwdConfirmPassword">
+        </Component>
         <Component class="javax.swing.JPasswordField" name="pwdAdminPassword">
           <Events>
             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="pwdAdminPasswordActionPerformed"/>
@@ -220,7 +246,7 @@
               <Font name="Segoe UI" size="12" style="1"/>
             </Property>
             <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-              <Color blue="28" green="28" red="c6" type="rgb"/>
+              <Color blue="6f" green="4a" red="b" type="rgb"/>
             </Property>
             <Property name="text" type="java.lang.String" value=" "/>
           </Properties>
@@ -239,9 +265,9 @@
           <Group type="103" groupAlignment="0" attributes="0">
               <Group type="102" alignment="0" attributes="0">
                   <EmptySpace min="-2" pref="96" max="-2" attributes="0"/>
-                  <Component id="btnRegister" min="-2" pref="135" max="-2" attributes="0"/>
+                  <Component id="btnRegister" min="-2" pref="148" max="-2" attributes="0"/>
                   <EmptySpace min="-2" pref="20" max="-2" attributes="0"/>
-                  <Component id="btnCancel" min="-2" pref="110" max="-2" attributes="0"/>
+                  <Component id="btnCancel" min="-2" pref="115" max="-2" attributes="0"/>
                   <EmptySpace max="32767" attributes="0"/>
               </Group>
           </Group>

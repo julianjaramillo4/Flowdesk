@@ -21,6 +21,7 @@ import com.runtimedynamic.flowdesk.model.OrderDetail;
 import com.runtimedynamic.flowdesk.model.OrderPayment;
 import com.runtimedynamic.flowdesk.model.User;
 import com.runtimedynamic.flowdesk.model.WorkOrder;
+import com.runtimedynamic.flowdesk.view.FrmAlertDialog;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Desktop;
@@ -37,11 +38,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import javax.swing.JFileChooser;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JTable;
-import javax.swing.filechooser.FileNameExtensionFilter;
 
 public final class PdfReportGenerator {
 
@@ -94,42 +92,34 @@ public final class PdfReportGenerator {
             JLabel statusLabel,
             String suggestedFileName,
             PdfExportTask task) {
-        JFileChooser chooser = new JFileChooser();
-        chooser.setDialogTitle("Guardar reporte PDF - FlowDesk");
-        chooser.setFileFilter(new FileNameExtensionFilter("Documentos PDF (*.pdf)", "pdf"));
         String cleanName = (suggestedFileName == null || suggestedFileName.isBlank())
                 ? "reporte_flowdesk.pdf"
                 : suggestedFileName.trim();
         if (!cleanName.toLowerCase(Locale.ROOT).endsWith(".pdf")) {
             cleanName += ".pdf";
         }
-        chooser.setSelectedFile(new java.io.File(cleanName));
-        if (chooser.showSaveDialog(parent) != JFileChooser.APPROVE_OPTION) {
-            return;
-        }
-        Path target = chooser.getSelectedFile().toPath();
-        if (!target.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".pdf")) {
-            target = target.resolveSibling(target.getFileName() + ".pdf");
-        }
+        Path downloadsDir = UiHelper.resolveDownloadsDirectory();
+        Path target = UiHelper.resolveUniqueFile(downloadsDir, cleanName);
         try {
             task.generate(target);
             if (statusLabel != null) {
-                UiHelper.showSuccess(statusLabel, "PDF generado correctamente: " + target.getFileName());
+                UiHelper.showSuccess(statusLabel, "PDF guardado en Descargas: " + target.getFileName());
             }
-            int openNow = JOptionPane.showConfirmDialog(
+            boolean openNow = FrmAlertDialog.showConfirm(
                     parent,
-                    "Reporte PDF guardado correctamente en:\n" + target.toAbsolutePath() + "\n\n¿Desea abrir el archivo PDF ahora?",
-                    "Reporte PDF generado",
-                    JOptionPane.YES_NO_OPTION,
-                    JOptionPane.INFORMATION_MESSAGE);
-            if (openNow == JOptionPane.YES_OPTION && Desktop.isDesktopSupported()) {
+                    "Reporte PDF guardado en Descargas",
+                    "El archivo se guardó automáticamente en su carpeta de Descargas:\n"
+                            + target.toAbsolutePath() + "\n\n¿Desea abrir el documento PDF ahora?",
+                    FrmAlertDialog.TYPE_SUCCESS,
+                    "Abrir PDF");
+            if (openNow && Desktop.isDesktopSupported()) {
                 Desktop.getDesktop().open(target.toFile());
             }
         } catch (Exception ex) {
             if (statusLabel != null) {
                 UiHelper.showError(parent, statusLabel, "No se pudo generar el PDF: " + ex.getMessage());
             } else {
-                JOptionPane.showMessageDialog(parent, "No se pudo generar el PDF: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+                FrmAlertDialog.showAlert(parent, "Error al generar PDF", "No se pudo generar el PDF: " + ex.getMessage(), FrmAlertDialog.TYPE_ERROR);
             }
         }
     }
@@ -231,6 +221,395 @@ public final class PdfReportGenerator {
                 "Forma de Pago / Abonos",
                 paymentRows,
                 summaryRows);
+    }
+
+    public static void exportCashMovementPdf(
+            CashMovement movement,
+            String generatedBy,
+            Path outputPath) throws IOException {
+        if (movement == null) {
+            throw new IllegalArgumentException("Seleccione un movimiento de caja para exportar.");
+        }
+        String typeLabel = DisplayLabels.movementTypeToSpanish(movement.getType());
+        String methodLabel = DisplayLabels.paymentMethodToSpanish(movement.getPaymentMethod());
+        List<String[]> metaRows = new ArrayList<>();
+        metaRows.add(new String[]{"ID Movimiento:", safe(movement.getMovementId()), "Tipo:", typeLabel});
+        metaRows.add(new String[]{"Método de Pago:", methodLabel, "Fecha:", safe(movement.getDate())});
+        String refOrder = safe(movement.getReferenceOrderId());
+        String refPay = safe(movement.getReferencePaymentId());
+        metaRows.add(new String[]{
+            "Orden Vinculada:",
+            refOrder.isEmpty() ? "Movimiento directo de caja" : refOrder,
+            "Ref. Pago:",
+            refPay.isEmpty() ? "-" : refPay
+        });
+
+        List<String> headers = List.of("ID", "Tipo", "Método", "Concepto / Descripción", "Fecha", "Monto ($)");
+        float[] widths = new float[]{1.2f, 1.1f, 1.4f, 3.6f, 1.3f, 1.4f};
+        int[] alignments = new int[]{
+            Element.ALIGN_CENTER, Element.ALIGN_CENTER, Element.ALIGN_CENTER,
+            Element.ALIGN_LEFT, Element.ALIGN_CENTER, Element.ALIGN_RIGHT
+        };
+
+        List<List<String>> rows = List.of(List.of(
+                safe(movement.getMovementId()),
+                typeLabel,
+                methodLabel,
+                safe(movement.getReason()),
+                safe(movement.getDate()),
+                money(movement.getAmount())));
+
+        List<String[]> additionalInfo = new ArrayList<>();
+        additionalInfo.add(new String[]{"Generado por:", safeOrDefault(generatedBy, currentUserDisplay())});
+        additionalInfo.add(new String[]{"Establecimiento:", COMMERCIAL_NAME + " · Tumbaco"});
+        additionalInfo.add(new String[]{"Observación:", "Comprobante individual emitido desde FlowDesk"});
+
+        List<String[]> methodBreakdown = List.<String[]>of(new String[]{methodLabel, money(movement.getAmount())});
+        List<String[]> summaryRows = new ArrayList<>();
+        summaryRows.add(new String[]{"TIPO DE MOVIMIENTO", typeLabel.toUpperCase(Locale.ROOT)});
+        summaryRows.add(new String[]{"MONTO REGISTRADO", "$" + money(movement.getAmount())});
+
+        writeDocument(
+                outputPath,
+                "COMPROBANTE DE CAJA",
+                "001-200-" + digitsOrPad(movement.getMovementId()),
+                metaRows,
+                headers,
+                widths,
+                alignments,
+                rows,
+                additionalInfo,
+                "Detalle del Método de Pago",
+                methodBreakdown,
+                summaryRows);
+    }
+
+    public static String buildWorkOrderPreviewHtml(WorkOrder order, Customer customer, String generatedBy) {
+        List<String> headers = List.of("Cod.", "Cant.", "Producto / Servicio", "P. Unit. ($)", "Subtotal ($)");
+        List<List<String>> rows = new ArrayList<>();
+        List<OrderDetail> details = order.getDetails();
+        if (details.isEmpty()) {
+            rows.add(List.of(
+                    safe(order.getOrderId()),
+                    String.valueOf(order.getQuantity()),
+                    safe(order.getItemName()),
+                    "$" + money(order.getUnitPrice()),
+                    "$" + money(order.getTotal())));
+        } else {
+            for (int i = 0; i < details.size(); i++) {
+                OrderDetail d = details.get(i);
+                rows.add(List.of(
+                        String.format("%03d", i + 1),
+                        String.valueOf(d.getQuantity()),
+                        safe(d.getItemName()),
+                        "$" + money(d.getUnitPrice()),
+                        "$" + money(d.calculateSubtotal())));
+            }
+        }
+        String subtitle = "Orden: " + safe(order.getOrderId())
+                + " · Cliente: " + safe(order.getCustomerName())
+                + (customer != null && !safe(customer.getIdNumber()).isEmpty() ? " (CI/RUC: " + safe(customer.getIdNumber()) + ")" : "")
+                + " · Estado: " + DisplayLabels.orderStatusToSpanish(order.getStatus())
+                + " · Fecha: " + safe(order.getDate());
+        List<String[]> summary = List.of(
+                new String[]{"Total Orden", "$" + money(order.getTotal())},
+                new String[]{"Total Abonado", "$" + money(order.getPaidAmount())},
+                new String[]{"Saldo Pendiente", "$" + money(order.getBalance())},
+                new String[]{"Generado por", safeOrDefault(generatedBy, currentUserDisplay())});
+        return buildTablePreviewHtml("Comprobante Individual de Orden de Trabajo", subtitle, headers, rows, summary);
+    }
+
+    public static String buildCashMovementPreviewHtml(CashMovement movement, String generatedBy) {
+        String typeLabel = DisplayLabels.movementTypeToSpanish(movement.getType());
+        String methodLabel = DisplayLabels.paymentMethodToSpanish(movement.getPaymentMethod());
+        List<String> headers = List.of("ID", "Tipo", "Método", "Concepto", "Fecha", "Monto ($)");
+        List<List<String>> rows = List.of(List.of(
+                safe(movement.getMovementId()),
+                typeLabel,
+                methodLabel,
+                safe(movement.getReason()),
+                safe(movement.getDate()),
+                "$" + money(movement.getAmount())));
+        String ref = safe(movement.getReferenceOrderId());
+        String subtitle = "Movimiento: " + safe(movement.getMovementId())
+                + " · Tipo: " + typeLabel
+                + " · Método: " + methodLabel
+                + (ref.isEmpty() ? "" : " · Orden vinculada: " + ref)
+                + " · Fecha: " + safe(movement.getDate());
+        List<String[]> summary = List.of(
+                new String[]{"Tipo de Movimiento", typeLabel},
+                new String[]{"Monto Total", "$" + money(movement.getAmount())},
+                new String[]{"Generado por", safeOrDefault(generatedBy, currentUserDisplay())});
+        return buildTablePreviewHtml("Comprobante Individual de Movimiento de Caja", subtitle, headers, rows, summary);
+    }
+
+    public static String buildSingleRowPreviewHtml(
+            String reportTitle,
+            List<String> headers,
+            List<String> rowValues,
+            String generatedBy) {
+        String idLabel = rowValues.isEmpty() ? "" : safe(rowValues.get(0));
+        String subtitle = "Registro individual: " + idLabel + " · Módulo: " + safe(reportTitle)
+                + " · Generado por: " + safeOrDefault(generatedBy, currentUserDisplay());
+        List<String> detailHeaders = List.of("Campo", "Valor");
+        List<List<String>> detailRows = new ArrayList<>();
+        for (int i = 0; i < headers.size() && i < rowValues.size(); i++) {
+            String h = safe(headers.get(i));
+            if (TableStyle.isActionHeader(h)) {
+                continue;
+            }
+            detailRows.add(List.of(h, safe(rowValues.get(i))));
+        }
+        List<String[]> summary = List.<String[]>of(
+                new String[]{"Tipo de Documento", "Ficha Individual - " + safe(reportTitle)},
+                new String[]{"Emitido por", safeOrDefault(generatedBy, currentUserDisplay())});
+        return buildTablePreviewHtml("Ficha Individual - " + safe(reportTitle), subtitle, detailHeaders, detailRows, summary);
+    }
+
+    public static void exportSingleRowPdf(
+            String reportTitle,
+            List<String> headers,
+            List<String> rowValues,
+            String generatedBy,
+            Path outputPath) throws IOException {
+        List<String> detailHeaders = List.of("Campo", "Detalle Registrado");
+        List<List<String>> detailRows = new ArrayList<>();
+        for (int i = 0; i < headers.size() && i < rowValues.size(); i++) {
+            String h = safe(headers.get(i));
+            if (TableStyle.isActionHeader(h)) {
+                continue;
+            }
+            detailRows.add(List.of(h, safe(rowValues.get(i))));
+        }
+        List<String[]> summary = List.<String[]>of(
+                new String[]{"REGISTRO", rowValues.isEmpty() ? "-" : safe(rowValues.get(0))},
+                new String[]{"MÓDULO", safe(reportTitle)});
+        exportTableReportPdf(
+                "Ficha Individual - " + safe(reportTitle),
+                "Individual",
+                null,
+                null,
+                detailHeaders,
+                detailRows,
+                summary,
+                null,
+                generatedBy,
+                outputPath);
+    }
+
+    public static String buildQuoteProformaPreviewHtml(
+            String quoteCode,
+            String customerName,
+            String customerIdNumber,
+            String customerPhone,
+            List<OrderDetail> details,
+            double subtotal,
+            double discountPercent,
+            double discountAmount,
+            boolean includeIva,
+            double ivaAmount,
+            double grandTotal,
+            int validityDays,
+            String notes,
+            String generatedBy) {
+        List<String> headers = List.of("Item", "Producto / Servicio", "Cant.", "P. Unit. ($)", "Subtotal ($)");
+        List<List<String>> rows = new ArrayList<>();
+        for (int i = 0; i < details.size(); i++) {
+            OrderDetail d = details.get(i);
+            rows.add(List.of(
+                    String.format("%02d", i + 1),
+                    safe(d.getItemName()),
+                    String.valueOf(d.getQuantity()),
+                    "$" + money(d.getUnitPrice()),
+                    "$" + money(d.calculateSubtotal())));
+        }
+        String subtitle = "Proforma N.° " + safe(quoteCode)
+                + " · Cliente: " + safe(customerName)
+                + (customerIdNumber != null && !customerIdNumber.isBlank() ? " (CI/RUC: " + safe(customerIdNumber) + ")" : "")
+                + (customerPhone != null && !customerPhone.isBlank() ? " · Tel: " + safe(customerPhone) : "")
+                + " · Validez: " + validityDays + " días";
+        List<String[]> summary = new ArrayList<>();
+        summary.add(new String[]{"Subtotal", "$" + money(subtotal)});
+        if (discountAmount > 0.009) {
+            summary.add(new String[]{String.format(Locale.US, "Descuento (%.1f%%)", discountPercent), "-$" + money(discountAmount)});
+        }
+        summary.add(new String[]{includeIva ? "IVA (15%)" : "IVA (No incluido)", "$" + money(ivaAmount)});
+        summary.add(new String[]{"TOTAL PROFORMA ESTIMADO", "$" + money(grandTotal)});
+        if (notes != null && !notes.isBlank()) {
+            summary.add(new String[]{"Especificaciones / Notas", safe(notes)});
+        }
+        summary.add(new String[]{"Elaborado por", safeOrDefault(generatedBy, currentUserDisplay())});
+        return buildTablePreviewHtml("PROFORMA / COTIZACIÓN DE IMPRENTA", subtitle, headers, rows, summary);
+    }
+
+    public static void exportQuoteProformaPdf(
+            String quoteCode,
+            String customerName,
+            String customerIdNumber,
+            String customerPhone,
+            List<OrderDetail> details,
+            double subtotal,
+            double discountPercent,
+            double discountAmount,
+            boolean includeIva,
+            double ivaAmount,
+            double grandTotal,
+            int validityDays,
+            String notes,
+            String generatedBy,
+            Path outputPath) throws IOException {
+        List<String[]> metaRows = new ArrayList<>();
+        metaRows.add(new String[]{"Cliente / Razón Social:", safe(customerName), "N.° Proforma:", safe(quoteCode)});
+        metaRows.add(new String[]{
+            "Cédula / RUC:",
+            (customerIdNumber == null || customerIdNumber.isBlank()) ? "-" : safe(customerIdNumber),
+            "Validez de oferta:",
+            validityDays + " días calendario"
+        });
+        metaRows.add(new String[]{
+            "Teléfono:",
+            (customerPhone == null || customerPhone.isBlank()) ? "-" : safe(customerPhone),
+            "Fecha Emisión:",
+            LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"))
+        });
+
+        List<String> headers = List.of("Cod.", "Cant.", "Producto / Servicio", "P. Unit. ($)", "Subtotal ($)");
+        float[] widths = new float[]{0.9f, 0.9f, 4.2f, 1.4f, 1.5f};
+        int[] alignments = new int[]{
+            Element.ALIGN_CENTER, Element.ALIGN_RIGHT, Element.ALIGN_LEFT,
+            Element.ALIGN_RIGHT, Element.ALIGN_RIGHT
+        };
+
+        List<List<String>> rows = new ArrayList<>();
+        for (int i = 0; i < details.size(); i++) {
+            OrderDetail d = details.get(i);
+            rows.add(List.of(
+                    String.format("%03d", i + 1),
+                    String.valueOf(d.getQuantity()),
+                    safe(d.getItemName()),
+                    money(d.getUnitPrice()),
+                    money(d.calculateSubtotal())));
+        }
+
+        List<String[]> additionalInfo = new ArrayList<>();
+        additionalInfo.add(new String[]{"Elaborado por:", safeOrDefault(generatedBy, currentUserDisplay())});
+        additionalInfo.add(new String[]{"Validez:", validityDays + " días a partir de la fecha de emisión"});
+        additionalInfo.add(new String[]{"Notas:", (notes == null || notes.isBlank()) ? "Precios sujetos a aprobación de arte final." : safe(notes)});
+
+        List<String[]> conditions = List.<String[]>of(
+                new String[]{"Anticipo sugerido (50%)", "$" + money(MoneyUtils.round(grandTotal * 0.5))},
+                new String[]{"Saldo contra entrega (50%)", "$" + money(MoneyUtils.subtract(grandTotal, MoneyUtils.round(grandTotal * 0.5)))});
+
+        List<String[]> summaryRows = new ArrayList<>();
+        summaryRows.add(new String[]{"SUBTOTAL", money(subtotal)});
+        summaryRows.add(new String[]{String.format(Locale.US, "DESCUENTO (%.1f%%)", discountPercent), money(discountAmount)});
+        summaryRows.add(new String[]{includeIva ? "IVA 15%" : "IVA 0%", money(ivaAmount)});
+        summaryRows.add(new String[]{"TOTAL PROFORMA", money(grandTotal)});
+
+        writeDocument(
+                outputPath,
+                "PROFORMA / COTIZACIÓN",
+                "001-PRO-" + digitsOrPad(quoteCode),
+                metaRows,
+                headers,
+                widths,
+                alignments,
+                rows,
+                additionalInfo,
+                "Condiciones Comerciales Sugeridas",
+                conditions,
+                summaryRows);
+    }
+
+    public static String buildJTablePreviewHtml(
+            String title,
+            String subtitle,
+            JTable table,
+            List<String[]> summaryRows) {
+        List<String> headers = new ArrayList<>();
+        List<Integer> exportCols = new ArrayList<>();
+        for (int c = 0; c < table.getColumnCount(); c++) {
+            String colName = table.getColumnName(c);
+            if (!TableStyle.isActionHeader(colName)) {
+                headers.add(colName);
+                exportCols.add(c);
+            }
+        }
+        List<List<String>> rows = new ArrayList<>();
+        for (int r = 0; r < table.getRowCount(); r++) {
+            List<String> row = new ArrayList<>();
+            for (int c : exportCols) {
+                Object val = table.getValueAt(r, c);
+                row.add(val == null ? "" : val.toString());
+            }
+            rows.add(row);
+        }
+        return buildTablePreviewHtml(title, subtitle, headers, rows, summaryRows);
+    }
+
+    public static String buildTablePreviewHtml(
+            String title,
+            String subtitle,
+            List<String> headers,
+            List<List<String>> rows,
+            List<String[]> summaryRows) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("<html><body style='font-family:Segoe UI,Arial,sans-serif; margin:12px 16px; color:#1A2530; background:#FFFFFF;'>");
+        sb.append("<table width='100%' cellpadding='8' cellspacing='0' style='background:#0F4A6C; color:#FFFFFF;'><tr>");
+        sb.append("<td width='55%'><div style='font-size:15px; font-weight:bold;'>").append(escapeHtml(COMMERCIAL_NAME)).append("</div>");
+        sb.append("<div style='font-size:10px; color:#F2D63D;'>RUC: ").append(ISSUER_RUC).append(" · ").append(escapeHtml(ISSUER_ADDRESS)).append("</div></td>");
+        sb.append("<td width='45%' align='right'><div style='font-size:13px; font-weight:bold;'>").append(escapeHtml(title)).append("</div>");
+        sb.append("<div style='font-size:10px; color:#DCEBF5;'>Emitido: ").append(LocalDateTime.now().format(TS_DISPLAY)).append("</div></td>");
+        sb.append("</tr></table>");
+        sb.append("<table width='100%' cellpadding='0' cellspacing='0'><tr>")
+                .append("<td width='25%' height='4' bgcolor='#1BA3DC'></td>")
+                .append("<td width='25%' height='4' bgcolor='#C81E78'></td>")
+                .append("<td width='25%' height='4' bgcolor='#F2D63D'></td>")
+                .append("<td width='25%' height='4' bgcolor='#231F20'></td>")
+                .append("</tr></table>");
+        if (subtitle != null && !subtitle.isBlank()) {
+            sb.append("<div style='margin:8px 0; padding:6px 10px; background:#F4F6F9; border:1px solid #D5DFE8; font-size:10px; color:#0B4A6F;'><b>")
+                    .append(escapeHtml(subtitle)).append("</b></div>");
+        }
+        sb.append("<table width='100%' cellpadding='5' cellspacing='0' style='border-collapse:collapse; font-size:10px; margin-top:6px;'>");
+        sb.append("<tr bgcolor='#0B4A6F' style='color:#FFFFFF;'>");
+        for (String h : headers) {
+            sb.append("<th align='left' style='border:1px solid #D5DFE8; padding:5px; color:#FFFFFF;'>").append(escapeHtml(h)).append("</th>");
+        }
+        sb.append("</tr>");
+        if (rows.isEmpty()) {
+            sb.append("<tr><td colspan='").append(Math.max(1, headers.size()))
+                    .append("' align='center' style='border:1px solid #D5DFE8; padding:12px; color:#5B6B7A;'>No hay registros para mostrar en este reporte.</td></tr>");
+        } else {
+            for (int r = 0; r < rows.size(); r++) {
+                String bg = (r % 2 == 1) ? "#F8FAFC" : "#FFFFFF";
+                sb.append("<tr bgcolor='").append(bg).append("'>");
+                List<String> row = rows.get(r);
+                for (int c = 0; c < headers.size(); c++) {
+                    String val = c < row.size() ? safe(row.get(c)) : "";
+                    sb.append("<td style='border:1px solid #D5DFE8; padding:4px 5px;'>").append(escapeHtml(val)).append("</td>");
+                }
+                sb.append("</tr>");
+            }
+        }
+        sb.append("</table>");
+        if (summaryRows != null && !summaryRows.isEmpty()) {
+            sb.append("<table width='100%' cellpadding='5' cellspacing='0' style='margin-top:10px; border:1px solid #D5DFE8; background:#F4F6F9; font-size:10px;'>");
+            for (String[] pair : summaryRows) {
+                sb.append("<tr><td style='border-bottom:1px solid #E2E8F0;'><b>").append(escapeHtml(pair[0])).append("</b></td>")
+                        .append("<td align='right' style='border-bottom:1px solid #E2E8F0; color:#0B4A6F;'><b>").append(escapeHtml(pair[1])).append("</b></td></tr>");
+            }
+            sb.append("</table>");
+        }
+        sb.append("</body></html>");
+        return sb.toString();
+    }
+
+    private static String escapeHtml(String value) {
+        if (value == null) {
+            return "";
+        }
+        return value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
 
     public static void exportWorkOrdersReportPdf(
@@ -577,13 +956,18 @@ public final class PdfReportGenerator {
             throw new IllegalArgumentException("No hay datos disponibles en la tabla para exportar.");
         }
         List<String> headers = new ArrayList<>();
+        List<Integer> exportCols = new ArrayList<>();
         for (int c = 0; c < table.getColumnCount(); c++) {
-            headers.add(table.getColumnName(c));
+            String colName = table.getColumnName(c);
+            if (!TableStyle.isActionHeader(colName)) {
+                headers.add(colName);
+                exportCols.add(c);
+            }
         }
         List<List<String>> rows = new ArrayList<>();
         for (int r = 0; r < table.getRowCount(); r++) {
             List<String> row = new ArrayList<>();
-            for (int c = 0; c < table.getColumnCount(); c++) {
+            for (int c : exportCols) {
                 Object val = table.getValueAt(r, c);
                 row.add(val == null ? "" : val.toString());
             }
@@ -676,7 +1060,6 @@ public final class PdfReportGenerator {
         wrapper.setWidthPercentage(100f);
         wrapper.setSpacingAfter(8f);
 
-        // Left column: Logo + Issuer box
         PdfPTable leftColumn = new PdfPTable(1);
         leftColumn.setWidthPercentage(100f);
 
@@ -729,7 +1112,6 @@ public final class PdfReportGenerator {
         spacerCell.setBorder(Rectangle.NO_BORDER);
         wrapper.addCell(spacerCell);
 
-        // Right column: RUC + Document Title + Authorization + Barcode
         PdfPTable rightBox = new PdfPTable(1);
         rightBox.setWidthPercentage(100f);
 
@@ -872,7 +1254,6 @@ public final class PdfReportGenerator {
         PdfPTable leftColumn = new PdfPTable(1);
         leftColumn.setWidthPercentage(100f);
 
-        // Información Adicional box
         PdfPTable infoTable = new PdfPTable(new float[]{34f, 66f});
         infoTable.setWidthPercentage(100f);
         PdfPCell infoHeader = new PdfPCell(new Phrase("Información Adicional", FONT_LABEL));
@@ -894,7 +1275,6 @@ public final class PdfReportGenerator {
         infoContainer.setPaddingBottom(8f);
         leftColumn.addCell(infoContainer);
 
-        // Forma de pago / Desglose box
         PdfPTable breakdownTable = new PdfPTable(new float[]{68f, 32f});
         breakdownTable.setWidthPercentage(100f);
         PdfPCell brTitle = new PdfPCell(new Phrase(leftBottomTitle, FONT_LABEL));
@@ -932,7 +1312,6 @@ public final class PdfReportGenerator {
         gap.setBorder(Rectangle.NO_BORDER);
         bottom.addCell(gap);
 
-        // Right totals box
         PdfPTable totalsTable = new PdfPTable(new float[]{62f, 38f});
         totalsTable.setWidthPercentage(100f);
         for (int i = 0; i < summaryRows.size(); i++) {

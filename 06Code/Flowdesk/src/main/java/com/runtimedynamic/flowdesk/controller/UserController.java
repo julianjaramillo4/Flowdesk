@@ -85,6 +85,6 @@ public class UserController {
                 max = Math.max(max, Integer.parseInt(digits));
             }
         }
-        return "U-" + String.format("%03d", max + 1);
+        return "US-" + String.format("%03d", max + 1);
     }
 }

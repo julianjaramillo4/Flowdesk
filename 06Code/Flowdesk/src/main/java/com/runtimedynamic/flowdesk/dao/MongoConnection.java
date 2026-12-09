@@ -6,18 +6,22 @@ import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
+import com.runtimedynamic.flowdesk.utils.PasswordEncryptor;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicLong;
 import org.bson.Document;
 
 public final class MongoConnection {
 
     private static final String DEFAULT_DB = "flowdesk_db";
-    private static MongoConnection instance;
+    private static final AtomicLong CACHE_EPOCH = new AtomicLong(1L);
+    private static volatile MongoConnection instance;
 
     private MongoClient client;
     private MongoDatabase database;
@@ -27,11 +31,39 @@ public final class MongoConnection {
         connect();
     }
 
-    public static synchronized MongoConnection getInstance() {
-        if (instance == null) {
-            instance = new MongoConnection();
+    public static MongoConnection getInstance() {
+        MongoConnection current = instance;
+        if (current == null) {
+            synchronized (MongoConnection.class) {
+                if (instance == null) {
+                    instance = new MongoConnection();
+                }
+                current = instance;
+            }
         }
-        return instance;
+        return current;
+    }
+
+    public static void warmUpAsync() {
+        Thread worker = new Thread(() -> {
+            MongoConnection conn = getInstance();
+            if (conn.isConnected()) {
+                new UserDAO();
+                new CategoryDAO();
+                new CatalogDAO();
+                new CustomerDAO().findAll();
+            }
+        }, "flowdesk-mongo-warmup");
+        worker.setDaemon(true);
+        worker.start();
+    }
+
+    public static long getCacheEpoch() {
+        return CACHE_EPOCH.get();
+    }
+
+    public static void invalidateAllCaches() {
+        CACHE_EPOCH.incrementAndGet();
     }
 
     private void connect() {
@@ -43,8 +75,9 @@ public final class MongoConnection {
         try {
             MongoClientSettings settings = MongoClientSettings.builder()
                     .applyConnectionString(new ConnectionString(config[0]))
-                    .applyToClusterSettings(b -> b.serverSelectionTimeout(5, TimeUnit.SECONDS))
-                    .applyToSocketSettings(b -> b.connectTimeout(5, TimeUnit.SECONDS).readTimeout(8, TimeUnit.SECONDS))
+                    .applyToConnectionPoolSettings(b -> b.minSize(2).maxSize(10).maxWaitTime(4, TimeUnit.SECONDS))
+                    .applyToClusterSettings(b -> b.serverSelectionTimeout(4, TimeUnit.SECONDS))
+                    .applyToSocketSettings(b -> b.connectTimeout(4, TimeUnit.SECONDS).readTimeout(6, TimeUnit.SECONDS))
                     .build();
             client = MongoClients.create(settings);
             database = client.getDatabase(config[1]);
@@ -60,7 +93,8 @@ public final class MongoConnection {
         String envUri = System.getenv("FLOWDESK_MONGO_URI");
         String envDb = System.getenv("FLOWDESK_MONGO_DB");
         if (envUri != null && !envUri.isBlank()) {
-            return new String[]{envUri.trim(), envDb == null || envDb.isBlank() ? DEFAULT_DB : envDb.trim()};
+            String resolved = PasswordEncryptor.decryptSecret(envUri.trim());
+            return new String[]{resolved, envDb == null || envDb.isBlank() ? DEFAULT_DB : envDb.trim()};
         }
         Path file = Path.of(System.getProperty("user.dir"), "config", "mongodb.properties");
         if (!Files.isRegularFile(file)) {
@@ -70,15 +104,33 @@ public final class MongoConnection {
             Properties props = new Properties();
             try (InputStream in = Files.newInputStream(file)) {
                 props.load(in);
-                String uri = props.getProperty("mongodb.uri", "").trim();
+                String rawUri = props.getProperty("mongodb.uri", "").trim();
                 String db = props.getProperty("mongodb.database", DEFAULT_DB).trim();
-                if (!uri.isBlank() && !uri.contains("<db_password>")) {
-                    return new String[]{uri, db.isBlank() ? DEFAULT_DB : db};
+                if (!rawUri.isBlank() && !rawUri.contains("<db_password>")) {
+                    String resolvedUri;
+                    if (PasswordEncryptor.isEncryptedSecret(rawUri)) {
+                        resolvedUri = PasswordEncryptor.decryptSecret(rawUri);
+                    } else {
+                        resolvedUri = rawUri;
+                        persistEncryptedUri(file, props, resolvedUri, db);
+                    }
+                    return new String[]{resolvedUri, db.isBlank() ? DEFAULT_DB : db};
                 }
-            } catch (IOException ignored) {
+            } catch (IOException | RuntimeException ignored) {
             }
         }
         return new String[]{"", DEFAULT_DB};
+    }
+
+    private void persistEncryptedUri(Path file, Properties props, String plainUri, String db) {
+        try {
+            props.setProperty("mongodb.uri", PasswordEncryptor.encryptSecret(plainUri));
+            props.setProperty("mongodb.database", db.isBlank() ? DEFAULT_DB : db);
+            try (OutputStream out = Files.newOutputStream(file)) {
+                props.store(out, "FlowDesk MongoDB Atlas (URI cifrada con AES-256-GCM)");
+            }
+        } catch (IOException | RuntimeException ignored) {
+        }
     }
 
     public boolean isConnected() {

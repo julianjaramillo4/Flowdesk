@@ -10,6 +10,11 @@ import org.bson.Document;
 
 public class CustomerDAO implements IGenericDAO<Customer> {
 
+    private static final long CACHE_TTL_MS = 10_000L;
+    private static volatile List<Customer> cachedList = null;
+    private static volatile long cacheTimestamp = 0L;
+    private static volatile long cachedEpoch = -1L;
+
     private final MongoConnection connection = MongoConnection.getInstance();
     private final List<Customer> memory = new ArrayList<>();
 
@@ -20,6 +25,11 @@ public class CustomerDAO implements IGenericDAO<Customer> {
         }
     }
 
+    private static void invalidateCache() {
+        cachedList = null;
+        cacheTimestamp = 0L;
+    }
+
     @Override
     public void create(Customer customer) {
         if (connection.isConnected()) {
@@ -27,6 +37,7 @@ public class CustomerDAO implements IGenericDAO<Customer> {
                     Filters.eq("customerId", customer.getCustomerId()),
                     toDocument(customer),
                     new ReplaceOptions().upsert(true));
+            invalidateCache();
         } else {
             memory.add(customer);
         }
@@ -37,10 +48,19 @@ public class CustomerDAO implements IGenericDAO<Customer> {
         if (!connection.isConnected()) {
             return new ArrayList<>(memory);
         }
+        long now = System.currentTimeMillis();
+        long epoch = MongoConnection.getCacheEpoch();
+        List<Customer> cached = cachedList;
+        if (cached != null && cachedEpoch == epoch && (now - cacheTimestamp) < CACHE_TTL_MS) {
+            return new ArrayList<>(cached);
+        }
         List<Customer> list = new ArrayList<>();
         for (Document doc : getCollection().find()) {
             list.add(fromDocument(doc));
         }
+        cachedList = new ArrayList<>(list);
+        cacheTimestamp = now;
+        cachedEpoch = epoch;
         return list;
     }
 
@@ -58,6 +78,7 @@ public class CustomerDAO implements IGenericDAO<Customer> {
     public void update(Customer customer) {
         if (connection.isConnected()) {
             getCollection().replaceOne(Filters.eq("customerId", customer.getCustomerId()), toDocument(customer));
+            invalidateCache();
         } else {
             delete(customer.getCustomerId());
             memory.add(customer);
@@ -67,7 +88,9 @@ public class CustomerDAO implements IGenericDAO<Customer> {
     @Override
     public boolean delete(String id) {
         if (connection.isConnected()) {
-            return getCollection().deleteOne(Filters.eq("customerId", id)).getDeletedCount() > 0;
+            boolean removed = getCollection().deleteOne(Filters.eq("customerId", id)).getDeletedCount() > 0;
+            invalidateCache();
+            return removed;
         }
         return memory.removeIf(c -> c.getCustomerId().equalsIgnoreCase(id));
     }

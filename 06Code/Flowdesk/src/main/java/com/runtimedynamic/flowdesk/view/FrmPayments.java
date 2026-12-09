@@ -26,11 +26,13 @@ public class FrmPayments extends javax.swing.JFrame {
     public FrmPayments() {
         initComponents();
         UiHelper.setWindowIcon(this);
-        setMinimumSize(new Dimension(920, 580));
-        setSize(980, 650);
-        setLocationRelativeTo(null);
+        UiHelper.enableEscapeToClose(this);
+        UiHelper.maximizeModuleWindow(this);
         TableStyle.apply(tblData);
-        UiHelper.styleActionButtons(btnSave, btnUpdate, btnDelete, btnClear, btnPayOrder, btnClose, btnSearch, btnShowAll, btnExportPdf, btnGenerateReports);
+        UiHelper.styleActionButtons(btnCalendarMovementDate, btnSave, btnUpdate, btnDelete, btnClear, btnPayOrder, btnClose, btnSearch, btnShowAll, btnVoucher, btnExportPdf);
+        btnVoucher.setToolTipText("Vista previa y PDF individual del movimiento de caja seleccionado");
+        btnExportPdf.setToolTipText("Vista previa y PDF del listado actual de movimientos");
+        btnClose.setToolTipText("Cerrar ventana (Esc)");
         UiHelper.setPlaceholder(txtSearch, "Escriba para buscar...", "Buscar registros en la tabla");
         User current = AuthController.getCurrentUser();
         if (current != null) {
@@ -85,8 +87,8 @@ public class FrmPayments extends javax.swing.JFrame {
         txtSearch = new javax.swing.JTextField();
         btnSearch = new javax.swing.JButton();
         btnShowAll = new javax.swing.JButton();
+        btnVoucher = new javax.swing.JButton();
         btnExportPdf = new javax.swing.JButton();
-        btnGenerateReports = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
         tblData = new javax.swing.JTable();
 
@@ -376,23 +378,23 @@ public class FrmPayments extends javax.swing.JFrame {
             }
         });
 
-        btnExportPdf.setBackground(new java.awt.Color(200, 30, 120));
-        btnExportPdf.setFont(new java.awt.Font("Segoe UI", 1, 12));
-        btnExportPdf.setForeground(new java.awt.Color(255, 255, 255));
-        btnExportPdf.setText("Exportar PDF");
-        btnExportPdf.addActionListener(new java.awt.event.ActionListener() {
+        btnVoucher.setBackground(new java.awt.Color(27, 115, 64));
+        btnVoucher.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        btnVoucher.setForeground(new java.awt.Color(255, 255, 255));
+        btnVoucher.setText("Comprobante Mov.");
+        btnVoucher.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnExportPdfActionPerformed(evt);
+                btnVoucherActionPerformed(evt);
             }
         });
 
-        btnGenerateReports.setBackground(new java.awt.Color(11, 74, 111));
-        btnGenerateReports.setFont(new java.awt.Font("Segoe UI", 1, 12));
-        btnGenerateReports.setForeground(new java.awt.Color(255, 255, 255));
-        btnGenerateReports.setText("Generar Reportes");
-        btnGenerateReports.addActionListener(new java.awt.event.ActionListener() {
+        btnExportPdf.setBackground(new java.awt.Color(200, 30, 120));
+        btnExportPdf.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        btnExportPdf.setForeground(new java.awt.Color(255, 255, 255));
+        btnExportPdf.setText("PDF Listado");
+        btnExportPdf.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnGenerateReportsActionPerformed(evt);
+                btnExportPdfActionPerformed(evt);
             }
         });
 
@@ -404,15 +406,15 @@ public class FrmPayments extends javax.swing.JFrame {
                 .addGap(16, 16, 16)
                 .addComponent(lblSearch)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(txtSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 240, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(txtSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 175, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(btnSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 90, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 92, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(btnShowAll, javax.swing.GroupLayout.PREFERRED_SIZE, 98, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnShowAll, javax.swing.GroupLayout.PREFERRED_SIZE, 104, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(btnExportPdf, javax.swing.GroupLayout.PREFERRED_SIZE, 124, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnVoucher, javax.swing.GroupLayout.PREFERRED_SIZE, 158, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(btnGenerateReports, javax.swing.GroupLayout.PREFERRED_SIZE, 152, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnExportPdf, javax.swing.GroupLayout.PREFERRED_SIZE, 126, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(16, 16, 16))
         );
         pnlSearchLayout.setVerticalGroup(
@@ -424,8 +426,8 @@ public class FrmPayments extends javax.swing.JFrame {
                     .addComponent(txtSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnShowAll, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnExportPdf, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnGenerateReports, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(btnVoucher, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnExportPdf, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(6, Short.MAX_VALUE))
         );
 
@@ -507,6 +509,9 @@ public class FrmPayments extends javax.swing.JFrame {
     }//GEN-LAST:event_btnUpdateActionPerformed
 
     private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteActionPerformed
+        if (!UiHelper.confirmDelete(this, "el movimiento de caja " + txtMovementId.getText())) {
+            return;
+        }
         try {
             controller.delete(txtMovementId.getText());
             clearForm();
@@ -587,7 +592,14 @@ public class FrmPayments extends javax.swing.JFrame {
     }//GEN-LAST:event_btnCloseActionPerformed
 
     private void btnSearchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSearchActionPerformed
-        fillTable(controller.search(UiHelper.getFieldValue(txtSearch)));
+        String q = UiHelper.getFieldValue(txtSearch);
+        List<CashMovement> matches = controller.search(q);
+        fillTable(matches);
+        if (matches.isEmpty()) {
+            UiHelper.showInfoStatus(lblStatus, "No se encontraron movimientos para \"" + q + "\".");
+        } else {
+            UiHelper.showInfoStatus(lblStatus, "Se encontraron " + matches.size() + " movimientos.");
+        }
     }//GEN-LAST:event_btnSearchActionPerformed
 
     private void btnShowAllActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnShowAllActionPerformed
@@ -595,21 +607,58 @@ public class FrmPayments extends javax.swing.JFrame {
         loadTable();
     }//GEN-LAST:event_btnShowAllActionPerformed
 
-    private void btnExportPdfActionPerformed(java.awt.event.ActionEvent evt) {
+    private void btnVoucherActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVoucherActionPerformed
+        CashMovement selectedMovement = rowSelected ? controller.findById(txtMovementId.getText()) : null;
+        if (selectedMovement == null) {
+            UiHelper.showInfoStatus(lblStatus, "Seleccione un movimiento en la tabla para generar su comprobante individual.");
+            return;
+        }
+        String userDisplay = PdfReportGenerator.currentUserDisplay();
+        String html = PdfReportGenerator.buildCashMovementPreviewHtml(selectedMovement, userDisplay);
+        FrmReportPreview.showPreview(
+                this,
+                "Comprobante Individual - Movimiento " + selectedMovement.getMovementId(),
+                html,
+                previewStatus -> {
+                    PdfReportGenerator.promptAndSavePdf(
+                            this,
+                            previewStatus,
+                            "comprobante_movimiento_" + selectedMovement.getMovementId() + ".pdf",
+                            path -> PdfReportGenerator.exportCashMovementPdf(selectedMovement, userDisplay, path));
+                    UiHelper.showSuccess(lblStatus, previewStatus.getText());
+                });
+    }//GEN-LAST:event_btnVoucherActionPerformed
+
+    private void btnExportPdfActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnExportPdfActionPerformed
         String query = UiHelper.getFieldValue(txtSearch);
         List<CashMovement> movements = query.isEmpty() ? controller.findAll() : controller.search(query);
         String label = query.isEmpty() ? "Listado general" : "Búsqueda: " + query;
         String userDisplay = PdfReportGenerator.currentUserDisplay();
-        PdfReportGenerator.promptAndSavePdf(
+        double income = controller.getTotalIncome(movements);
+        double expense = controller.getTotalExpense(movements);
+        double balance = controller.getBalance(movements);
+        String html = PdfReportGenerator.buildJTablePreviewHtml(
+                "Listado de Movimientos de Caja",
+                label + " · Generado por: " + userDisplay,
+                tblData,
+                List.of(
+                        new String[]{"Total Movimientos", String.valueOf(movements.size())},
+                        new String[]{"Total Ingresos", String.format(Locale.US, "$%.2f", income)},
+                        new String[]{"Total Egresos", String.format(Locale.US, "$%.2f", expense)},
+                        new String[]{"Balance Neto", String.format(Locale.US, "$%.2f", balance)}));
+        FrmReportPreview.showPreview(
                 this,
-                lblStatus,
-                "reporte_caja_flowdesk.pdf",
-                path -> PdfReportGenerator.exportCashMovementsReportPdf(movements, label, null, null, userDisplay, path));
-    }
-
-    private void btnGenerateReportsActionPerformed(java.awt.event.ActionEvent evt) {
-        new FrmGenerateReport(FrmGenerateReport.TYPE_CASH).setVisible(true);
-    }
+                "Vista Previa - Movimientos de Caja",
+                html,
+                previewStatus -> {
+                    PdfReportGenerator.promptAndSavePdf(
+                            this,
+                            previewStatus,
+                            "reporte_caja_flowdesk.pdf",
+                            path -> PdfReportGenerator.exportCashMovementsReportPdf(movements, label, null, null, userDisplay, path));
+                    UiHelper.showSuccess(lblStatus, previewStatus.getText());
+                });
+    }//GEN-LAST:event_btnExportPdfActionPerformed
 
     private void tblDataMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblDataMouseClicked
         int row = tblData.getSelectedRow();
@@ -639,6 +688,7 @@ public class FrmPayments extends javax.swing.JFrame {
         btnSave.setEnabled(!rowSelected && hasRequired);
         btnUpdate.setEnabled(rowSelected && hasRequired);
         btnDelete.setEnabled(rowSelected && AuthController.canDeleteRecords());
+        btnVoucher.setEnabled(rowSelected);
     }
 
     private void clearForm() {
@@ -684,12 +734,12 @@ public class FrmPayments extends javax.swing.JFrame {
     private javax.swing.JButton btnClose;
     private javax.swing.JButton btnDelete;
     private javax.swing.JButton btnExportPdf;
-    private javax.swing.JButton btnGenerateReports;
     private javax.swing.JButton btnPayOrder;
     private javax.swing.JButton btnSave;
     private javax.swing.JButton btnSearch;
     private javax.swing.JButton btnShowAll;
     private javax.swing.JButton btnUpdate;
+    private javax.swing.JButton btnVoucher;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JLabel lblProfileInfo;
     private javax.swing.JLabel lblSearch;

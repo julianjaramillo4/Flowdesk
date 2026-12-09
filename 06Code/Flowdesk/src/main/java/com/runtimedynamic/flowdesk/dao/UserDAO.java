@@ -6,10 +6,18 @@ import com.mongodb.client.model.ReplaceOptions;
 import com.runtimedynamic.flowdesk.model.User;
 import com.runtimedynamic.flowdesk.utils.PasswordEncryptor;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import org.bson.Document;
 
 public class UserDAO implements IGenericDAO<User> {
+
+    private static final long CACHE_TTL_MS = 10_000L;
+    private static volatile boolean seeded = false;
+    private static volatile List<User> cachedList = null;
+    private static volatile long cacheTimestamp = 0L;
+    private static volatile long cachedEpoch = -1L;
 
     private final MongoConnection connection = MongoConnection.getInstance();
     private final List<User> memory = new ArrayList<>();
@@ -28,18 +36,36 @@ public class UserDAO implements IGenericDAO<User> {
             }
             return;
         }
-        if (findByRole("ADMIN") == null) {
-            create(new User("U-ADMIN", "admin", "admin123", "ADMIN"));
+        if (seeded) {
+            return;
         }
-        if (findByRole("MANAGER") == null) {
-            create(new User("U-MANAGER", "gerente1", "gerente123", "MANAGER"));
+        synchronized (UserDAO.class) {
+            if (seeded) {
+                return;
+            }
+            seeded = true;
+            Set<String> existingRoles = new HashSet<>();
+            for (User u : findAll()) {
+                existingRoles.add(u.getRole().toUpperCase());
+            }
+            if (!existingRoles.contains("ADMIN")) {
+                create(new User("U-ADMIN", "admin", "admin123", "ADMIN"));
+            }
+            if (!existingRoles.contains("MANAGER")) {
+                create(new User("U-MANAGER", "gerente1", "gerente123", "MANAGER"));
+            }
+            if (!existingRoles.contains("CASHIER")) {
+                create(new User("U-CASHIER", "cajero1", "cajero123", "CASHIER"));
+            }
+            if (!existingRoles.contains("EMPLOYEE")) {
+                create(new User("U-EMPLOYEE", "empleado1", "empleado123", "EMPLOYEE"));
+            }
         }
-        if (findByRole("CASHIER") == null) {
-            create(new User("U-CASHIER", "cajero1", "cajero123", "CASHIER"));
-        }
-        if (findByRole("EMPLOYEE") == null) {
-            create(new User("U-EMPLOYEE", "empleado1", "empleado123", "EMPLOYEE"));
-        }
+    }
+
+    private static void invalidateCache() {
+        cachedList = null;
+        cacheTimestamp = 0L;
     }
 
     @Override
@@ -50,6 +76,7 @@ public class UserDAO implements IGenericDAO<User> {
                     Filters.eq("userId", user.getUserId()),
                     toDocument(user),
                     new ReplaceOptions().upsert(true));
+            invalidateCache();
         } else {
             memory.add(user);
         }
@@ -60,10 +87,19 @@ public class UserDAO implements IGenericDAO<User> {
         if (!connection.isConnected()) {
             return new ArrayList<>(memory);
         }
+        long now = System.currentTimeMillis();
+        long epoch = MongoConnection.getCacheEpoch();
+        List<User> cached = cachedList;
+        if (cached != null && cachedEpoch == epoch && (now - cacheTimestamp) < CACHE_TTL_MS) {
+            return new ArrayList<>(cached);
+        }
         List<User> list = new ArrayList<>();
         for (Document doc : getCollection().find()) {
             list.add(fromDocument(doc));
         }
+        cachedList = new ArrayList<>(list);
+        cacheTimestamp = now;
+        cachedEpoch = epoch;
         return list;
     }
 
@@ -110,6 +146,7 @@ public class UserDAO implements IGenericDAO<User> {
         user.setPassword(PasswordEncryptor.encrypt(user.getPassword()));
         if (connection.isConnected()) {
             getCollection().replaceOne(Filters.eq("userId", user.getUserId()), toDocument(user));
+            invalidateCache();
         } else {
             delete(user.getUserId());
             memory.add(user);
@@ -119,7 +156,9 @@ public class UserDAO implements IGenericDAO<User> {
     @Override
     public boolean delete(String id) {
         if (connection.isConnected()) {
-            return getCollection().deleteOne(Filters.eq("userId", id)).getDeletedCount() > 0;
+            boolean removed = getCollection().deleteOne(Filters.eq("userId", id)).getDeletedCount() > 0;
+            invalidateCache();
+            return removed;
         }
         return memory.removeIf(u -> u.getUserId().equalsIgnoreCase(id));
     }
@@ -137,9 +176,13 @@ public class UserDAO implements IGenericDAO<User> {
 
     private User fromDocument(Document doc) {
         return new User(
-                doc.getString("userId"),
-                doc.getString("username"),
-                doc.getString("password"),
-                doc.getString("role"));
+                safe(doc.getString("userId")),
+                safe(doc.getString("username")),
+                safe(doc.getString("password")),
+                safe(doc.getString("role")));
+    }
+
+    private String safe(String value) {
+        return value == null ? "" : value;
     }
 }

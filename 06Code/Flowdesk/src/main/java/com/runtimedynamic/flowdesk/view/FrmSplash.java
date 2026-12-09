@@ -15,18 +15,18 @@ public class FrmSplash extends javax.swing.JFrame {
         initComponents();
         UiHelper.setWindowIcon(this);
         UiHelper.setLogo(lblLogo, 240, 180);
-        new Thread(MongoConnection::getInstance).start();
+        MongoConnection.warmUpAsync();
         startLoadingTimer();
     }
 
     private void startLoadingTimer() {
-        splashTimer = new Timer(25, evt -> {
-            progress += 2;
+        splashTimer = new Timer(18, evt -> {
+            progress += 4;
             if (progress > 100) {
                 progress = 100;
             }
             pbLoading.setValue(progress);
-            lblLoading.setText("Cargando módulos del sistema... " + progress + "%");
+            lblLoading.setText("Iniciando FlowDesk... " + progress + "%");
             if (progress >= 100) {
                 splashTimer.stop();
                 new FrmLogin().setVisible(true);

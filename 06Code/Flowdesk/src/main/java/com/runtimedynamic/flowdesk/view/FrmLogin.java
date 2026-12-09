@@ -1,6 +1,7 @@
 package com.runtimedynamic.flowdesk.view;
 
 import com.runtimedynamic.flowdesk.controller.AuthController;
+import com.runtimedynamic.flowdesk.model.User;
 import com.runtimedynamic.flowdesk.utils.UiHelper;
 
 public class FrmLogin extends javax.swing.JFrame {
@@ -15,6 +16,10 @@ public class FrmLogin extends javax.swing.JFrame {
         UiHelper.configurePasswordDots(pwdPassword);
         pwdPassword.setToolTipText("Ingrese su contraseña de acceso");
         UiHelper.styleActionButtons(btnLogin, btnCreateUser, btnCancel);
+        btnLogin.setToolTipText("Iniciar sesión detectando su perfil automáticamente");
+        btnCreateUser.setToolTipText("Crear un nuevo usuario con autorización de Administrador");
+        btnCancel.setToolTipText("Salir del sistema");
+        getRootPane().setDefaultButton(btnLogin);
         UiHelper.attachChangeListener(this::updateLoginButtonState, txtUser);
         UiHelper.attachPasswordListener(this::updateLoginButtonState, pwdPassword);
         updateLoginButtonState();
@@ -24,6 +29,15 @@ public class FrmLogin extends javax.swing.JFrame {
         boolean hasUser = !UiHelper.getFieldValue(txtUser).isEmpty();
         boolean hasPassword = pwdPassword.getPassword().length > 0;
         btnLogin.setEnabled(hasUser && hasPassword);
+        if (!hasUser && !hasPassword) {
+            UiHelper.showInfoStatus(lblMessage, "Ingrese su usuario y contraseña para entrar.");
+        } else if (hasUser && !hasPassword) {
+            UiHelper.showWarning(lblMessage, "Falta ingresar su contraseña.");
+        } else if (!hasUser) {
+            UiHelper.showWarning(lblMessage, "Falta ingresar su nombre de usuario.");
+        } else {
+            UiHelper.showInfoStatus(lblMessage, "Listo. Presione Enter o 'Ingresar' (su perfil es automático).");
+        }
     }
 
     @SuppressWarnings("unchecked")
@@ -44,8 +58,6 @@ public class FrmLogin extends javax.swing.JFrame {
         pnlForm = new javax.swing.JPanel();
         lblTitle = new javax.swing.JLabel();
         lblSubtitle = new javax.swing.JLabel();
-        lblRole = new javax.swing.JLabel();
-        cmbRole = new javax.swing.JComboBox<>();
         lblUser = new javax.swing.JLabel();
         txtUser = new javax.swing.JTextField();
         lblPassword = new javax.swing.JLabel();
@@ -190,13 +202,7 @@ public class FrmLogin extends javax.swing.JFrame {
 
         lblSubtitle.setFont(new java.awt.Font("Segoe UI", 0, 12));
         lblSubtitle.setForeground(new java.awt.Color(91, 107, 122));
-        lblSubtitle.setText("Elija su perfil de acceso e ingrese su usuario y contraseña");
-
-        lblRole.setFont(new java.awt.Font("Segoe UI", 1, 12));
-        lblRole.setText("Perfil de usuario:");
-
-        cmbRole.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        cmbRole.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Administrador", "Gerente", "Cajero", "Empleado" }));
+        lblSubtitle.setText("Ingrese su usuario y contraseña (perfil automático)");
 
         lblUser.setFont(new java.awt.Font("Segoe UI", 1, 12));
         lblUser.setText("Usuario:");
@@ -254,8 +260,6 @@ public class FrmLogin extends javax.swing.JFrame {
                 .addGroup(pnlFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                     .addComponent(lblTitle)
                     .addComponent(lblSubtitle)
-                    .addComponent(lblRole)
-                    .addComponent(cmbRole, javax.swing.GroupLayout.PREFERRED_SIZE, 350, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(lblUser)
                     .addComponent(txtUser, javax.swing.GroupLayout.PREFERRED_SIZE, 350, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(lblPassword)
@@ -264,38 +268,34 @@ public class FrmLogin extends javax.swing.JFrame {
                     .addGroup(pnlFormLayout.createSequentialGroup()
                         .addComponent(btnLogin, javax.swing.GroupLayout.PREFERRED_SIZE, 115, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(10, 10, 10)
-                        .addComponent(btnCreateUser, javax.swing.GroupLayout.PREFERRED_SIZE, 125, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(btnCreateUser, javax.swing.GroupLayout.PREFERRED_SIZE, 130, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(10, 10, 10)
-                        .addComponent(btnCancel, javax.swing.GroupLayout.PREFERRED_SIZE, 90, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addComponent(btnCancel, javax.swing.GroupLayout.PREFERRED_SIZE, 85, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addContainerGap(38, Short.MAX_VALUE))
         );
         pnlFormLayout.setVerticalGroup(
             pnlFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlFormLayout.createSequentialGroup()
-                .addGap(30, 30, 30)
+                .addGap(44, 44, 44)
                 .addComponent(lblTitle)
                 .addGap(4, 4, 4)
                 .addComponent(lblSubtitle)
-                .addGap(24, 24, 24)
-                .addComponent(lblRole)
-                .addGap(4, 4, 4)
-                .addComponent(cmbRole, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(14, 14, 14)
+                .addGap(28, 28, 28)
                 .addComponent(lblUser)
-                .addGap(4, 4, 4)
-                .addComponent(txtUser, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(14, 14, 14)
-                .addComponent(lblPassword)
-                .addGap(4, 4, 4)
-                .addComponent(pwdPassword, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(14, 14, 14)
-                .addComponent(lblMessage, javax.swing.GroupLayout.PREFERRED_SIZE, 24, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(6, 6, 6)
+                .addComponent(txtUser, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
+                .addComponent(lblPassword)
+                .addGap(6, 6, 6)
+                .addComponent(pwdPassword, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addComponent(lblMessage, javax.swing.GroupLayout.PREFERRED_SIZE, 24, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(22, 22, 22)
                 .addGroup(pnlFormLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnLogin, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnCreateUser, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnCancel, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(30, Short.MAX_VALUE))
+                    .addComponent(btnLogin, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnCreateUser, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnCancel, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(44, Short.MAX_VALUE))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -341,12 +341,13 @@ public class FrmLogin extends javax.swing.JFrame {
     }//GEN-LAST:event_btnCancelActionPerformed
 
     private void doLogin() {
-        String role = String.valueOf(cmbRole.getSelectedItem());
         String username = UiHelper.getFieldValue(txtUser);
         String password = new String(pwdPassword.getPassword());
-        String errorMessage = authController.loginWithMessage(username, password, role);
+        String errorMessage = authController.loginWithMessage(username, password);
         if (errorMessage == null) {
-            new FrmWelcome(role, username).setVisible(true);
+            User current = AuthController.getCurrentUser();
+            String detectedRole = current != null ? AuthController.toRoleLabel(current.getRole()) : "Empleado";
+            new FrmWelcome(detectedRole, username).setVisible(true);
             dispose();
         } else {
             UiHelper.showError(this, lblMessage, errorMessage);
@@ -360,14 +361,12 @@ public class FrmLogin extends javax.swing.JFrame {
     private javax.swing.JButton btnCancel;
     private javax.swing.JButton btnCreateUser;
     private javax.swing.JButton btnLogin;
-    private javax.swing.JComboBox<String> cmbRole;
     private javax.swing.JLabel lblAddress;
     private javax.swing.JLabel lblBrandTitle;
     private javax.swing.JLabel lblLogo;
     private javax.swing.JLabel lblMessage;
     private javax.swing.JLabel lblPassword;
     private javax.swing.JLabel lblPhones;
-    private javax.swing.JLabel lblRole;
     private javax.swing.JLabel lblSri;
     private javax.swing.JLabel lblSubtitle;
     private javax.swing.JLabel lblTitle;

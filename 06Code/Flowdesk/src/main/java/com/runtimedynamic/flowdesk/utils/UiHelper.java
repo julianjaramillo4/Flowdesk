@@ -1,29 +1,48 @@
 package com.runtimedynamic.flowdesk.utils;
 
+import com.runtimedynamic.flowdesk.view.FrmAlertDialog;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Container;
 import java.awt.Cursor;
+import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.GraphicsEnvironment;
 import java.awt.Image;
+import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.Window;
+import java.awt.event.ActionEvent;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
+import java.awt.event.KeyEvent;
 import java.net.URL;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.prefs.Preferences;
+import javax.swing.AbstractAction;
 import javax.swing.AbstractButton;
 import javax.swing.BorderFactory;
 import javax.swing.ButtonModel;
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
+import javax.swing.JComboBox;
 import javax.swing.JComponent;
+import javax.swing.JDialog;
+import javax.swing.JFrame;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
+import javax.swing.JPanel;
 import javax.swing.JPasswordField;
+import javax.swing.JRootPane;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
 import javax.swing.JTextField;
+import javax.swing.JViewport;
+import javax.swing.KeyStroke;
 import javax.swing.SwingConstants;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
@@ -40,6 +59,9 @@ public class UiHelper {
     public static final Color SUCCESS_BG = new Color(232, 245, 233);
     public static final Color DANGER = new Color(198, 40, 40);
     public static final Color DANGER_BG = new Color(255, 235, 238);
+    public static final Color WARNING = new Color(156, 95, 0);
+    public static final Color WARNING_BG = new Color(255, 248, 225);
+    public static final Color WARNING_BORDER = new Color(230, 161, 0);
     public static final Color PLACEHOLDER = new Color(145, 158, 171);
     public static final Color TEXT = new Color(26, 37, 48);
     public static final Color READONLY_BG = new Color(238, 242, 246);
@@ -49,6 +71,18 @@ public class UiHelper {
     private static final String ACTIVE_KEY = "flowdesk.hint.active";
     private static final String NAV_SELECTED_KEY = "flowdesk.nav.selected";
     private static final String NAV_DANGER_KEY = "flowdesk.nav.danger";
+    private static final String NAV_DROPDOWN_KEY = "flowdesk.nav.dropdown";
+    private static final String LIGHT_BG_KEY = "flowdesk.theme.lightBg";
+    private static final String LIGHT_FG_KEY = "flowdesk.theme.lightFg";
+    private static final String PREF_DARK_MODE = "flowdesk.darkMode";
+    private static final Color DARK_BG = new Color(15, 23, 42);
+    private static final Color DARK_SURFACE = new Color(30, 41, 59);
+    private static final Color DARK_INPUT = new Color(15, 23, 42);
+    private static final Color DARK_READONLY = new Color(51, 65, 85);
+    private static final Color DARK_TEXT = new Color(241, 245, 249);
+    private static final Color DARK_MUTED = new Color(148, 163, 184);
+    private static final Color DARK_ACCENT = new Color(125, 211, 252);
+    private static boolean darkMode = Preferences.userNodeForPackage(UiHelper.class).getBoolean(PREF_DARK_MODE, false);
 
     public static void setLogo(JLabel label, int width, int height) {
         URL url = UiHelper.class.getResource("/images/logo_imprenta.png");
@@ -65,6 +99,182 @@ public class UiHelper {
         if (url != null && window != null) {
             window.setIconImage(new ImageIcon(url).getImage());
         }
+        if (window != null) {
+            applyTheme(window);
+        }
+    }
+
+    public static void maximizeModuleWindow(JFrame frame) {
+        if (frame == null) {
+            return;
+        }
+        Rectangle bounds = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
+        int width = Math.max(960, (int) (bounds.width * 0.94));
+        int height = Math.max(640, (int) (bounds.height * 0.92));
+        frame.setMinimumSize(new Dimension(960, 620));
+        frame.setSize(width, height);
+        frame.setLocationRelativeTo(null);
+        frame.setExtendedState(frame.getExtendedState() | JFrame.MAXIMIZED_BOTH);
+    }
+
+    public static Path resolveDownloadsDirectory() {
+        String home = System.getProperty("user.home", ".");
+        Path downloads = Path.of(home, "Downloads");
+        if (Files.isDirectory(downloads)) {
+            return downloads;
+        }
+        Path descargas = Path.of(home, "Descargas");
+        if (Files.isDirectory(descargas)) {
+            return descargas;
+        }
+        try {
+            Files.createDirectories(downloads);
+            return downloads;
+        } catch (Exception ex) {
+            return Path.of(home);
+        }
+    }
+
+    public static Path resolveUniqueFile(Path directory, String fileName) {
+        Path candidate = directory.resolve(fileName);
+        if (!Files.exists(candidate)) {
+            return candidate;
+        }
+        int dot = fileName.lastIndexOf('.');
+        String base = dot > 0 ? fileName.substring(0, dot) : fileName;
+        String ext = dot > 0 ? fileName.substring(dot) : "";
+        int index = 2;
+        while (Files.exists(directory.resolve(base + "_" + index + ext))) {
+            index++;
+        }
+        return directory.resolve(base + "_" + index + ext);
+    }
+
+    public static boolean isDarkMode() {
+        return darkMode;
+    }
+
+    public static boolean toggleTheme() {
+        setDarkMode(!darkMode);
+        return darkMode;
+    }
+
+    public static void setDarkMode(boolean enabled) {
+        darkMode = enabled;
+        try {
+            Preferences.userNodeForPackage(UiHelper.class).putBoolean(PREF_DARK_MODE, enabled);
+        } catch (RuntimeException ignored) {
+        }
+        for (Window w : Window.getWindows()) {
+            if (w != null && w.isDisplayable()) {
+                applyTheme(w);
+            }
+        }
+    }
+
+    public static void applyTheme(Window window) {
+        if (window == null) {
+            return;
+        }
+        applyThemeRecursive(window, darkMode);
+        window.repaint();
+    }
+
+    private static void applyThemeRecursive(Component comp, boolean dark) {
+        if (comp instanceof JComponent jc) {
+            if (jc.getClientProperty(LIGHT_BG_KEY) == null && jc.getBackground() != null) {
+                jc.putClientProperty(LIGHT_BG_KEY, jc.getBackground());
+            }
+            if (jc.getClientProperty(LIGHT_FG_KEY) == null && jc.getForeground() != null) {
+                jc.putClientProperty(LIGHT_FG_KEY, jc.getForeground());
+            }
+            Color origBg = (Color) jc.getClientProperty(LIGHT_BG_KEY);
+            Color origFg = (Color) jc.getClientProperty(LIGHT_FG_KEY);
+
+            if (comp instanceof JPanel) {
+                if (origBg != null) {
+                    if (isWhiteLike(origBg)) {
+                        jc.setBackground(dark ? DARK_SURFACE : origBg);
+                    } else if (isSoftLightBg(origBg)) {
+                        jc.setBackground(dark ? DARK_BG : origBg);
+                    }
+                }
+            } else if (comp instanceof JViewport) {
+                jc.setBackground(dark ? DARK_SURFACE : Color.WHITE);
+            } else if (comp instanceof JScrollPane) {
+                jc.setBackground(dark ? DARK_SURFACE : (origBg != null ? origBg : Color.WHITE));
+            } else if (comp instanceof JTextField tf) {
+                boolean readOnly = !tf.isEditable();
+                if (dark) {
+                    tf.setBackground(readOnly ? DARK_READONLY : DARK_INPUT);
+                    tf.setForeground(isShowingPlaceholder(tf) ? DARK_MUTED : (readOnly ? DARK_ACCENT : DARK_TEXT));
+                    tf.setCaretColor(DARK_ACCENT);
+                } else {
+                    tf.setBackground(readOnly ? READONLY_BG : Color.WHITE);
+                    tf.setForeground(isShowingPlaceholder(tf) ? PLACEHOLDER : (readOnly ? PRIMARY_DARK : TEXT));
+                    tf.setCaretColor(TEXT);
+                }
+            } else if (comp instanceof JComboBox<?>) {
+                jc.setBackground(dark ? DARK_INPUT : Color.WHITE);
+                jc.setForeground(dark ? DARK_TEXT : TEXT);
+            } else if (comp instanceof JTable table) {
+                if (dark) {
+                    table.setBackground(DARK_BG);
+                    table.setForeground(DARK_TEXT);
+                    table.setGridColor(new Color(51, 65, 85));
+                    table.setSelectionBackground(TableStyle.SELECTED_BLUE_DARK);
+                    table.setSelectionForeground(Color.WHITE);
+                } else {
+                    table.setBackground(new Color(241, 245, 249));
+                    table.setForeground(TEXT);
+                    table.setGridColor(new Color(224, 232, 240));
+                    table.setSelectionBackground(TableStyle.SELECTED_BLUE);
+                    table.setSelectionForeground(Color.WHITE);
+                }
+            } else if (comp instanceof JLabel && origFg != null) {
+                Container parent = comp.getParent();
+                boolean onDarkBrandHeader = parent != null && parent.getBackground() != null && isBrandDark(parent.getBackground());
+                if (!onDarkBrandHeader) {
+                    if (isDarkInk(origFg)) {
+                        jc.setForeground(dark ? DARK_TEXT : origFg);
+                    } else if (isMutedInk(origFg)) {
+                        jc.setForeground(dark ? DARK_MUTED : origFg);
+                    } else if (origFg.equals(PRIMARY)) {
+                        jc.setForeground(dark ? DARK_ACCENT : origFg);
+                    }
+                }
+            } else if (comp instanceof JButton && origBg != null && (isSoftLightBg(origBg) || isWhiteLike(origBg))) {
+                jc.setBackground(dark ? DARK_READONLY : origBg);
+                if (origFg != null && (isDarkInk(origFg) || origFg.equals(PRIMARY))) {
+                    jc.setForeground(dark ? DARK_TEXT : origFg);
+                }
+            }
+        }
+        if (comp instanceof Container container) {
+            for (Component child : container.getComponents()) {
+                applyThemeRecursive(child, dark);
+            }
+        }
+    }
+
+    private static boolean isWhiteLike(Color c) {
+        return c.getRed() >= 248 && c.getGreen() >= 248 && c.getBlue() >= 248;
+    }
+
+    private static boolean isSoftLightBg(Color c) {
+        return c.getRed() >= 225 && c.getGreen() >= 230 && c.getBlue() >= 235 && !isWhiteLike(c);
+    }
+
+    private static boolean isBrandDark(Color c) {
+        return c.getRed() < 40 && c.getGreen() < 90 && c.getBlue() > 80 && c.getBlue() < 140;
+    }
+
+    private static boolean isDarkInk(Color c) {
+        return c.getRed() < 60 && c.getGreen() < 60 && c.getBlue() < 70;
+    }
+
+    private static boolean isMutedInk(Color c) {
+        return c.getRed() >= 70 && c.getRed() <= 130 && c.getGreen() >= 90 && c.getGreen() <= 140 && c.getBlue() >= 100 && c.getBlue() <= 155;
     }
 
     public static void configurePasswordDots(JPasswordField... fields) {
@@ -201,22 +411,331 @@ public class UiHelper {
         statusLabel.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(DANGER, 1),
                 BorderFactory.createEmptyBorder(4, 10, 4, 10)));
-        statusLabel.setText(message);
-        JOptionPane.showMessageDialog(parent, message, "Revise los datos ingresados", JOptionPane.WARNING_MESSAGE);
+        statusLabel.setText("Error: " + message);
+        FrmAlertDialog.showAlert(parent, "Revise los datos ingresados", message, FrmAlertDialog.TYPE_ERROR);
+    }
+
+    public static void showInfoDialog(Component parent, String title, String message) {
+        FrmAlertDialog.showAlert(parent, title, message, FrmAlertDialog.TYPE_INFO);
+    }
+
+    public static void showWarningDialog(Component parent, String title, String message) {
+        FrmAlertDialog.showAlert(parent, title, message, FrmAlertDialog.TYPE_WARNING);
+    }
+
+    public static boolean confirmAction(Component parent, String title, String message, String confirmLabel) {
+        return FrmAlertDialog.showConfirm(parent, title, message, FrmAlertDialog.TYPE_WARNING, confirmLabel);
+    }
+
+    public static void showWarning(JLabel statusLabel, String message) {
+        statusLabel.setOpaque(true);
+        statusLabel.setBackground(WARNING_BG);
+        statusLabel.setForeground(WARNING);
+        statusLabel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(WARNING_BORDER, 1),
+                BorderFactory.createEmptyBorder(4, 10, 4, 10)));
+        statusLabel.setText("Advertencia: " + message);
     }
 
     public static void showInfoStatus(JLabel statusLabel, String message) {
         statusLabel.setOpaque(false);
         statusLabel.setBorder(BorderFactory.createEmptyBorder(4, 6, 4, 6));
         statusLabel.setForeground(PRIMARY);
-        statusLabel.setText(message);
+        statusLabel.setText("Ayuda: " + message);
     }
 
     public static void styleActionButtons(JButton... buttons) {
         for (JButton btn : buttons) {
             btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
             btn.setFocusPainted(false);
+            btn.setOpaque(false);
+            btn.setContentAreaFilled(false);
+            btn.setBorderPainted(false);
+            btn.setRolloverEnabled(true);
+            btn.setMargin(new java.awt.Insets(4, 12, 4, 12));
+            if (btn.getIcon() == null) {
+                String iconKind = inferActionIconKind(btn.getText());
+                if (iconKind != null) {
+                    Color iconColor = btn.getForeground() != null ? btn.getForeground() : TEXT;
+                    btn.setIcon(createActionIcon(iconKind, iconColor));
+                    btn.setIconTextGap(7);
+                }
+            }
+            btn.setUI(new BasicButtonUI() {
+                @Override
+                public void paint(Graphics g, JComponent c) {
+                    AbstractButton b = (AbstractButton) c;
+                    ButtonModel m = b.getModel();
+                    Graphics2D g2 = (Graphics2D) g.create();
+                    g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                    Color base = b.getBackground();
+                    if (base == null || base instanceof javax.swing.plaf.UIResource) {
+                        base = darkMode ? DARK_READONLY : new Color(241, 245, 249);
+                    }
+                    Color fill;
+                    if (!b.isEnabled()) {
+                        fill = darkMode ? new Color(51, 65, 85) : new Color(226, 232, 240);
+                    } else if (m.isPressed()) {
+                        fill = adjustBrightness(base, 0.86f);
+                    } else if (m.isRollover()) {
+                        fill = adjustBrightness(base, isLightColor(base) ? 0.94f : 1.12f);
+                    } else {
+                        fill = base;
+                    }
+                    g2.setColor(fill);
+                    g2.fillRoundRect(0, 0, c.getWidth(), c.getHeight(), 10, 10);
+                    if (isLightColor(base) || !b.isEnabled()) {
+                        g2.setColor(darkMode ? new Color(71, 85, 105) : new Color(203, 213, 225));
+                        g2.drawRoundRect(0, 0, c.getWidth() - 1, c.getHeight() - 1, 10, 10);
+                    }
+                    g2.dispose();
+                    super.paint(g, c);
+                }
+
+                @Override
+                protected void paintText(Graphics g, AbstractButton b, Rectangle textRect, String text) {
+                    Graphics2D g2 = (Graphics2D) g.create();
+                    g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+                    g2.setFont(b.getFont());
+                    if (!b.isEnabled()) {
+                        g2.setColor(darkMode ? new Color(100, 116, 139) : new Color(148, 163, 184));
+                    } else {
+                        g2.setColor(b.getForeground());
+                    }
+                    java.awt.FontMetrics fm = g2.getFontMetrics();
+                    g2.drawString(text, textRect.x, textRect.y + fm.getAscent());
+                    g2.dispose();
+                }
+            });
         }
+    }
+
+    private static boolean isLightColor(Color c) {
+        if (c == null) {
+            return true;
+        }
+        int lum = (c.getRed() * 299 + c.getGreen() * 587 + c.getBlue() * 114) / 1000;
+        return lum > 175;
+    }
+
+    private static Color adjustBrightness(Color c, float factor) {
+        int r = Math.max(0, Math.min(255, Math.round(c.getRed() * factor)));
+        int g = Math.max(0, Math.min(255, Math.round(c.getGreen() * factor)));
+        int b = Math.max(0, Math.min(255, Math.round(c.getBlue() * factor)));
+        return new Color(r, g, b, c.getAlpha());
+    }
+
+    private static String inferActionIconKind(String label) {
+        if (label == null || label.isBlank()) {
+            return null;
+        }
+        String t = label.toLowerCase(java.util.Locale.ROOT);
+        if (t.contains("cotiz") || t.contains("proforma") || t.contains("convertir")) {
+            return "quote";
+        }
+        if (t.contains("vista previa")) {
+            return "preview";
+        }
+        if (t.contains("comprobante") || t.contains("pdf") || t.contains("exportar") || t.contains("descargar")) {
+            return "pdf";
+        }
+        if (t.contains("imprimir")) {
+            return "print";
+        }
+        if (t.contains("calendario")) {
+            return "calendar";
+        }
+        if (t.contains("eliminar") || t.contains("borrar") || t.contains("quitar")) {
+            return "delete";
+        }
+        if (t.contains("buscar")) {
+            return "search";
+        }
+        if (t.contains("limpiar")) {
+            return "clear";
+        }
+        if (t.contains("cerrar") || t.contains("volver") || t.contains("cancelar") || t.contains("salir")) {
+            return "close";
+        }
+        if (t.contains("reporte")) {
+            return "reports";
+        }
+        if (t.contains("abono") || t.contains("pago") || t.contains("cobrar") || t.contains("movimiento")) {
+            return "money";
+        }
+        if (t.contains("actualizar") || t.contains("refrescar") || t.contains("editar")) {
+            return "refresh";
+        }
+        if (t.contains("guardar") || t.contains("confirmar") || t.contains("aceptar")) {
+            return "save";
+        }
+        if (t.contains("ingresar") || t.contains("iniciar")) {
+            return "login";
+        }
+        if (t.contains("nuevo") || t.contains("nueva") || t.contains("crear") || t.contains("registrar") || t.contains("agregar") || t.startsWith("+")) {
+            return "add";
+        }
+        if (t.contains("modo oscuro")) {
+            return "moon";
+        }
+        if (t.contains("modo claro")) {
+            return "sun";
+        }
+        if (t.contains("ver ")) {
+            return "preview";
+        }
+        return null;
+    }
+
+    public static Icon createActionIcon(String kind, Color color) {
+        return new Icon() {
+            @Override
+            public void paintIcon(Component c, Graphics g, int x, int y) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                Color drawColor = c != null && !c.isEnabled() ? new Color(165, 175, 185) : color;
+                g2.setColor(drawColor);
+                g2.setStroke(new BasicStroke(1.6f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                switch (kind) {
+                    case "add" -> {
+                        g2.drawLine(x + 7, y + 2, x + 7, y + 12);
+                        g2.drawLine(x + 2, y + 7, x + 12, y + 7);
+                    }
+                    case "save" -> {
+                        g2.drawRoundRect(x + 2, y + 2, 10, 10, 2, 2);
+                        g2.drawRect(x + 4, y + 2, 5, 4);
+                        g2.drawLine(x + 4, y + 9, x + 10, y + 9);
+                    }
+                    case "delete" -> {
+                        g2.drawLine(x + 2, y + 4, x + 12, y + 4);
+                        g2.drawLine(x + 5, y + 2, x + 9, y + 2);
+                        g2.drawRoundRect(x + 3, y + 4, 8, 8, 1, 1);
+                        g2.drawLine(x + 6, y + 6, x + 6, y + 10);
+                        g2.drawLine(x + 8, y + 6, x + 8, y + 10);
+                    }
+                    case "search" -> {
+                        g2.drawOval(x + 2, y + 2, 7, 7);
+                        g2.drawLine(x + 8, y + 8, x + 12, y + 12);
+                    }
+                    case "clear" -> {
+                        g2.drawLine(x + 3, y + 11, x + 11, y + 3);
+                        g2.drawLine(x + 2, y + 7, x + 7, y + 12);
+                        g2.drawLine(x + 7, y + 12, x + 12, y + 12);
+                    }
+                    case "preview" -> {
+                        g2.drawArc(x + 1, y + 3, 12, 8, 0, 180);
+                        g2.drawArc(x + 1, y + 3, 12, 8, 180, 180);
+                        g2.drawOval(x + 5, y + 5, 4, 4);
+                    }
+                    case "pdf" -> {
+                        g2.drawRoundRect(x + 2, y + 1, 9, 12, 2, 2);
+                        g2.drawLine(x + 4, y + 5, x + 9, y + 5);
+                        g2.drawLine(x + 4, y + 8, x + 9, y + 8);
+                        g2.drawLine(x + 4, y + 10, x + 7, y + 10);
+                    }
+                    case "print" -> {
+                        g2.drawRect(x + 4, y + 1, 6, 4);
+                        g2.drawRoundRect(x + 1, y + 5, 12, 5, 2, 2);
+                        g2.drawRect(x + 4, y + 8, 6, 5);
+                    }
+                    case "calendar" -> {
+                        g2.drawRoundRect(x + 2, y + 3, 10, 9, 2, 2);
+                        g2.drawLine(x + 2, y + 6, x + 12, y + 6);
+                        g2.drawLine(x + 5, y + 1, x + 5, y + 4);
+                        g2.drawLine(x + 9, y + 1, x + 9, y + 4);
+                    }
+                    case "refresh" -> {
+                        g2.drawArc(x + 2, y + 2, 10, 10, 35, 290);
+                        g2.drawLine(x + 10, y + 2, x + 12, y + 5);
+                        g2.drawLine(x + 9, y + 5, x + 12, y + 5);
+                    }
+                    case "reports" -> {
+                        g2.drawLine(x + 1, y + 12, x + 13, y + 12);
+                        g2.drawRect(x + 2, y + 8, 2, 4);
+                        g2.drawRect(x + 6, y + 5, 2, 7);
+                        g2.drawRect(x + 10, y + 2, 2, 10);
+                    }
+                    case "money" -> {
+                        g2.drawOval(x + 2, y + 2, 10, 10);
+                        g2.drawLine(x + 7, y + 4, x + 7, y + 10);
+                        g2.drawLine(x + 5, y + 5, x + 9, y + 5);
+                        g2.drawLine(x + 5, y + 9, x + 9, y + 9);
+                    }
+                    case "login" -> {
+                        g2.drawRoundRect(x + 6, y + 2, 6, 10, 2, 2);
+                        g2.drawLine(x + 1, y + 7, x + 9, y + 7);
+                        g2.drawLine(x + 7, y + 4, x + 9, y + 7);
+                        g2.drawLine(x + 7, y + 10, x + 9, y + 7);
+                    }
+                    case "close" -> {
+                        g2.drawLine(x + 3, y + 3, x + 11, y + 11);
+                        g2.drawLine(x + 11, y + 3, x + 3, y + 11);
+                    }
+                    case "moon" -> {
+                        g2.drawArc(x + 2, y + 2, 10, 10, 60, 235);
+                        g2.drawArc(x + 5, y + 3, 7, 8, 95, 170);
+                    }
+                    case "quote" -> {
+                        g2.drawRoundRect(x + 2, y + 1, 10, 12, 2, 2);
+                        g2.drawRect(x + 4, y + 3, 6, 3);
+                        g2.drawLine(x + 4, y + 8, x + 5, y + 8);
+                        g2.drawLine(x + 7, y + 8, x + 8, y + 8);
+                        g2.drawLine(x + 4, y + 10, x + 5, y + 10);
+                        g2.drawLine(x + 7, y + 10, x + 10, y + 10);
+                    }
+                    case "sun" -> {
+                        g2.drawOval(x + 4, y + 4, 6, 6);
+                        g2.drawLine(x + 7, y + 1, x + 7, y + 2);
+                        g2.drawLine(x + 7, y + 12, x + 7, y + 13);
+                        g2.drawLine(x + 1, y + 7, x + 2, y + 7);
+                        g2.drawLine(x + 12, y + 7, x + 13, y + 7);
+                    }
+                    default -> g2.drawOval(x + 4, y + 4, 6, 6);
+                }
+                g2.dispose();
+            }
+
+            @Override
+            public int getIconWidth() {
+                return 14;
+            }
+
+            @Override
+            public int getIconHeight() {
+                return 14;
+            }
+        };
+    }
+
+    public static void enableEscapeToClose(JFrame frame) {
+        JRootPane root = frame.getRootPane();
+        root.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "flowdesk.close");
+        root.getActionMap().put("flowdesk.close", new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                frame.dispose();
+            }
+        });
+    }
+
+    public static void enableEscapeToClose(JDialog dialog) {
+        JRootPane root = dialog.getRootPane();
+        root.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "flowdesk.close");
+        root.getActionMap().put("flowdesk.close", new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                dialog.dispose();
+            }
+        });
+    }
+
+    public static boolean confirmDelete(Component parent, String recordDescription) {
+        return FrmAlertDialog.showConfirm(
+                parent,
+                "Confirmar eliminación",
+                "¿Está seguro de eliminar " + recordDescription + "?\nEsta acción no se puede deshacer.",
+                FrmAlertDialog.TYPE_WARNING,
+                "Sí, eliminar");
     }
 
     public static Icon createHamburgerIcon(Color color) {
@@ -290,6 +809,78 @@ public class UiHelper {
                 super.paint(g, c);
             }
         });
+    }
+
+    public static void styleTopNavButton(JButton button, String iconKind, boolean selected, boolean danger) {
+        styleTopNavButton(button, iconKind, selected, danger, false);
+    }
+
+    public static void styleTopNavButton(JButton button, String iconKind, boolean selected, boolean danger, boolean dropdown) {
+        button.putClientProperty(NAV_SELECTED_KEY, selected);
+        button.putClientProperty(NAV_DANGER_KEY, danger);
+        button.putClientProperty(NAV_DROPDOWN_KEY, dropdown);
+        button.setOpaque(false);
+        button.setContentAreaFilled(false);
+        button.setBorderPainted(false);
+        button.setFocusPainted(false);
+        button.setRolloverEnabled(true);
+        button.setHorizontalAlignment(SwingConstants.LEFT);
+        button.setIconTextGap(6);
+        button.setBorder(BorderFactory.createEmptyBorder(6, 11, 6, dropdown ? 24 : 12));
+        button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        applyTopNavColors(button, iconKind);
+        button.setUI(new BasicButtonUI() {
+            @Override
+            public void paint(Graphics g, JComponent c) {
+                AbstractButton b = (AbstractButton) c;
+                ButtonModel m = b.getModel();
+                boolean isSel = Boolean.TRUE.equals(b.getClientProperty(NAV_SELECTED_KEY));
+                boolean isDanger = Boolean.TRUE.equals(b.getClientProperty(NAV_DANGER_KEY));
+                boolean isDrop = Boolean.TRUE.equals(b.getClientProperty(NAV_DROPDOWN_KEY));
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                if (isSel) {
+                    g2.setColor(new Color(27, 163, 220, 215));
+                    g2.fillRoundRect(0, 2, c.getWidth(), c.getHeight() - 4, 12, 12);
+                } else if (m.isPressed()) {
+                    g2.setColor(isDanger ? new Color(198, 40, 40, 210) : new Color(255, 255, 255, 48));
+                    g2.fillRoundRect(0, 2, c.getWidth(), c.getHeight() - 4, 12, 12);
+                } else if (m.isRollover()) {
+                    g2.setColor(isDanger ? new Color(198, 40, 40, 170) : new Color(255, 255, 255, 30));
+                    g2.fillRoundRect(0, 2, c.getWidth(), c.getHeight() - 4, 12, 12);
+                }
+                g2.dispose();
+                super.paint(g, c);
+                if (isDrop) {
+                    Graphics2D gArrow = (Graphics2D) g.create();
+                    gArrow.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                    gArrow.setColor(b.getForeground());
+                    gArrow.setStroke(new BasicStroke(1.8f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+                    int ax = c.getWidth() - 14;
+                    int ay = c.getHeight() / 2 - 2;
+                    gArrow.drawLine(ax, ay, ax + 4, ay + 4);
+                    gArrow.drawLine(ax + 4, ay + 4, ax + 8, ay);
+                    gArrow.dispose();
+                }
+            }
+        });
+    }
+
+    public static void setTopNavSelected(JButton button, String iconKind, boolean selected) {
+        button.putClientProperty(NAV_SELECTED_KEY, selected);
+        applyTopNavColors(button, iconKind);
+        button.repaint();
+    }
+
+    private static void applyTopNavColors(JButton button, String iconKind) {
+        boolean isSel = Boolean.TRUE.equals(button.getClientProperty(NAV_SELECTED_KEY));
+        boolean isDanger = Boolean.TRUE.equals(button.getClientProperty(NAV_DANGER_KEY));
+        Color fg = isDanger
+                ? new Color(255, 205, 205)
+                : (isSel ? Color.WHITE : new Color(224, 238, 248));
+        button.setForeground(fg);
+        button.setFont(new Font("Segoe UI", isSel || isDanger ? Font.BOLD : Font.PLAIN, 12));
+        button.setIcon(createNavIcon(iconKind, fg));
     }
 
     public static void styleSidebarNavItem(JButton button, String iconKind, boolean selected, boolean danger) {
@@ -406,6 +997,22 @@ public class UiHelper {
                         g2.drawLine(x + 8, y + 9, x + 16, y + 9);
                         g2.drawLine(x + 13, y + 6, x + 16, y + 9);
                         g2.drawLine(x + 13, y + 12, x + 16, y + 9);
+                    }
+                    case "quote" -> {
+                        g2.drawRoundRect(x + 3, y + 1, 12, 16, 2, 2);
+                        g2.drawRect(x + 5, y + 3, 8, 4);
+                        g2.drawLine(x + 5, y + 10, x + 7, y + 10);
+                        g2.drawLine(x + 9, y + 10, x + 11, y + 10);
+                        g2.drawLine(x + 5, y + 13, x + 7, y + 13);
+                        g2.drawLine(x + 9, y + 13, x + 13, y + 13);
+                    }
+                    case "config" -> {
+                        g2.drawOval(x + 6, y + 6, 5, 5);
+                        g2.drawOval(x + 3, y + 3, 11, 11);
+                        g2.drawLine(x + 8, y + 1, x + 8, y + 3);
+                        g2.drawLine(x + 8, y + 14, x + 8, y + 16);
+                        g2.drawLine(x + 1, y + 8, x + 3, y + 8);
+                        g2.drawLine(x + 14, y + 8, x + 16, y + 8);
                     }
                     default -> g2.drawOval(x + 4, y + 4, 9, 9);
                 }

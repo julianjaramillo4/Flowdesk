@@ -42,13 +42,16 @@ public class FrmGenerateReport extends javax.swing.JFrame {
     public FrmGenerateReport(String initialType) {
         initComponents();
         UiHelper.setWindowIcon(this);
-        setMinimumSize(new Dimension(940, 620));
-        setSize(1020, 680);
-        setLocationRelativeTo(null);
+        UiHelper.enableEscapeToClose(this);
+        UiHelper.maximizeModuleWindow(this);
         TableStyle.apply(tblData);
         UiHelper.styleActionButtons(btnCalendarStart, btnCalendarEnd, btnPreview, btnExportPdf, btnPrint, btnClose);
         UiHelper.setPlaceholder(txtStartDate, "AAAA-MM-DD", "Fecha inicial (AAAA-MM-DD)");
         UiHelper.setPlaceholder(txtEndDate, "AAAA-MM-DD", "Fecha final (AAAA-MM-DD)");
+        btnPreview.setToolTipText("Abrir la vista previa del documento antes de descargar o imprimir");
+        btnExportPdf.setToolTipText("Revisar vista previa y guardar el reporte en formato PDF");
+        btnPrint.setToolTipText("Imprimir directamente la tabla actual");
+        btnClose.setToolTipText("Cerrar ventana (Esc)");
 
         User current = AuthController.getCurrentUser();
         if (current != null) {
@@ -78,7 +81,7 @@ public class FrmGenerateReport extends javax.swing.JFrame {
     }
 
     @SuppressWarnings("unchecked")
-    private void initComponents() {
+    private void initComponents() {//GEN-BEGIN:initComponents
 
         pnlHeader = new javax.swing.JPanel();
         lblTitle = new javax.swing.JLabel();
@@ -145,13 +148,57 @@ public class FrmGenerateReport extends javax.swing.JFrame {
         );
 
         pnlCmyk.setLayout(new java.awt.GridLayout(1, 4));
+
         pnlCyan.setBackground(new java.awt.Color(27, 163, 220));
+        javax.swing.GroupLayout pnlCyanLayout = new javax.swing.GroupLayout(pnlCyan);
+        pnlCyan.setLayout(pnlCyanLayout);
+        pnlCyanLayout.setHorizontalGroup(
+            pnlCyanLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 100, Short.MAX_VALUE)
+        );
+        pnlCyanLayout.setVerticalGroup(
+            pnlCyanLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 6, Short.MAX_VALUE)
+        );
         pnlCmyk.add(pnlCyan);
+
         pnlMagenta.setBackground(new java.awt.Color(200, 30, 120));
+        javax.swing.GroupLayout pnlMagentaLayout = new javax.swing.GroupLayout(pnlMagenta);
+        pnlMagenta.setLayout(pnlMagentaLayout);
+        pnlMagentaLayout.setHorizontalGroup(
+            pnlMagentaLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 100, Short.MAX_VALUE)
+        );
+        pnlMagentaLayout.setVerticalGroup(
+            pnlMagentaLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 6, Short.MAX_VALUE)
+        );
         pnlCmyk.add(pnlMagenta);
+
         pnlYellow.setBackground(new java.awt.Color(242, 214, 61));
+        javax.swing.GroupLayout pnlYellowLayout = new javax.swing.GroupLayout(pnlYellow);
+        pnlYellow.setLayout(pnlYellowLayout);
+        pnlYellowLayout.setHorizontalGroup(
+            pnlYellowLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 100, Short.MAX_VALUE)
+        );
+        pnlYellowLayout.setVerticalGroup(
+            pnlYellowLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 6, Short.MAX_VALUE)
+        );
         pnlCmyk.add(pnlYellow);
+
         pnlBlack.setBackground(new java.awt.Color(35, 31, 32));
+        javax.swing.GroupLayout pnlBlackLayout = new javax.swing.GroupLayout(pnlBlack);
+        pnlBlack.setLayout(pnlBlackLayout);
+        pnlBlackLayout.setHorizontalGroup(
+            pnlBlackLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 100, Short.MAX_VALUE)
+        );
+        pnlBlackLayout.setVerticalGroup(
+            pnlBlackLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 6, Short.MAX_VALUE)
+        );
         pnlCmyk.add(pnlBlack);
 
         pnlFilters.setBackground(new java.awt.Color(255, 255, 255));
@@ -159,14 +206,22 @@ public class FrmGenerateReport extends javax.swing.JFrame {
         lblReportType.setFont(new java.awt.Font("Segoe UI", 1, 12));
         lblReportType.setText("Tipo de reporte:");
 
-        cmbReportType.setModel(new javax.swing.DefaultComboBoxModel<>(new String[]{TYPE_ORDERS, TYPE_CASH, TYPE_COMBINED}));
-        cmbReportType.addActionListener(evt -> loadPreview(false));
+        cmbReportType.setModel(new javax.swing.DefaultComboBoxModel<>(new String[]{"Órdenes de Trabajo", "Caja y Pagos", "Combinado (Órdenes y Caja)"}));
+        cmbReportType.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                cmbReportTypeActionPerformed(evt);
+            }
+        });
 
         lblFrequency.setFont(new java.awt.Font("Segoe UI", 1, 12));
         lblFrequency.setText("Frecuencia / Período:");
 
-        cmbFrequency.setModel(new javax.swing.DefaultComboBoxModel<>(new String[]{FREQ_DAILY, FREQ_WEEKLY, FREQ_MONTHLY, FREQ_YEARLY, FREQ_CUSTOM}));
-        cmbFrequency.addActionListener(evt -> onFrequencyChanged());
+        cmbFrequency.setModel(new javax.swing.DefaultComboBoxModel<>(new String[]{"Diario", "Semanal", "Mensual", "Anual", "Rango de fechas"}));
+        cmbFrequency.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                cmbFrequencyActionPerformed(evt);
+            }
+        });
 
         lblStartDate.setFont(new java.awt.Font("Segoe UI", 1, 12));
         lblStartDate.setText("Fecha desde:");
@@ -175,7 +230,11 @@ public class FrmGenerateReport extends javax.swing.JFrame {
         btnCalendarStart.setFont(new java.awt.Font("Segoe UI", 1, 11));
         btnCalendarStart.setForeground(new java.awt.Color(255, 255, 255));
         btnCalendarStart.setText("Calendario");
-        btnCalendarStart.addActionListener(evt -> pickDateInto(txtStartDate));
+        btnCalendarStart.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnCalendarStartActionPerformed(evt);
+            }
+        });
 
         lblEndDate.setFont(new java.awt.Font("Segoe UI", 1, 12));
         lblEndDate.setText("Fecha hasta:");
@@ -184,7 +243,11 @@ public class FrmGenerateReport extends javax.swing.JFrame {
         btnCalendarEnd.setFont(new java.awt.Font("Segoe UI", 1, 11));
         btnCalendarEnd.setForeground(new java.awt.Color(255, 255, 255));
         btnCalendarEnd.setText("Calendario");
-        btnCalendarEnd.addActionListener(evt -> pickDateInto(txtEndDate));
+        btnCalendarEnd.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnCalendarEndActionPerformed(evt);
+            }
+        });
 
         javax.swing.GroupLayout pnlFiltersLayout = new javax.swing.GroupLayout(pnlFilters);
         pnlFilters.setLayout(pnlFiltersLayout);
@@ -263,23 +326,39 @@ public class FrmGenerateReport extends javax.swing.JFrame {
         btnPreview.setBackground(new java.awt.Color(11, 74, 111));
         btnPreview.setFont(new java.awt.Font("Segoe UI", 1, 12));
         btnPreview.setForeground(new java.awt.Color(255, 255, 255));
-        btnPreview.setText("Vista Previa");
-        btnPreview.addActionListener(evt -> loadPreview(true));
+        btnPreview.setText("Vista Previa PDF");
+        btnPreview.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnPreviewActionPerformed(evt);
+            }
+        });
 
         btnExportPdf.setBackground(new java.awt.Color(27, 115, 64));
         btnExportPdf.setFont(new java.awt.Font("Segoe UI", 1, 12));
         btnExportPdf.setForeground(new java.awt.Color(255, 255, 255));
         btnExportPdf.setText("Exportar Reporte PDF");
-        btnExportPdf.addActionListener(evt -> exportPdf());
+        btnExportPdf.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnExportPdfActionPerformed(evt);
+            }
+        });
 
         btnPrint.setBackground(new java.awt.Color(27, 163, 220));
         btnPrint.setFont(new java.awt.Font("Segoe UI", 1, 12));
         btnPrint.setForeground(new java.awt.Color(255, 255, 255));
         btnPrint.setText("Imprimir Tabla");
-        btnPrint.addActionListener(evt -> printTable());
+        btnPrint.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnPrintActionPerformed(evt);
+            }
+        });
 
         btnClose.setText("Cerrar");
-        btnClose.addActionListener(evt -> dispose());
+        btnClose.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnCloseActionPerformed(evt);
+            }
+        });
 
         lblStatus.setFont(new java.awt.Font("Segoe UI", 1, 12));
         lblStatus.setText(" ");
@@ -292,7 +371,7 @@ public class FrmGenerateReport extends javax.swing.JFrame {
                 .addGap(14, 14, 14)
                 .addGroup(pnlActionsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(pnlActionsLayout.createSequentialGroup()
-                        .addComponent(btnPreview, javax.swing.GroupLayout.PREFERRED_SIZE, 130, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(btnPreview, javax.swing.GroupLayout.PREFERRED_SIZE, 170, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(btnExportPdf, javax.swing.GroupLayout.PREFERRED_SIZE, 185, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
@@ -352,7 +431,39 @@ public class FrmGenerateReport extends javax.swing.JFrame {
 
         pack();
         setLocationRelativeTo(null);
-    }
+    }//GEN-END:initComponents
+
+    private void cmbReportTypeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbReportTypeActionPerformed
+        loadPreview(false);
+    }//GEN-LAST:event_cmbReportTypeActionPerformed
+
+    private void cmbFrequencyActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbFrequencyActionPerformed
+        onFrequencyChanged();
+    }//GEN-LAST:event_cmbFrequencyActionPerformed
+
+    private void btnCalendarStartActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCalendarStartActionPerformed
+        pickDateInto(txtStartDate);
+    }//GEN-LAST:event_btnCalendarStartActionPerformed
+
+    private void btnCalendarEndActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCalendarEndActionPerformed
+        pickDateInto(txtEndDate);
+    }//GEN-LAST:event_btnCalendarEndActionPerformed
+
+    private void btnPreviewActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPreviewActionPerformed
+        openDocumentPreview();
+    }//GEN-LAST:event_btnPreviewActionPerformed
+
+    private void btnExportPdfActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnExportPdfActionPerformed
+        openDocumentPreview();
+    }//GEN-LAST:event_btnExportPdfActionPerformed
+
+    private void btnPrintActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPrintActionPerformed
+        printTable();
+    }//GEN-LAST:event_btnPrintActionPerformed
+
+    private void btnCloseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCloseActionPerformed
+        dispose();
+    }//GEN-LAST:event_btnCloseActionPerformed
 
     private void onFrequencyChanged() {
         if (updatingRange) {
@@ -506,37 +617,55 @@ public class FrmGenerateReport extends javax.swing.JFrame {
         }
     }
 
-    private void exportPdf() {
+    private void openDocumentPreview() {
         try {
+            loadPreview(false);
             LocalDate[] range = resolveActiveRange();
             String startStr = range[0].toString();
             String endStr = range[1].toString();
             String reportType = String.valueOf(cmbReportType.getSelectedItem());
             String frequency = String.valueOf(cmbFrequency.getSelectedItem());
             String userDisplay = PdfReportGenerator.currentUserDisplay();
+            String subtitle = "Tipo: " + reportType + " · Período: " + frequency + " (" + startStr + " a " + endStr + ") · Generado por: " + userDisplay;
+            String html = PdfReportGenerator.buildJTablePreviewHtml(
+                    "Reporte de " + reportType,
+                    subtitle,
+                    tblData,
+                    List.of(
+                            new String[]{"Resumen", lblSummary.getText()},
+                            new String[]{"Registros incluidos", String.valueOf(tblData.getRowCount())}));
 
-            loadPreview(false);
-
-            if (TYPE_ORDERS.equals(reportType)) {
-                List<WorkOrder> orders = orderController.findByDateRange(range[0], range[1]);
-                String fileName = "reporte_ordenes_" + startStr + "_a_" + endStr + ".pdf";
-                PdfReportGenerator.promptAndSavePdf(this, lblStatus, fileName, path ->
-                        PdfReportGenerator.exportWorkOrdersReportPdf(orders, frequency, startStr, endStr, userDisplay, path));
-            } else if (TYPE_CASH.equals(reportType)) {
-                List<CashMovement> movements = movementController.findByDateRange(range[0], range[1]);
-                String fileName = "reporte_caja_" + startStr + "_a_" + endStr + ".pdf";
-                PdfReportGenerator.promptAndSavePdf(this, lblStatus, fileName, path ->
-                        PdfReportGenerator.exportCashMovementsReportPdf(movements, frequency, startStr, endStr, userDisplay, path));
-            } else {
-                List<WorkOrder> orders = orderController.findByDateRange(range[0], range[1]);
-                List<CashMovement> movements = movementController.findByDateRange(range[0], range[1]);
-                String fileName = "reporte_general_" + startStr + "_a_" + endStr + ".pdf";
-                PdfReportGenerator.promptAndSavePdf(this, lblStatus, fileName, path ->
-                        PdfReportGenerator.exportCombinedReportPdf(orders, movements, frequency, startStr, endStr, userDisplay, path));
-            }
+            FrmReportPreview.showPreview(
+                    this,
+                    "Vista Previa - " + reportType,
+                    html,
+                    previewStatus -> exportPdfToFile(range, reportType, frequency, userDisplay, previewStatus));
         } catch (IllegalArgumentException ex) {
             UiHelper.showError(this, lblStatus, ex.getMessage());
         }
+    }
+
+    private void exportPdfToFile(LocalDate[] range, String reportType, String frequency, String userDisplay, javax.swing.JLabel statusTarget) {
+        String startStr = range[0].toString();
+        String endStr = range[1].toString();
+        if (TYPE_ORDERS.equals(reportType)) {
+            List<WorkOrder> orders = orderController.findByDateRange(range[0], range[1]);
+            String fileName = "reporte_ordenes_" + startStr + "_a_" + endStr + ".pdf";
+            PdfReportGenerator.promptAndSavePdf(this, statusTarget, fileName, path ->
+                    PdfReportGenerator.exportWorkOrdersReportPdf(orders, frequency, startStr, endStr, userDisplay, path));
+        } else if (TYPE_CASH.equals(reportType)) {
+            List<CashMovement> movements = movementController.findByDateRange(range[0], range[1]);
+            String fileName = "reporte_caja_" + startStr + "_a_" + endStr + ".pdf";
+            PdfReportGenerator.promptAndSavePdf(this, statusTarget, fileName, path ->
+                    PdfReportGenerator.exportCashMovementsReportPdf(movements, frequency, startStr, endStr, userDisplay, path));
+        } else {
+            List<WorkOrder> orders = orderController.findByDateRange(range[0], range[1]);
+            List<CashMovement> movements = movementController.findByDateRange(range[0], range[1]);
+            String fileName = "reporte_general_" + startStr + "_a_" + endStr + ".pdf";
+            PdfReportGenerator.promptAndSavePdf(this, statusTarget, fileName, path ->
+                    PdfReportGenerator.exportCombinedReportPdf(orders, movements, frequency, startStr, endStr, userDisplay, path));
+        }
+        UiHelper.showSuccess(lblStatus, statusTarget.getText());
     }
 
     private void printTable() {
@@ -558,6 +687,7 @@ public class FrmGenerateReport extends javax.swing.JFrame {
         };
     }
 
+    // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnCalendarEnd;
     private javax.swing.JButton btnCalendarStart;
     private javax.swing.JButton btnClose;
@@ -587,4 +717,5 @@ public class FrmGenerateReport extends javax.swing.JFrame {
     private javax.swing.JTable tblData;
     private javax.swing.JTextField txtEndDate;
     private javax.swing.JTextField txtStartDate;
+    // End of variables declaration//GEN-END:variables
 }

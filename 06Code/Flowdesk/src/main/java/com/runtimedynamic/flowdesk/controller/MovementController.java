@@ -104,6 +104,13 @@ public class MovementController {
         return dao.findAll();
     }
 
+    public CashMovement findById(String movementId) {
+        if (movementId == null || movementId.isBlank()) {
+            return null;
+        }
+        return dao.findById(movementId.trim());
+    }
+
     public List<CashMovement> findByDateRange(LocalDate startDate, LocalDate endDate) {
         if (startDate == null || endDate == null) {
             throw new IllegalArgumentException("Seleccione las fechas de inicio y fin del rango.");

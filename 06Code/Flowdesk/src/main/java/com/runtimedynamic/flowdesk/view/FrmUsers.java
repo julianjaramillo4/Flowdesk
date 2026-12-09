@@ -17,9 +17,8 @@ public class FrmUsers extends javax.swing.JFrame {
     public FrmUsers() {
         initComponents();
         UiHelper.setWindowIcon(this);
-        setMinimumSize(new Dimension(920, 580));
-        setSize(980, 650);
-        setLocationRelativeTo(null);
+        UiHelper.enableEscapeToClose(this);
+        UiHelper.maximizeModuleWindow(this);
         TableStyle.apply(tblData);
         UiHelper.styleActionButtons(btnSave, btnUpdate, btnDelete, btnClear, btnClose, btnSearch, btnShowAll);
         UiHelper.setPlaceholder(txtSearch, "Escriba para buscar...", "Buscar registros en la tabla");
@@ -411,6 +410,9 @@ public class FrmUsers extends javax.swing.JFrame {
     }//GEN-LAST:event_btnUpdateActionPerformed
 
     private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteActionPerformed
+        if (!UiHelper.confirmDelete(this, "el usuario " + txtUserId.getText())) {
+            return;
+        }
         try {
             controller.delete(txtUserId.getText());
             clearForm();
@@ -430,7 +432,14 @@ public class FrmUsers extends javax.swing.JFrame {
     }//GEN-LAST:event_btnCloseActionPerformed
 
     private void btnSearchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSearchActionPerformed
-        fillTable(controller.search(UiHelper.getFieldValue(txtSearch)));
+        String q = UiHelper.getFieldValue(txtSearch);
+        List<User> matches = controller.search(q);
+        fillTable(matches);
+        if (matches.isEmpty()) {
+            UiHelper.showInfoStatus(lblStatus, "No se encontraron usuarios para \"" + q + "\".");
+        } else {
+            UiHelper.showInfoStatus(lblStatus, "Se encontraron " + matches.size() + " usuarios.");
+        }
     }//GEN-LAST:event_btnSearchActionPerformed
 
     private void btnShowAllActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnShowAllActionPerformed

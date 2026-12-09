@@ -39,21 +39,24 @@ public class CustomerController {
     }
 
     public Customer ensureFinalConsumer() {
-        Customer existing = dao.findById("C-CF");
-        if (existing != null) {
-            return existing;
+        for (Customer c : dao.findAll()) {
+            if ("9999999999".equals(c.getIdNumber()) || "Consumidor Final".equalsIgnoreCase(c.getName())) {
+                return c;
+            }
         }
-        Customer cf = new Customer("C-CF", "Consumidor Final", "0000000000", "9999999999", "Tumbaco", "");
+        String cfId = nextId();
+        Customer cf = new Customer(cfId, "Consumidor Final", "0999999999", "9999999999", "Tumbaco", "2000-01-01");
         dao.create(cf);
         return cf;
     }
 
     public boolean delete(String customerId) {
         String id = Validation.requireText(customerId, "ID");
-        if ("C-CF".equalsIgnoreCase(id)) {
+        Customer target = dao.findById(id);
+        if ("C-CF".equalsIgnoreCase(id)
+                || (target != null && ("9999999999".equals(target.getIdNumber()) || "Consumidor Final".equalsIgnoreCase(target.getName())))) {
             throw new IllegalArgumentException("No se puede eliminar el registro de Consumidor Final.");
         }
-        Customer target = dao.findById(id);
         if (target != null) {
             for (WorkOrder order : orderDAO.findAll()) {
                 if (order.getCustomerName().equalsIgnoreCase(target.getName()) && order.getBalance() > 0.009) {
@@ -93,7 +96,7 @@ public class CustomerController {
                 max = Math.max(max, Integer.parseInt(digits));
             }
         }
-        return "C-" + String.format("%03d", max + 1);
+        return "CL-" + String.format("%03d", max + 1);
     }
 
     public static boolean isValidEcuadorianId(String idNumber) {

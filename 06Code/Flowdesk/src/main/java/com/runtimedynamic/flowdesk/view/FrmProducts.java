@@ -24,11 +24,12 @@ public class FrmProducts extends javax.swing.JFrame {
     public FrmProducts() {
         initComponents();
         UiHelper.setWindowIcon(this);
-        setMinimumSize(new Dimension(920, 580));
-        setSize(980, 650);
-        setLocationRelativeTo(null);
+        UiHelper.enableEscapeToClose(this);
+        UiHelper.maximizeModuleWindow(this);
         TableStyle.apply(tblData);
         UiHelper.styleActionButtons(btnSave, btnUpdate, btnDelete, btnClear, btnClose, btnSearch, btnShowAll, btnExportPdf);
+        btnExportPdf.setToolTipText("Abrir vista previa del catálogo antes de descargar PDF");
+        btnClose.setToolTipText("Cerrar ventana (Esc)");
         UiHelper.setPlaceholder(txtSearch, "Escriba para buscar...", "Buscar registros en la tabla");
         User current = AuthController.getCurrentUser();
         if (current != null) {
@@ -348,7 +349,7 @@ public class FrmProducts extends javax.swing.JFrame {
         btnExportPdf.setBackground(new java.awt.Color(200, 30, 120));
         btnExportPdf.setFont(new java.awt.Font("Segoe UI", 1, 12));
         btnExportPdf.setForeground(new java.awt.Color(255, 255, 255));
-        btnExportPdf.setText("Exportar PDF");
+        btnExportPdf.setText("Vista Previa / PDF");
         btnExportPdf.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnExportPdfActionPerformed(evt);
@@ -369,7 +370,7 @@ public class FrmProducts extends javax.swing.JFrame {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(btnShowAll, javax.swing.GroupLayout.PREFERRED_SIZE, 105, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(btnExportPdf, javax.swing.GroupLayout.PREFERRED_SIZE, 130, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnExportPdf, javax.swing.GroupLayout.PREFERRED_SIZE, 148, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(16, 16, 16))
         );
         pnlSearchLayout.setVerticalGroup(
@@ -463,6 +464,9 @@ public class FrmProducts extends javax.swing.JFrame {
     }//GEN-LAST:event_btnUpdateActionPerformed
 
     private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteActionPerformed
+        if (!UiHelper.confirmDelete(this, "el ítem " + txtItemId.getText())) {
+            return;
+        }
         try {
             controller.delete(txtItemId.getText());
             clearForm();
@@ -482,28 +486,48 @@ public class FrmProducts extends javax.swing.JFrame {
     }//GEN-LAST:event_btnCloseActionPerformed
 
     private void btnSearchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSearchActionPerformed
-        fillTable(controller.search(UiHelper.getFieldValue(txtSearch)));
+        String q = UiHelper.getFieldValue(txtSearch);
+        List<CatalogItem> matches = controller.search(q);
+        fillTable(matches);
+        if (matches.isEmpty()) {
+            UiHelper.showInfoStatus(lblStatus, "No se encontraron productos ni servicios para \"" + q + "\".");
+        } else {
+            UiHelper.showInfoStatus(lblStatus, "Se encontraron " + matches.size() + " ítems.");
+        }
     }//GEN-LAST:event_btnSearchActionPerformed
 
     private void btnShowAllActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnShowAllActionPerformed
         UiHelper.clearField(txtSearch);
         loadTable();
+        UiHelper.showInfoStatus(lblStatus, "Mostrando todo el catálogo.");
     }//GEN-LAST:event_btnShowAllActionPerformed
 
-    private void btnExportPdfActionPerformed(java.awt.event.ActionEvent evt) {
+    private void btnExportPdfActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnExportPdfActionPerformed
         String query = UiHelper.getFieldValue(txtSearch);
         String label = query.isEmpty() ? "Catálogo completo" : "Filtro: " + query;
-        PdfReportGenerator.exportJTablePdf(
-                this,
-                lblStatus,
-                tblData,
+        String html = PdfReportGenerator.buildJTablePreviewHtml(
                 "Reporte de Productos y Servicios",
-                label,
-                null,
-                null,
-                List.<String[]>of(new String[]{"TOTAL ÍTEMS", String.valueOf(tblData.getRowCount())}),
-                "reporte_productos_flowdesk.pdf");
-    }
+                label + " · Generado por: " + PdfReportGenerator.currentUserDisplay(),
+                tblData,
+                List.<String[]>of(new String[]{"TOTAL ÍTEMS", String.valueOf(tblData.getRowCount())}));
+        FrmReportPreview.showPreview(
+                this,
+                "Vista Previa - Productos y Servicios",
+                html,
+                previewStatus -> {
+                    PdfReportGenerator.exportJTablePdf(
+                            this,
+                            previewStatus,
+                            tblData,
+                            "Reporte de Productos y Servicios",
+                            label,
+                            null,
+                            null,
+                            List.<String[]>of(new String[]{"TOTAL ÍTEMS", String.valueOf(tblData.getRowCount())}),
+                            "reporte_productos_flowdesk.pdf");
+                    UiHelper.showSuccess(lblStatus, previewStatus.getText());
+                });
+    }//GEN-LAST:event_btnExportPdfActionPerformed
 
     private void tblDataMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblDataMouseClicked
         int row = tblData.getSelectedRow();

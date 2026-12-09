@@ -30,11 +30,13 @@ public class FrmOrders extends javax.swing.JFrame {
     public FrmOrders() {
         initComponents();
         UiHelper.setWindowIcon(this);
-        setMinimumSize(new Dimension(920, 580));
-        setSize(980, 650);
-        setLocationRelativeTo(null);
+        UiHelper.enableEscapeToClose(this);
+        UiHelper.maximizeModuleWindow(this);
         TableStyle.apply(tblData);
-        UiHelper.styleActionButtons(btnSave, btnUpdate, btnDelete, btnClear, btnFinalConsumer, btnClose, btnSearch, btnShowAll, btnExportPdf, btnGenerateReports);
+        UiHelper.styleActionButtons(btnCalendarOrderDate, btnSave, btnUpdate, btnDelete, btnClear, btnFinalConsumer, btnClose, btnSearch, btnShowAll, btnVoucher, btnExportPdf);
+        btnVoucher.setToolTipText("Vista previa y PDF individual de la orden seleccionada");
+        btnExportPdf.setToolTipText("Vista previa y PDF del listado actual de órdenes");
+        btnClose.setToolTipText("Cerrar ventana (Esc)");
         UiHelper.setPlaceholder(txtSearch, "Escriba para buscar...", "Buscar registros en la tabla");
         User current = AuthController.getCurrentUser();
         if (current != null) {
@@ -98,8 +100,8 @@ public class FrmOrders extends javax.swing.JFrame {
         txtSearch = new javax.swing.JTextField();
         btnSearch = new javax.swing.JButton();
         btnShowAll = new javax.swing.JButton();
+        btnVoucher = new javax.swing.JButton();
         btnExportPdf = new javax.swing.JButton();
-        btnGenerateReports = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
         tblData = new javax.swing.JTable();
 
@@ -403,23 +405,23 @@ public class FrmOrders extends javax.swing.JFrame {
             }
         });
 
-        btnExportPdf.setBackground(new java.awt.Color(200, 30, 120));
-        btnExportPdf.setFont(new java.awt.Font("Segoe UI", 1, 12));
-        btnExportPdf.setForeground(new java.awt.Color(255, 255, 255));
-        btnExportPdf.setText("Exportar PDF");
-        btnExportPdf.addActionListener(new java.awt.event.ActionListener() {
+        btnVoucher.setBackground(new java.awt.Color(27, 115, 64));
+        btnVoucher.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        btnVoucher.setForeground(new java.awt.Color(255, 255, 255));
+        btnVoucher.setText("Comprobante Orden");
+        btnVoucher.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnExportPdfActionPerformed(evt);
+                btnVoucherActionPerformed(evt);
             }
         });
 
-        btnGenerateReports.setBackground(new java.awt.Color(11, 74, 111));
-        btnGenerateReports.setFont(new java.awt.Font("Segoe UI", 1, 12));
-        btnGenerateReports.setForeground(new java.awt.Color(255, 255, 255));
-        btnGenerateReports.setText("Generar Reportes");
-        btnGenerateReports.addActionListener(new java.awt.event.ActionListener() {
+        btnExportPdf.setBackground(new java.awt.Color(200, 30, 120));
+        btnExportPdf.setFont(new java.awt.Font("Segoe UI", 1, 12));
+        btnExportPdf.setForeground(new java.awt.Color(255, 255, 255));
+        btnExportPdf.setText("PDF Listado");
+        btnExportPdf.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnGenerateReportsActionPerformed(evt);
+                btnExportPdfActionPerformed(evt);
             }
         });
 
@@ -431,15 +433,15 @@ public class FrmOrders extends javax.swing.JFrame {
                 .addGap(16, 16, 16)
                 .addComponent(lblSearch)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(txtSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 240, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(txtSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 175, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(btnSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 90, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 92, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(btnShowAll, javax.swing.GroupLayout.PREFERRED_SIZE, 98, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnShowAll, javax.swing.GroupLayout.PREFERRED_SIZE, 104, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(btnExportPdf, javax.swing.GroupLayout.PREFERRED_SIZE, 124, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnVoucher, javax.swing.GroupLayout.PREFERRED_SIZE, 158, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(btnGenerateReports, javax.swing.GroupLayout.PREFERRED_SIZE, 152, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnExportPdf, javax.swing.GroupLayout.PREFERRED_SIZE, 126, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(16, 16, 16))
         );
         pnlSearchLayout.setVerticalGroup(
@@ -451,8 +453,8 @@ public class FrmOrders extends javax.swing.JFrame {
                     .addComponent(txtSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnShowAll, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnExportPdf, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnGenerateReports, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(btnVoucher, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnExportPdf, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(6, Short.MAX_VALUE))
         );
 
@@ -534,13 +536,11 @@ public class FrmOrders extends javax.swing.JFrame {
             UiHelper.showSuccess(lblStatus, "Orden de trabajo actualizada correctamente.");
         } catch (IllegalArgumentException ex) {
             if (ex.getMessage() != null && ex.getMessage().contains("ENTREGADO una orden con saldo pendiente")) {
-                int option = JOptionPane.showConfirmDialog(
+                if (UiHelper.confirmAction(
                         this,
-                        ex.getMessage() + "\n¿Desea autorizar entrega a crédito manteniendo el saldo en Cuentas por Cobrar?",
                         "Entrega con saldo pendiente",
-                        JOptionPane.YES_NO_OPTION,
-                        JOptionPane.WARNING_MESSAGE);
-                if (option == JOptionPane.YES_OPTION) {
+                        ex.getMessage() + "\n¿Desea autorizar entrega a crédito manteniendo el saldo en Cuentas por Cobrar?",
+                        "Autorizar crédito")) {
                     try {
                         controller.update(
                                 txtOrderId.getText(),
@@ -567,6 +567,9 @@ public class FrmOrders extends javax.swing.JFrame {
     }//GEN-LAST:event_btnUpdateActionPerformed
 
     private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteActionPerformed
+        if (!UiHelper.confirmDelete(this, "la orden de trabajo " + txtOrderId.getText())) {
+            return;
+        }
         try {
             controller.delete(txtOrderId.getText());
             clearForm();
@@ -592,53 +595,73 @@ public class FrmOrders extends javax.swing.JFrame {
     }//GEN-LAST:event_btnCloseActionPerformed
 
     private void btnSearchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSearchActionPerformed
-        fillTable(controller.search(UiHelper.getFieldValue(txtSearch)));
+        String q = UiHelper.getFieldValue(txtSearch);
+        List<WorkOrder> matches = controller.search(q);
+        fillTable(matches);
+        if (matches.isEmpty()) {
+            UiHelper.showInfoStatus(lblStatus, "No se encontraron órdenes para \"" + q + "\".");
+        } else {
+            UiHelper.showInfoStatus(lblStatus, "Se encontraron " + matches.size() + " órdenes.");
+        }
     }//GEN-LAST:event_btnSearchActionPerformed
 
     private void btnShowAllActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnShowAllActionPerformed
         UiHelper.clearField(txtSearch);
         loadTable();
+        UiHelper.showInfoStatus(lblStatus, "Mostrando todas las órdenes registradas.");
     }//GEN-LAST:event_btnShowAllActionPerformed
 
-    private void btnExportPdfActionPerformed(java.awt.event.ActionEvent evt) {
+    private void btnVoucherActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVoucherActionPerformed
         WorkOrder selectedOrder = rowSelected ? controller.findById(txtOrderId.getText()) : null;
-        String userDisplay = PdfReportGenerator.currentUserDisplay();
-        if (selectedOrder != null) {
-            Object[] options = {"Comprobante de esta orden", "Listado de órdenes"};
-            int choice = JOptionPane.showOptionDialog(
-                    this,
-                    "¿Qué desea exportar a PDF?",
-                    "Exportar PDF - Órdenes",
-                    JOptionPane.DEFAULT_OPTION,
-                    JOptionPane.QUESTION_MESSAGE,
-                    null,
-                    options,
-                    options[0]);
-            if (choice == 0) {
-                Customer matchedCustomer = findCustomerByName(selectedOrder.getCustomerName());
-                PdfReportGenerator.promptAndSavePdf(
-                        this,
-                        lblStatus,
-                        "comprobante_" + selectedOrder.getOrderId() + ".pdf",
-                        path -> PdfReportGenerator.exportWorkOrderPdf(selectedOrder, matchedCustomer, userDisplay, path));
-                return;
-            } else if (choice != 1) {
-                return;
-            }
+        if (selectedOrder == null) {
+            UiHelper.showInfoStatus(lblStatus, "Seleccione una orden en la tabla para generar su comprobante individual.");
+            return;
         }
+        String userDisplay = PdfReportGenerator.currentUserDisplay();
+        Customer matchedCustomer = findCustomerByName(selectedOrder.getCustomerName());
+        String html = PdfReportGenerator.buildWorkOrderPreviewHtml(selectedOrder, matchedCustomer, userDisplay);
+        FrmReportPreview.showPreview(
+                this,
+                "Comprobante Individual - Orden " + selectedOrder.getOrderId(),
+                html,
+                previewStatus -> {
+                    PdfReportGenerator.promptAndSavePdf(
+                            this,
+                            previewStatus,
+                            "comprobante_" + selectedOrder.getOrderId() + ".pdf",
+                            path -> PdfReportGenerator.exportWorkOrderPdf(selectedOrder, matchedCustomer, userDisplay, path));
+                    UiHelper.showSuccess(lblStatus, previewStatus.getText());
+                });
+    }//GEN-LAST:event_btnVoucherActionPerformed
+
+    private void btnExportPdfActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnExportPdfActionPerformed
         String query = UiHelper.getFieldValue(txtSearch);
         List<WorkOrder> orders = query.isEmpty() ? controller.findAll() : controller.search(query);
         String label = query.isEmpty() ? "Listado general" : "Búsqueda: " + query;
-        PdfReportGenerator.promptAndSavePdf(
+        String userDisplay = PdfReportGenerator.currentUserDisplay();
+        double billed = controller.getTotalBilled(orders);
+        double pending = controller.getTotalPendingBalance(orders);
+        String html = PdfReportGenerator.buildJTablePreviewHtml(
+                "Listado de Órdenes de Trabajo",
+                label + " · Generado por: " + userDisplay,
+                tblData,
+                List.of(
+                        new String[]{"Total Órdenes", String.valueOf(orders.size())},
+                        new String[]{"Total Facturado", String.format(Locale.US, "$%.2f", billed)},
+                        new String[]{"Saldo por Cobrar", String.format(Locale.US, "$%.2f", pending)}));
+        FrmReportPreview.showPreview(
                 this,
-                lblStatus,
-                "reporte_ordenes_flowdesk.pdf",
-                path -> PdfReportGenerator.exportWorkOrdersReportPdf(orders, label, null, null, userDisplay, path));
-    }
-
-    private void btnGenerateReportsActionPerformed(java.awt.event.ActionEvent evt) {
-        new FrmGenerateReport(FrmGenerateReport.TYPE_ORDERS).setVisible(true);
-    }
+                "Vista Previa - Listado de Órdenes",
+                html,
+                previewStatus -> {
+                    PdfReportGenerator.promptAndSavePdf(
+                            this,
+                            previewStatus,
+                            "reporte_ordenes_flowdesk.pdf",
+                            path -> PdfReportGenerator.exportWorkOrdersReportPdf(orders, label, null, null, userDisplay, path));
+                    UiHelper.showSuccess(lblStatus, previewStatus.getText());
+                });
+    }//GEN-LAST:event_btnExportPdfActionPerformed
 
     private Customer findCustomerByName(String name) {
         if (name == null) {
@@ -711,6 +734,7 @@ public class FrmOrders extends javax.swing.JFrame {
         btnSave.setEnabled(!rowSelected && hasRequired);
         btnUpdate.setEnabled(rowSelected && hasRequired);
         btnDelete.setEnabled(rowSelected && AuthController.canDeleteRecords());
+        btnVoucher.setEnabled(rowSelected);
     }
 
     private void loadCombos() {
@@ -768,11 +792,11 @@ public class FrmOrders extends javax.swing.JFrame {
     private javax.swing.JButton btnClose;
     private javax.swing.JButton btnDelete;
     private javax.swing.JButton btnExportPdf;
-    private javax.swing.JButton btnGenerateReports;
     private javax.swing.JButton btnSave;
     private javax.swing.JButton btnSearch;
     private javax.swing.JButton btnShowAll;
     private javax.swing.JButton btnUpdate;
+    private javax.swing.JButton btnVoucher;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JLabel lblProfileInfo;
     private javax.swing.JLabel lblSearch;

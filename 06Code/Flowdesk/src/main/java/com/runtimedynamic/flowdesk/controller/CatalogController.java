@@ -131,7 +131,7 @@ public class CatalogController {
                 max = Math.max(max, Integer.parseInt(digits));
             }
         }
-        return "IT-" + String.format("%03d", max + 1);
+        return "PR-" + String.format("%03d", max + 1);
     }
 
     private void ensureUniqueItemName(String name, String currentId) {

@@ -10,6 +10,11 @@ import org.bson.Document;
 
 public class MovementDAO implements IGenericDAO<CashMovement> {
 
+    private static final long CACHE_TTL_MS = 10_000L;
+    private static volatile List<CashMovement> cachedList = null;
+    private static volatile long cacheTimestamp = 0L;
+    private static volatile long cachedEpoch = -1L;
+
     private final MongoConnection connection;
     private final boolean memoryOnly;
     private final List<CashMovement> memory = new ArrayList<>();
@@ -26,6 +31,11 @@ public class MovementDAO implements IGenericDAO<CashMovement> {
         }
     }
 
+    private static void invalidateCache() {
+        cachedList = null;
+        cacheTimestamp = 0L;
+    }
+
     private boolean useMongo() {
         return !memoryOnly && connection != null && connection.isConnected();
     }
@@ -37,6 +47,7 @@ public class MovementDAO implements IGenericDAO<CashMovement> {
                     Filters.eq("movementId", movement.getMovementId()),
                     toDocument(movement),
                     new ReplaceOptions().upsert(true));
+            invalidateCache();
         } else {
             delete(movement.getMovementId());
             memory.add(movement);
@@ -48,10 +59,19 @@ public class MovementDAO implements IGenericDAO<CashMovement> {
         if (!useMongo()) {
             return new ArrayList<>(memory);
         }
+        long now = System.currentTimeMillis();
+        long epoch = MongoConnection.getCacheEpoch();
+        List<CashMovement> cached = cachedList;
+        if (cached != null && cachedEpoch == epoch && (now - cacheTimestamp) < CACHE_TTL_MS) {
+            return new ArrayList<>(cached);
+        }
         List<CashMovement> list = new ArrayList<>();
         for (Document doc : getCollection().find()) {
             list.add(fromDocument(doc));
         }
+        cachedList = new ArrayList<>(list);
+        cacheTimestamp = now;
+        cachedEpoch = epoch;
         return list;
     }
 
@@ -69,6 +89,7 @@ public class MovementDAO implements IGenericDAO<CashMovement> {
     public void update(CashMovement movement) {
         if (useMongo()) {
             getCollection().replaceOne(Filters.eq("movementId", movement.getMovementId()), toDocument(movement));
+            invalidateCache();
         } else {
             delete(movement.getMovementId());
             memory.add(movement);
@@ -78,7 +99,9 @@ public class MovementDAO implements IGenericDAO<CashMovement> {
     @Override
     public boolean delete(String id) {
         if (useMongo()) {
-            return getCollection().deleteOne(Filters.eq("movementId", id)).getDeletedCount() > 0;
+            boolean removed = getCollection().deleteOne(Filters.eq("movementId", id)).getDeletedCount() > 0;
+            invalidateCache();
+            return removed;
         }
         return memory.removeIf(m -> m.getMovementId().equalsIgnoreCase(id));
     }

@@ -350,12 +350,14 @@ public class FlowdeskMvcTest {
         CashMovement expense = new CashMovement("CM-002", "EXPENSE", 15.00, "CASH", "Compra de papel", "2026-12-01");
 
         Path orderPdf = tempDir.resolve("comprobante_orden.pdf");
+        Path movementPdf = tempDir.resolve("comprobante_movimiento.pdf");
         Path ordersReportPdf = tempDir.resolve("reporte_ordenes.pdf");
         Path cashReportPdf = tempDir.resolve("reporte_caja.pdf");
         Path combinedReportPdf = tempDir.resolve("reporte_combinado.pdf");
         Path tableReportPdf = tempDir.resolve("reporte_clientes.pdf");
 
         PdfReportGenerator.exportWorkOrderPdf(order, customer, "Administrador · admin", orderPdf);
+        PdfReportGenerator.exportCashMovementPdf(income, "Administrador · admin", movementPdf);
         PdfReportGenerator.exportWorkOrdersReportPdf(List.of(order), "Mensual", "2026-12-01", "2026-12-31", "Administrador · admin", ordersReportPdf);
         PdfReportGenerator.exportCashMovementsReportPdf(List.of(income, expense), "Mensual", "2026-12-01", "2026-12-31", "Administrador · admin", cashReportPdf);
         PdfReportGenerator.exportCombinedReportPdf(List.of(order), List.of(income, expense), "Anual", "2026-01-01", "2026-12-31", "Administrador · admin", combinedReportPdf);
@@ -371,13 +373,31 @@ public class FlowdeskMvcTest {
                 "Administrador · admin",
                 tableReportPdf);
 
-        for (Path pdf : List.of(orderPdf, ordersReportPdf, cashReportPdf, combinedReportPdf, tableReportPdf)) {
+        for (Path pdf : List.of(orderPdf, movementPdf, ordersReportPdf, cashReportPdf, combinedReportPdf, tableReportPdf)) {
             assertTrue(Files.exists(pdf), "Debe existir el PDF: " + pdf);
             byte[] bytes = Files.readAllBytes(pdf);
             assertTrue(bytes.length > 1000, "El PDF no debe estar vacío: " + pdf);
             String header = new String(bytes, 0, 5, StandardCharsets.US_ASCII);
             assertEquals("%PDF-", header);
         }
+
+        String orderPreviewHtml = PdfReportGenerator.buildWorkOrderPreviewHtml(order, customer, "Administrador · admin");
+        String movementPreviewHtml = PdfReportGenerator.buildCashMovementPreviewHtml(income, "Administrador · admin");
+        assertTrue(orderPreviewHtml.contains("WO-564"));
+        assertTrue(orderPreviewHtml.contains("IMPRENTA TUMBACO"));
+        assertTrue(movementPreviewHtml.contains("CM-001"));
+        assertTrue(movementPreviewHtml.contains("69.00"));
+    }
+
+    @Test
+    void mongoSecretEncryptionAndDecryptionUsesAesGcm() {
+        String sampleUri = "mongodb+srv://demo_user:s3cr3tP@ss@cluster0.example.mongodb.net/?retryWrites=true&w=majority";
+        String encrypted = PasswordEncryptor.encryptSecret(sampleUri);
+        assertTrue(PasswordEncryptor.isEncryptedSecret(encrypted));
+        assertNotEquals(sampleUri, encrypted);
+        assertFalse(encrypted.contains("s3cr3tP@ss"));
+        assertEquals(sampleUri, PasswordEncryptor.decryptSecret(encrypted));
+        assertEquals(sampleUri, PasswordEncryptor.decryptSecret(sampleUri));
     }
 
     private static class InMemoryDAO<T> implements IGenericDAO<T> {
