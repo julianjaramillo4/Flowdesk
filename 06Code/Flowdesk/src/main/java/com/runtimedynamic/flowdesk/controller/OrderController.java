@@ -41,6 +41,41 @@ public class OrderController {
         return new OrderDetail(cleanName, cleanDesc, quantity, unitPrice);
     }
 
+    public void mergeOrAddDetail(List<OrderDetail> details, OrderDetail newDetail, double mergedCatalogUnitPrice) {
+        if (details == null || newDetail == null) {
+            return;
+        }
+        String newName = newDetail.getItemName() == null ? "" : newDetail.getItemName().trim();
+        String newDesc = newDetail.getDescription() == null ? "" : newDetail.getDescription().trim();
+        for (OrderDetail existing : details) {
+            String existingName = existing.getItemName() == null ? "" : existing.getItemName().trim();
+            String existingDesc = existing.getDescription() == null ? "" : existing.getDescription().trim();
+            if (existingName.equalsIgnoreCase(newName) && existingDesc.equalsIgnoreCase(newDesc)) {
+                int combinedQty = existing.getQuantity() + newDetail.getQuantity();
+                existing.setQuantity(combinedQty);
+                existing.setUnitPrice(mergedCatalogUnitPrice > 0 ? mergedCatalogUnitPrice : newDetail.getUnitPrice());
+                return;
+            }
+        }
+        details.add(newDetail);
+    }
+
+    public double calculateItemSubtotal(String qtyText, String unitPriceText) {
+        if (qtyText == null || qtyText.isBlank() || unitPriceText == null || unitPriceText.isBlank()) {
+            return 0.0;
+        }
+        try {
+            int qty = Integer.parseInt(qtyText.trim());
+            double unitPrice = Double.parseDouble(unitPriceText.trim().replace(",", "."));
+            if (qty <= 0 || unitPrice <= 0) {
+                return 0.0;
+            }
+            return MoneyUtils.multiply(qty, MoneyUtils.round(unitPrice));
+        } catch (NumberFormatException ex) {
+            return 0.0;
+        }
+    }
+
     public double calculateDetailsTotal(List<OrderDetail> details) {
         if (details == null || details.isEmpty()) {
             return 0.0;

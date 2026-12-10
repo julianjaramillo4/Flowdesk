@@ -2,6 +2,7 @@ package com.runtimedynamic.flowdesk.dao;
 
 import com.mongodb.ConnectionString;
 import com.mongodb.MongoClientSettings;
+import com.mongodb.WriteConcern;
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoCollection;
@@ -73,17 +74,23 @@ public final class MongoConnection {
             return;
         }
         try {
-            MongoClientSettings settings = MongoClientSettings.builder()
-                    .applyConnectionString(new ConnectionString(config[0]))
-                    .applyToConnectionPoolSettings(b -> b.minSize(2).maxSize(10).maxWaitTime(4, TimeUnit.SECONDS))
-                    .applyToClusterSettings(b -> b.serverSelectionTimeout(4, TimeUnit.SECONDS))
-                    .applyToSocketSettings(b -> b.connectTimeout(4, TimeUnit.SECONDS).readTimeout(6, TimeUnit.SECONDS))
-                    .build();
-            client = MongoClients.create(settings);
+            String sanitizedUri = config[0].replaceAll("([?&]w=)majority\\.(?=&|$)", "$1majority");
+            ConnectionString connectionString = new ConnectionString(sanitizedUri);
+            MongoClientSettings.Builder settingsBuilder = MongoClientSettings.builder()
+                    .applyConnectionString(connectionString)
+                    .applyToConnectionPoolSettings(b -> b.minSize(0).maxSize(10).maxWaitTime(10, TimeUnit.SECONDS))
+                    .applyToClusterSettings(b -> b.serverSelectionTimeout(15, TimeUnit.SECONDS))
+                    .applyToSocketSettings(b -> b.connectTimeout(10, TimeUnit.SECONDS).readTimeout(15, TimeUnit.SECONDS));
+            if (connectionString.getWriteConcern() != null
+                    && "majority.".equals(connectionString.getWriteConcern().getWString())) {
+                settingsBuilder.writeConcern(WriteConcern.MAJORITY);
+            }
+            client = MongoClients.create(settingsBuilder.build());
             database = client.getDatabase(config[1]);
             database.runCommand(new Document("ping", 1));
             connected = true;
         } catch (RuntimeException ex) {
+            System.err.println("[MongoConnection] Error conectando a MongoDB: " + ex.getMessage());
             connected = false;
             close();
         }
@@ -99,6 +106,9 @@ public final class MongoConnection {
         Path file = Path.of(System.getProperty("user.dir"), "config", "mongodb.properties");
         if (!Files.isRegularFile(file)) {
             file = Path.of("config", "mongodb.properties");
+        }
+        if (!Files.isRegularFile(file)) {
+            file = Path.of("06Code", "Flowdesk", "config", "mongodb.properties");
         }
         if (Files.isRegularFile(file)) {
             Properties props = new Properties();

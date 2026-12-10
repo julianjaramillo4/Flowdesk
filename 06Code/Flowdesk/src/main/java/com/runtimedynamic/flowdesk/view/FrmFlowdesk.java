@@ -17,22 +17,34 @@ import com.runtimedynamic.flowdesk.utils.UiHelper;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Cursor;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.GridLayout;
+import java.awt.Insets;
 import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JDialog;
+import javax.swing.JLabel;
 import javax.swing.JMenuItem;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
+import javax.swing.JTextField;
+import javax.swing.ListSelectionModel;
 import javax.swing.SwingWorker;
 import javax.swing.table.DefaultTableModel;
 
@@ -45,6 +57,12 @@ public class FrmFlowdesk extends javax.swing.JFrame {
     private final UserController userController = new UserController();
     private volatile boolean refreshing = false;
     private JButton btnMenuLogout;
+    private JPanel pnlOrderActions;
+    private JLabel lblSelectedOrder;
+    private JButton btnOrderPayment;
+    private JButton btnOrderStatus;
+    private JButton btnOrderPreview;
+    private String selectedOrderId;
     private double widgetBilled = 0.0;
     private double widgetCollected = 0.0;
     private double widgetIncome = 0.0;
@@ -113,6 +131,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
         btnOpenOrders = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
         tblRecentOrders = new javax.swing.JTable();
+        pnlOrderActions = new javax.swing.JPanel();
         pnlQuickSummary = new javax.swing.JPanel();
         lblQuickTitle = new javax.swing.JLabel();
         lblIncomeLine = new javax.swing.JLabel();
@@ -497,7 +516,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
 
         lblRecentTitle.setFont(new java.awt.Font("Segoe UI", 1, 14));
         lblRecentTitle.setForeground(new java.awt.Color(26, 37, 48));
-        lblRecentTitle.setText("Órdenes de Trabajo Recientes (clic para ver comprobante)");
+        lblRecentTitle.setText("Órdenes de Trabajo Recientes (doble clic para comprobante)");
 
         cmbStatusFilter.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Todos", "Pendiente", "Aprobado", "En proceso", "Finalizado", "Entregado" }));
         cmbStatusFilter.addActionListener(new java.awt.event.ActionListener() {
@@ -523,6 +542,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
                 .addGap(16, 16, 16)
                 .addGroup(pnlRecentOrdersLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 680, Short.MAX_VALUE)
+                    .addComponent(pnlOrderActions, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addGroup(pnlRecentOrdersLayout.createSequentialGroup()
                         .addComponent(lblRecentTitle)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
@@ -540,8 +560,10 @@ public class FrmFlowdesk extends javax.swing.JFrame {
                     .addComponent(cmbStatusFilter, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnOpenOrders))
                 .addGap(10, 10, 10)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 320, Short.MAX_VALUE)
-                .addGap(14, 14, 14))
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 280, Short.MAX_VALUE)
+                .addGap(10, 10, 10)
+                .addComponent(pnlOrderActions, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(12, 12, 12))
         );
 
         pnlQuickSummary.setBackground(new java.awt.Color(255, 255, 255));
@@ -942,19 +964,54 @@ public class FrmFlowdesk extends javax.swing.JFrame {
         btnOpenOrders.setVisible(canOrders);
         btnQuickPayment.setVisible(canPayments);
         btnQuickReport.setVisible(canReports);
+        if (btnOrderPayment != null) {
+            btnOrderPayment.setVisible(canPayments);
+        }
+        if (btnOrderStatus != null) {
+            btnOrderStatus.setVisible(canOrders);
+        }
+        updateSelectedOrderActions();
     }
 
     private void applyDashboardStyle() {
         TableStyle.apply(tblRecentOrders);
-        tblRecentOrders.setToolTipText("Haga clic en una orden para abrir su comprobante individual en vista previa");
+        tblRecentOrders.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        tblRecentOrders.setToolTipText("Seleccione una orden para añadir un pago o cambiar su estado; doble clic para ver comprobante");
+        tblRecentOrders.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                updateSelectedOrderActions();
+            }
+        });
         tblRecentOrders.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
-                if (tblRecentOrders.getSelectedRow() >= 0) {
+                if (e.getClickCount() == 2 && tblRecentOrders.getSelectedRow() >= 0) {
                     previewSelectedOrder();
                 }
             }
+
+            @Override
+            public void mousePressed(MouseEvent e) {
+                maybeShowOrderPopup(e);
+            }
+
+            @Override
+            public void mouseReleased(MouseEvent e) {
+                maybeShowOrderPopup(e);
+            }
+
+            private void maybeShowOrderPopup(MouseEvent e) {
+                if (e.isPopupTrigger()) {
+                    int row = tblRecentOrders.rowAtPoint(e.getPoint());
+                    if (row >= 0 && row < tblRecentOrders.getRowCount()) {
+                        tblRecentOrders.setRowSelectionInterval(row, row);
+                        updateSelectedOrderActions();
+                        showOrderContextMenu(e);
+                    }
+                }
+            }
         });
+        installRecentOrderActionsBar();
 
         UiHelper.setLogo(lblBrandLogo, 48, 42);
 
@@ -1057,6 +1114,424 @@ public class FrmFlowdesk extends javax.swing.JFrame {
                         statusTarget,
                         "comprobante_orden_" + order.getOrderId() + ".pdf",
                         path -> PdfReportGenerator.exportWorkOrderPdf(order, matchedCustomer, userDisplay, path)));
+    }
+
+    private void installRecentOrderActionsBar() {
+        pnlOrderActions.setBackground(new Color(244, 247, 250));
+        pnlOrderActions.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(213, 223, 232), 1),
+                BorderFactory.createEmptyBorder(8, 12, 8, 12)));
+        pnlOrderActions.setLayout(new BorderLayout(12, 0));
+
+        lblSelectedOrder = new JLabel("Seleccione una orden para añadir un pago, cambiar estado o ver comprobante.");
+        lblSelectedOrder.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        lblSelectedOrder.setForeground(new Color(91, 107, 122));
+
+        JPanel pnlBtns = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        pnlBtns.setOpaque(false);
+
+        btnOrderPayment = new JButton("Añadir pago");
+        btnOrderPayment.setBackground(new Color(230, 245, 232));
+        btnOrderPayment.setForeground(new Color(27, 115, 64));
+        btnOrderPayment.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        btnOrderPayment.setToolTipText("Registrar un abono o pago total para la orden seleccionada");
+        btnOrderPayment.addActionListener(e -> addPaymentToSelectedOrder());
+
+        btnOrderStatus = new JButton("Cambiar estado");
+        btnOrderStatus.setBackground(new Color(230, 242, 248));
+        btnOrderStatus.setForeground(new Color(11, 74, 111));
+        btnOrderStatus.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        btnOrderStatus.setToolTipText("Actualizar el estado de la orden seleccionada");
+        btnOrderStatus.addActionListener(e -> changeStatusOfSelectedOrder());
+
+        btnOrderPreview = new JButton("Comprobante");
+        btnOrderPreview.setBackground(new Color(255, 255, 255));
+        btnOrderPreview.setForeground(new Color(26, 37, 48));
+        btnOrderPreview.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        btnOrderPreview.setToolTipText("Ver comprobante individual y exportar PDF");
+        btnOrderPreview.addActionListener(e -> previewSelectedOrder());
+
+        UiHelper.styleActionButtons(btnOrderPayment, btnOrderStatus, btnOrderPreview);
+        pnlBtns.add(btnOrderPayment);
+        pnlBtns.add(btnOrderStatus);
+        pnlBtns.add(btnOrderPreview);
+
+        pnlOrderActions.add(lblSelectedOrder, BorderLayout.CENTER);
+        pnlOrderActions.add(pnlBtns, BorderLayout.EAST);
+        updateSelectedOrderActions();
+    }
+
+    private String getSelectedOrderIdFromTable() {
+        int row = tblRecentOrders.getSelectedRow();
+        if (row < 0 || row >= tblRecentOrders.getRowCount()) {
+            return null;
+        }
+        Object val = tblRecentOrders.getValueAt(row, 0);
+        return val == null ? null : String.valueOf(val).trim();
+    }
+
+    private void updateSelectedOrderActions() {
+        if (btnOrderPayment == null || btnOrderStatus == null || btnOrderPreview == null || lblSelectedOrder == null) {
+            return;
+        }
+        int row = tblRecentOrders.getSelectedRow();
+        if (row < 0 || row >= tblRecentOrders.getRowCount()) {
+            selectedOrderId = null;
+            lblSelectedOrder.setText("Seleccione una orden para añadir un pago, cambiar estado o ver comprobante.");
+            btnOrderPayment.setEnabled(false);
+            btnOrderStatus.setEnabled(false);
+            btnOrderPreview.setEnabled(false);
+            return;
+        }
+        selectedOrderId = getSelectedOrderIdFromTable();
+        String customer = String.valueOf(tblRecentOrders.getValueAt(row, 1));
+        String total = String.valueOf(tblRecentOrders.getValueAt(row, 3));
+        String balance = String.valueOf(tblRecentOrders.getValueAt(row, 4));
+        String status = String.valueOf(tblRecentOrders.getValueAt(row, 5));
+        lblSelectedOrder.setText(String.format("Orden %s · %s · Total: %s · Saldo: %s · %s",
+                selectedOrderId, customer, total, balance, status));
+
+        boolean hasBalance = !"$0.00".equals(balance);
+        btnOrderPayment.setEnabled(AuthController.canAccessCash() && hasBalance);
+        btnOrderPayment.setToolTipText(hasBalance
+                ? "Registrar un abono o pago total para la orden " + selectedOrderId
+                : "Esta orden ya está pagada en su totalidad");
+        btnOrderStatus.setEnabled(AuthController.canAccessOrders());
+        btnOrderPreview.setEnabled(true);
+    }
+
+    private void showOrderContextMenu(MouseEvent e) {
+        if (getSelectedOrderIdFromTable() == null) {
+            return;
+        }
+        JPopupMenu popup = new JPopupMenu();
+        if (AuthController.canAccessCash() && btnOrderPayment.isEnabled()) {
+            popup.add(createConfigMenuItem("Añadir pago", "money", this::addPaymentToSelectedOrder));
+        }
+        if (AuthController.canAccessOrders()) {
+            popup.add(createConfigMenuItem("Cambiar estado", "refresh", this::changeStatusOfSelectedOrder));
+        }
+        popup.add(createConfigMenuItem("Ver comprobante", "pdf", this::previewSelectedOrder));
+        popup.show(tblRecentOrders, e.getX(), e.getY());
+    }
+
+    private JDialog createBrandedDialog(String title, JPanel bodyContent, JButton... footerButtons) {
+        JDialog dialog = new JDialog(this, title + " - FlowDesk", JDialog.ModalityType.APPLICATION_MODAL);
+        dialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
+        dialog.setResizable(false);
+
+        JPanel pnlDialogHeader = new JPanel(new BorderLayout());
+        pnlDialogHeader.setBackground(UiHelper.PRIMARY);
+        pnlDialogHeader.setBorder(BorderFactory.createEmptyBorder(12, 18, 12, 18));
+
+        JLabel lblDlgTitle = new JLabel(title);
+        lblDlgTitle.setFont(new Font("Segoe UI", Font.BOLD, 15));
+        lblDlgTitle.setForeground(Color.WHITE);
+
+        JLabel lblDlgBrand = new JLabel("FlowDesk");
+        lblDlgBrand.setFont(new Font("Segoe UI", Font.BOLD, 11));
+        lblDlgBrand.setForeground(UiHelper.YELLOW);
+
+        pnlDialogHeader.add(lblDlgTitle, BorderLayout.WEST);
+        pnlDialogHeader.add(lblDlgBrand, BorderLayout.EAST);
+
+        JPanel pnlDialogCmyk = new JPanel(new GridLayout(1, 4));
+        pnlDialogCmyk.setPreferredSize(new Dimension(100, 5));
+        Color[] cmykColors = {UiHelper.CYAN, UiHelper.MAGENTA, UiHelper.YELLOW, new Color(35, 31, 32)};
+        for (Color c : cmykColors) {
+            JPanel strip = new JPanel();
+            strip.setBackground(c);
+            pnlDialogCmyk.add(strip);
+        }
+
+        JPanel pnlTop = new JPanel(new BorderLayout());
+        pnlTop.add(pnlDialogHeader, BorderLayout.CENTER);
+        pnlTop.add(pnlDialogCmyk, BorderLayout.SOUTH);
+
+        bodyContent.setBackground(Color.WHITE);
+        bodyContent.setBorder(BorderFactory.createEmptyBorder(16, 20, 14, 20));
+
+        JPanel pnlFooter = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 12));
+        pnlFooter.setBackground(new Color(248, 250, 252));
+        pnlFooter.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(224, 232, 240)),
+                BorderFactory.createEmptyBorder(0, 12, 0, 12)));
+        for (JButton btn : footerButtons) {
+            pnlFooter.add(btn);
+        }
+
+        dialog.getContentPane().setLayout(new BorderLayout());
+        dialog.getContentPane().add(pnlTop, BorderLayout.NORTH);
+        dialog.getContentPane().add(bodyContent, BorderLayout.CENTER);
+        dialog.getContentPane().add(pnlFooter, BorderLayout.SOUTH);
+
+        UiHelper.setWindowIcon(dialog);
+        UiHelper.enableEscapeToClose(dialog);
+        dialog.pack();
+        dialog.setLocationRelativeTo(this);
+        return dialog;
+    }
+
+    private JPanel createOrderSummaryCard(String htmlText) {
+        JPanel card = new JPanel(new BorderLayout());
+        card.setBackground(new Color(244, 247, 250));
+        card.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(213, 223, 232), 1),
+                BorderFactory.createEmptyBorder(10, 12, 10, 12)));
+        JLabel lbl = new JLabel(htmlText);
+        lbl.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        lbl.setForeground(UiHelper.TEXT);
+        card.add(lbl, BorderLayout.CENTER);
+        return card;
+    }
+
+    private JLabel createFormLabel(String text) {
+        JLabel lbl = new JLabel(text);
+        lbl.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        lbl.setForeground(UiHelper.TEXT);
+        return lbl;
+    }
+
+    private void addPaymentToSelectedOrder() {
+        String orderId = getSelectedOrderIdFromTable();
+        if (orderId == null) {
+            return;
+        }
+        WorkOrder order = orderController.findById(orderId);
+        if (order == null) {
+            return;
+        }
+        if (order.getBalance() <= 0.009) {
+            UiHelper.showInfoDialog(
+                    this,
+                    "Orden Pagada",
+                    String.format(Locale.US, "La orden %s ya está pagada en su totalidad (Total: $%.2f).",
+                            order.getOrderId(), order.getTotal()));
+            return;
+        }
+
+        JPanel body = new JPanel(new GridBagLayout());
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(5, 4, 5, 6);
+        gbc.anchor = GridBagConstraints.WEST;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+
+        JPanel summaryCard = createOrderSummaryCard(String.format(
+                Locale.US,
+                "<html><b>Orden %s</b> · %s<br>Total: $%.2f &nbsp;|&nbsp; Pagado: $%.2f &nbsp;|&nbsp; <font color='#C62828'><b>Saldo pendiente: $%.2f</b></font></html>",
+                order.getOrderId(), order.getCustomerName(), order.getTotal(), order.getPaidAmount(), order.getBalance()));
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.gridwidth = 3;
+        gbc.insets = new Insets(0, 0, 12, 0);
+        body.add(summaryCard, gbc);
+
+        gbc.gridwidth = 1;
+        gbc.insets = new Insets(5, 4, 5, 8);
+        gbc.gridy = 1;
+        gbc.gridx = 0;
+        body.add(createFormLabel("Monto a pagar ($):"), gbc);
+
+        JTextField txtAmount = new JTextField(String.format(Locale.US, "%.2f", order.getBalance()), 16);
+        txtAmount.setPreferredSize(new Dimension(210, 28));
+        txtAmount.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        gbc.gridx = 1;
+        gbc.gridwidth = 2;
+        body.add(txtAmount, gbc);
+
+        gbc.gridwidth = 1;
+        gbc.gridy = 2;
+        gbc.gridx = 0;
+        body.add(createFormLabel("Método de pago:"), gbc);
+
+        JComboBox<String> cmbMethod = new JComboBox<>(new String[]{"Efectivo", "Transferencia", "Tarjeta", "Depósito"});
+        cmbMethod.setPreferredSize(new Dimension(210, 28));
+        cmbMethod.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        gbc.gridx = 1;
+        gbc.gridwidth = 2;
+        body.add(cmbMethod, gbc);
+
+        gbc.gridwidth = 1;
+        gbc.gridy = 3;
+        gbc.gridx = 0;
+        body.add(createFormLabel("Fecha:"), gbc);
+
+        JTextField txtDate = new JTextField(LocalDate.now().toString(), 10);
+        txtDate.setPreferredSize(new Dimension(112, 28));
+        txtDate.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        gbc.gridx = 1;
+        body.add(txtDate, gbc);
+
+        JButton btnPickDate = new JButton("Calendario");
+        btnPickDate.setBackground(UiHelper.CYAN);
+        btnPickDate.setForeground(Color.WHITE);
+        btnPickDate.setFont(new Font("Segoe UI", Font.BOLD, 11));
+        btnPickDate.setPreferredSize(new Dimension(104, 28));
+        gbc.gridx = 2;
+        body.add(btnPickDate, gbc);
+
+        JButton btnCancel = new JButton("Cancelar");
+        btnCancel.setBackground(new Color(230, 236, 242));
+        btnCancel.setForeground(UiHelper.TEXT);
+        btnCancel.setFont(new Font("Segoe UI", Font.BOLD, 12));
+
+        JButton btnConfirm = new JButton("Confirmar pago");
+        btnConfirm.setBackground(UiHelper.SUCCESS);
+        btnConfirm.setForeground(Color.WHITE);
+        btnConfirm.setFont(new Font("Segoe UI", Font.BOLD, 12));
+
+        UiHelper.styleActionButtons(btnPickDate, btnCancel, btnConfirm);
+
+        final boolean[] confirmed = {false};
+        JDialog dialog = createBrandedDialog("Añadir Pago - Orden " + order.getOrderId(), body, btnCancel, btnConfirm);
+        dialog.getRootPane().setDefaultButton(btnConfirm);
+
+        btnPickDate.addActionListener(ev -> {
+            String picked = FrmDatePicker.pickDate(dialog, txtDate.getText());
+            if (picked != null) {
+                txtDate.setText(picked);
+            }
+        });
+        btnCancel.addActionListener(ev -> dialog.dispose());
+        btnConfirm.addActionListener(ev -> {
+            confirmed[0] = true;
+            dialog.dispose();
+        });
+
+        dialog.setVisible(true);
+        if (!confirmed[0]) {
+            return;
+        }
+
+        try {
+            orderController.registerPayment(
+                    order.getOrderId(),
+                    txtAmount.getText(),
+                    String.valueOf(cmbMethod.getSelectedItem()),
+                    txtDate.getText());
+            MongoConnection.invalidateAllCaches();
+            refreshDashboardAsync();
+            WorkOrder updated = orderController.findById(order.getOrderId());
+            double remaining = updated == null ? 0.0 : updated.getBalance();
+            FrmAlertDialog.showAlert(
+                    this,
+                    "Pago Registrado",
+                    String.format(Locale.US, "Se registró el pago en la orden %s.\nNuevo saldo pendiente: $%.2f",
+                            order.getOrderId(), remaining),
+                    FrmAlertDialog.TYPE_SUCCESS);
+        } catch (IllegalArgumentException ex) {
+            FrmAlertDialog.showAlert(this, "No se pudo registrar el pago", ex.getMessage(), FrmAlertDialog.TYPE_ERROR);
+        }
+    }
+
+    private void changeStatusOfSelectedOrder() {
+        String orderId = getSelectedOrderIdFromTable();
+        if (orderId == null) {
+            return;
+        }
+        WorkOrder order = orderController.findById(orderId);
+        if (order == null) {
+            return;
+        }
+        String currentLabel = DisplayLabels.orderStatusToSpanish(order.getStatus());
+        String[] statuses = {"Pendiente", "Aprobado", "En proceso", "Finalizado", "Entregado"};
+
+        JPanel body = new JPanel(new GridBagLayout());
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(5, 4, 5, 6);
+        gbc.anchor = GridBagConstraints.WEST;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+
+        JPanel summaryCard = createOrderSummaryCard(String.format(
+                Locale.US,
+                "<html><b>Orden %s</b> · %s<br>Estado actual: <b>%s</b> &nbsp;|&nbsp; Saldo pendiente: <b>$%.2f</b></html>",
+                order.getOrderId(), order.getCustomerName(), currentLabel, order.getBalance()));
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.gridwidth = 2;
+        gbc.insets = new Insets(0, 0, 12, 0);
+        body.add(summaryCard, gbc);
+
+        gbc.gridwidth = 1;
+        gbc.insets = new Insets(5, 4, 5, 8);
+        gbc.gridy = 1;
+        gbc.gridx = 0;
+        body.add(createFormLabel("Nuevo estado:"), gbc);
+
+        JComboBox<String> cmbNewStatus = new JComboBox<>(statuses);
+        cmbNewStatus.setSelectedItem(currentLabel);
+        cmbNewStatus.setPreferredSize(new Dimension(210, 28));
+        cmbNewStatus.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        gbc.gridx = 1;
+        body.add(cmbNewStatus, gbc);
+
+        JButton btnCancel = new JButton("Cancelar");
+        btnCancel.setBackground(new Color(230, 236, 242));
+        btnCancel.setForeground(UiHelper.TEXT);
+        btnCancel.setFont(new Font("Segoe UI", Font.BOLD, 12));
+
+        JButton btnConfirm = new JButton("Guardar estado");
+        btnConfirm.setBackground(UiHelper.PRIMARY);
+        btnConfirm.setForeground(Color.WHITE);
+        btnConfirm.setFont(new Font("Segoe UI", Font.BOLD, 12));
+
+        UiHelper.styleActionButtons(btnCancel, btnConfirm);
+
+        final boolean[] confirmed = {false};
+        JDialog dialog = createBrandedDialog("Cambiar Estado - Orden " + order.getOrderId(), body, btnCancel, btnConfirm);
+        dialog.getRootPane().setDefaultButton(btnConfirm);
+
+        btnCancel.addActionListener(ev -> dialog.dispose());
+        btnConfirm.addActionListener(ev -> {
+            confirmed[0] = true;
+            dialog.dispose();
+        });
+
+        dialog.setVisible(true);
+        if (!confirmed[0]) {
+            return;
+        }
+
+        String nextStatus = String.valueOf(cmbNewStatus.getSelectedItem());
+        if (nextStatus.equals(currentLabel)) {
+            return;
+        }
+
+        try {
+            orderController.updateStatus(order.getOrderId(), nextStatus, false);
+            MongoConnection.invalidateAllCaches();
+            refreshDashboardAsync();
+            FrmAlertDialog.showAlert(
+                    this,
+                    "Estado Actualizado",
+                    "La orden " + order.getOrderId() + " cambió a estado: " + nextStatus + ".",
+                    FrmAlertDialog.TYPE_SUCCESS);
+        } catch (IllegalArgumentException ex) {
+            if (ex.getMessage() != null && ex.getMessage().contains("ENTREGADO una orden con saldo pendiente")) {
+                if (UiHelper.confirmAction(
+                        this,
+                        "Entrega con saldo pendiente",
+                        ex.getMessage() + "\n¿Desea autorizar entrega a crédito manteniendo el saldo en Cuentas por Cobrar?",
+                        "Autorizar crédito")) {
+                    try {
+                        orderController.updateStatus(order.getOrderId(), nextStatus, true);
+                        MongoConnection.invalidateAllCaches();
+                        refreshDashboardAsync();
+                        FrmAlertDialog.showAlert(
+                                this,
+                                "Estado Actualizado",
+                                "Orden " + order.getOrderId() + " marcada como Entregado (a crédito).",
+                                FrmAlertDialog.TYPE_SUCCESS);
+                        return;
+                    } catch (IllegalArgumentException retryEx) {
+                        FrmAlertDialog.showAlert(this, "Error al cambiar estado", retryEx.getMessage(), FrmAlertDialog.TYPE_ERROR);
+                        return;
+                    }
+                }
+            } else {
+                FrmAlertDialog.showAlert(this, "Error al cambiar estado", ex.getMessage(), FrmAlertDialog.TYPE_ERROR);
+            }
+        }
     }
 
     private void setActiveNav(JButton active) {
@@ -1234,7 +1709,17 @@ public class FrmFlowdesk extends javax.swing.JFrame {
                 DisplayLabels.orderStatusToSpanish(order.getStatus())
             });
         }
+        String previousSelection = selectedOrderId;
         tblRecentOrders.setModel(model);
+        if (previousSelection != null) {
+            for (int i = 0; i < model.getRowCount(); i++) {
+                if (previousSelection.equals(String.valueOf(model.getValueAt(i, 0)))) {
+                    tblRecentOrders.setRowSelectionInterval(i, i);
+                    break;
+                }
+            }
+        }
+        updateSelectedOrderActions();
     }
 
     //GEN-BEGIN:variables

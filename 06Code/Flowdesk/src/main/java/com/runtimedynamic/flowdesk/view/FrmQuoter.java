@@ -8,17 +8,41 @@ import com.runtimedynamic.flowdesk.model.CatalogItem;
 import com.runtimedynamic.flowdesk.model.Customer;
 import com.runtimedynamic.flowdesk.model.OrderDetail;
 import com.runtimedynamic.flowdesk.model.User;
+import com.runtimedynamic.flowdesk.utils.DisplayLabels;
 import com.runtimedynamic.flowdesk.utils.MoneyUtils;
 import com.runtimedynamic.flowdesk.utils.PdfReportGenerator;
 import com.runtimedynamic.flowdesk.utils.TableStyle;
 import com.runtimedynamic.flowdesk.utils.UiHelper;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.GridLayout;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import javax.swing.DefaultComboBoxModel;
+import javax.swing.BorderFactory;
+import javax.swing.DefaultListModel;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JDialog;
+import javax.swing.JLabel;
+import javax.swing.JList;
+import javax.swing.JPanel;
+import javax.swing.JPopupMenu;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.JTextField;
+import javax.swing.ListSelectionModel;
+import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
 
 public class FrmQuoter extends javax.swing.JFrame {
@@ -29,9 +53,27 @@ public class FrmQuoter extends javax.swing.JFrame {
     private final List<CatalogItem> catalogItems = new ArrayList<>();
     private final List<Customer> customers = new ArrayList<>();
     private final List<OrderDetail> quoteDetails = new ArrayList<>();
+    private JTextField txtCustomerSearch;
+    private JButton btnBrowseCustomers;
+    private JPopupMenu customerSuggestionsPopup;
+    private DefaultListModel<String> customerSuggestionsModel;
+    private JList<String> lstCustomerSuggestions;
+    private List<Customer> currentCustomerSuggestions = new ArrayList<>();
+    private boolean updatingCustomerSearch = false;
+    private String selectedCustomerName;
+    private JTextField txtItemSearch;
+    private JButton btnBrowseCatalog;
+    private JPopupMenu itemSuggestionsPopup;
+    private DefaultListModel<String> itemSuggestionsModel;
+    private JList<String> lstItemSuggestions;
+    private List<CatalogItem> currentItemSuggestions = new ArrayList<>();
+    private boolean updatingItemSearch = false;
+    private CatalogItem selectedCatalogItem;
 
     public FrmQuoter() {
         initComponents();
+        initCustomerSearch();
+        initCatalogSearch();
         UiHelper.setWindowIcon(this);
         UiHelper.enableEscapeToClose(this);
         UiHelper.maximizeModuleWindow(this);
@@ -72,11 +114,11 @@ public class FrmQuoter extends javax.swing.JFrame {
         lblQuoteCode = new javax.swing.JLabel();
         txtQuoteCode = new javax.swing.JTextField();
         lblCustomer = new javax.swing.JLabel();
-        cmbCustomer = new javax.swing.JComboBox<>();
+        pnlCustomerWrap = new javax.swing.JPanel();
         lblValidity = new javax.swing.JLabel();
         txtValidityDays = new javax.swing.JTextField();
         lblItem = new javax.swing.JLabel();
-        cmbItem = new javax.swing.JComboBox<>();
+        pnlItemWrap = new javax.swing.JPanel();
         lblQuantity = new javax.swing.JLabel();
         txtQuantity = new javax.swing.JTextField();
         lblUnitPrice = new javax.swing.JLabel();
@@ -197,7 +239,7 @@ public class FrmQuoter extends javax.swing.JFrame {
         lblCustomer.setFont(new java.awt.Font("Segoe UI", 1, 12));
         lblCustomer.setText("Cliente:");
 
-        cmbCustomer.setEditable(true);
+        pnlCustomerWrap.setOpaque(false);
 
         lblValidity.setFont(new java.awt.Font("Segoe UI", 1, 12));
         lblValidity.setText("Validez (días):");
@@ -207,11 +249,7 @@ public class FrmQuoter extends javax.swing.JFrame {
         lblItem.setFont(new java.awt.Font("Segoe UI", 1, 12));
         lblItem.setText("Catálogo:");
 
-        cmbItem.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                cmbItemActionPerformed(evt);
-            }
-        });
+        pnlItemWrap.setOpaque(false);
 
         lblQuantity.setFont(new java.awt.Font("Segoe UI", 1, 12));
         lblQuantity.setText("Cant.:");
@@ -255,7 +293,7 @@ public class FrmQuoter extends javax.swing.JFrame {
                         .addGap(18, 18, 18)
                         .addComponent(lblCustomer)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(cmbCustomer, 0, 280, Short.MAX_VALUE)
+                        .addComponent(pnlCustomerWrap, 0, 280, Short.MAX_VALUE)
                         .addGap(18, 18, 18)
                         .addComponent(lblValidity)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
@@ -263,7 +301,7 @@ public class FrmQuoter extends javax.swing.JFrame {
                     .addGroup(pnlConfigLayout.createSequentialGroup()
                         .addComponent(lblItem)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(cmbItem, 0, 290, Short.MAX_VALUE)
+                        .addComponent(pnlItemWrap, 0, 290, Short.MAX_VALUE)
                         .addGap(14, 14, 14)
                         .addComponent(lblQuantity)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
@@ -286,13 +324,13 @@ public class FrmQuoter extends javax.swing.JFrame {
                     .addComponent(lblQuoteCode)
                     .addComponent(txtQuoteCode, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(lblCustomer)
-                    .addComponent(cmbCustomer, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(pnlCustomerWrap, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(lblValidity)
                     .addComponent(txtValidityDays, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(10, 10, 10)
                 .addGroup(pnlConfigLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(lblItem)
-                    .addComponent(cmbItem, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(pnlItemWrap, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(lblQuantity)
                     .addComponent(txtQuantity, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(lblUnitPrice)
@@ -483,10 +521,6 @@ public class FrmQuoter extends javax.swing.JFrame {
         setLocationRelativeTo(null);
     }//GEN-END:initComponents
 
-    private void cmbItemActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbItemActionPerformed
-        syncSelectedCatalogPrice();
-    }//GEN-LAST:event_cmbItemActionPerformed
-
     private void btnAddItemActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddItemActionPerformed
         addCurrentItem();
     }//GEN-LAST:event_btnAddItemActionPerformed
@@ -528,6 +562,15 @@ public class FrmQuoter extends javax.swing.JFrame {
         quoteDetails.clear();
         txtQuantity.setText("1");
         UiHelper.clearField(txtNotes);
+        selectedCustomerName = null;
+        updatingCustomerSearch = true;
+        UiHelper.clearField(txtCustomerSearch);
+        updatingCustomerSearch = false;
+        selectedCatalogItem = null;
+        updatingItemSearch = true;
+        UiHelper.clearField(txtItemSearch);
+        updatingItemSearch = false;
+        UiHelper.clearField(txtUnitPrice);
         txtQuoteCode.setText("PRO-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("MMddHHmm")));
         refreshQuoteTable();
         recalculateTotals();
@@ -541,33 +584,15 @@ public class FrmQuoter extends javax.swing.JFrame {
     private void loadCatalogAndCustomers() {
         customers.clear();
         customers.addAll(customerController.findAll());
-        DefaultComboBoxModel<String> custModel = new DefaultComboBoxModel<>();
-        for (Customer c : customers) {
-            custModel.addElement(c.getName());
-        }
-        cmbCustomer.setModel(custModel);
 
         catalogItems.clear();
         catalogItems.addAll(catalogController.findAll());
-        DefaultComboBoxModel<String> itemModel = new DefaultComboBoxModel<>();
-        for (CatalogItem item : catalogItems) {
-            itemModel.addElement(item.getId() + " - " + item.getName() + " ($" + String.format(Locale.US, "%.2f", item.getPrice()) + ")");
-        }
-        cmbItem.setModel(itemModel);
-        syncSelectedCatalogPrice();
         txtDiscountPercent.setEditable(!chkAutoDiscount.isSelected());
     }
 
-    private void syncSelectedCatalogPrice() {
-        int idx = cmbItem.getSelectedIndex();
-        if (idx >= 0 && idx < catalogItems.size()) {
-            txtUnitPrice.setText(String.format(Locale.US, "%.2f", catalogItems.get(idx).getPrice()));
-        }
-    }
-
     private void addCurrentItem() {
-        int idx = cmbItem.getSelectedIndex();
-        if (idx < 0 || idx >= catalogItems.size()) {
+        CatalogItem item = resolveSelectedCatalogItem();
+        if (item == null) {
             UiHelper.showError(this, lblStatus, "Seleccione un producto o servicio del catálogo.");
             return;
         }
@@ -592,12 +617,17 @@ public class FrmQuoter extends javax.swing.JFrame {
             return;
         }
 
-        CatalogItem item = catalogItems.get(idx);
         quoteDetails.add(new OrderDetail(item.getName(), qty, price));
         txtQuantity.setText("1");
+        selectedCatalogItem = null;
+        updatingItemSearch = true;
+        UiHelper.clearField(txtItemSearch);
+        updatingItemSearch = false;
+        UiHelper.clearField(txtUnitPrice);
         refreshQuoteTable();
         recalculateTotals();
         UiHelper.showSuccess(lblStatus, "Agregado: " + item.getName() + " (x" + qty + ").");
+        txtItemSearch.requestFocusInWindow();
     }
 
     private void refreshQuoteTable() {
@@ -686,10 +716,542 @@ public class FrmQuoter extends javax.swing.JFrame {
         }
     }
 
+    private void initCustomerSearch() {
+        pnlCustomerWrap.setLayout(new BorderLayout(6, 0));
+        txtCustomerSearch = new JTextField();
+        txtCustomerSearch.setPreferredSize(new Dimension(220, 30));
+        UiHelper.setPlaceholder(txtCustomerSearch, "Escriba nombre, cédula/RUC o teléfono...", "Busque por nombre, cédula/RUC o teléfono");
+
+        btnBrowseCustomers = new JButton("Explorar");
+        btnBrowseCustomers.setBackground(new Color(230, 242, 248));
+        btnBrowseCustomers.setForeground(UiHelper.PRIMARY);
+        btnBrowseCustomers.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        btnBrowseCustomers.setPreferredSize(new Dimension(96, 30));
+        btnBrowseCustomers.setToolTipText("Abrir buscador completo de clientes");
+        btnBrowseCustomers.addActionListener(e -> openCustomerPicker());
+        UiHelper.styleActionButtons(btnBrowseCustomers);
+
+        pnlCustomerWrap.add(txtCustomerSearch, BorderLayout.CENTER);
+        pnlCustomerWrap.add(btnBrowseCustomers, BorderLayout.EAST);
+
+        initCustomerSuggestionsPopup();
+        UiHelper.attachChangeListener(this::onCustomerSearchChanged, txtCustomerSearch);
+    }
+
+    private void initCustomerSuggestionsPopup() {
+        customerSuggestionsPopup = new JPopupMenu();
+        customerSuggestionsPopup.setFocusable(false);
+        customerSuggestionsPopup.setBorder(BorderFactory.createLineBorder(new Color(203, 213, 225), 1));
+
+        customerSuggestionsModel = new DefaultListModel<>();
+        lstCustomerSuggestions = new JList<>(customerSuggestionsModel);
+        lstCustomerSuggestions.setFocusable(false);
+        lstCustomerSuggestions.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        lstCustomerSuggestions.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        lstCustomerSuggestions.setFixedCellHeight(28);
+        lstCustomerSuggestions.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                int index = lstCustomerSuggestions.locationToIndex(e.getPoint());
+                if (index >= 0 && index < currentCustomerSuggestions.size()) {
+                    selectCustomer(currentCustomerSuggestions.get(index).getName());
+                }
+            }
+        });
+
+        JScrollPane scroll = new JScrollPane(lstCustomerSuggestions);
+        scroll.setBorder(null);
+        customerSuggestionsPopup.add(scroll);
+
+        txtCustomerSearch.addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyPressed(KeyEvent e) {
+                if (!customerSuggestionsPopup.isVisible() || currentCustomerSuggestions.isEmpty()) {
+                    return;
+                }
+                int idx = lstCustomerSuggestions.getSelectedIndex();
+                if (e.getKeyCode() == KeyEvent.VK_DOWN) {
+                    int next = Math.min(currentCustomerSuggestions.size() - 1, idx + 1);
+                    lstCustomerSuggestions.setSelectedIndex(next);
+                    lstCustomerSuggestions.ensureIndexIsVisible(next);
+                    e.consume();
+                } else if (e.getKeyCode() == KeyEvent.VK_UP) {
+                    int prev = Math.max(0, idx - 1);
+                    lstCustomerSuggestions.setSelectedIndex(prev);
+                    lstCustomerSuggestions.ensureIndexIsVisible(prev);
+                    e.consume();
+                } else if (e.getKeyCode() == KeyEvent.VK_ENTER) {
+                    int pick = idx >= 0 ? idx : 0;
+                    selectCustomer(currentCustomerSuggestions.get(pick).getName());
+                    e.consume();
+                } else if (e.getKeyCode() == KeyEvent.VK_ESCAPE) {
+                    customerSuggestionsPopup.setVisible(false);
+                    e.consume();
+                }
+            }
+        });
+    }
+
+    private void onCustomerSearchChanged() {
+        if (updatingCustomerSearch) {
+            return;
+        }
+        selectedCustomerName = null;
+        String query = UiHelper.getFieldValue(txtCustomerSearch);
+        if (query.isEmpty()) {
+            customerSuggestionsPopup.setVisible(false);
+            return;
+        }
+        List<Customer> matches = customerController.search(query);
+        currentCustomerSuggestions = new ArrayList<>();
+        customerSuggestionsModel.clear();
+        int limit = Math.min(matches.size(), 10);
+        for (int i = 0; i < limit; i++) {
+            Customer c = matches.get(i);
+            currentCustomerSuggestions.add(c);
+            customerSuggestionsModel.addElement(c.getName() + "  ·  " + c.getIdNumber() + "  —  " + c.getPhone());
+        }
+        if (currentCustomerSuggestions.isEmpty() || !txtCustomerSearch.isShowing()) {
+            customerSuggestionsPopup.setVisible(false);
+        } else {
+            lstCustomerSuggestions.setSelectedIndex(0);
+            int rows = Math.min(currentCustomerSuggestions.size(), 6);
+            int width = Math.max(txtCustomerSearch.getWidth(), 340);
+            customerSuggestionsPopup.setPopupSize(width, rows * 28 + 6);
+            customerSuggestionsPopup.show(txtCustomerSearch, 0, txtCustomerSearch.getHeight());
+            SwingUtilities.invokeLater(txtCustomerSearch::requestFocusInWindow);
+        }
+    }
+
+    private void selectCustomer(String customerName) {
+        if (customerName == null || customerName.isBlank()) {
+            return;
+        }
+        selectedCustomerName = customerName.trim();
+        updatingCustomerSearch = true;
+        UiHelper.setFieldValue(txtCustomerSearch, selectedCustomerName);
+        updatingCustomerSearch = false;
+        if (customerSuggestionsPopup != null) {
+            customerSuggestionsPopup.setVisible(false);
+        }
+    }
+
+    private void openCustomerPicker() {
+        JDialog picker = new JDialog(this, "Buscador de Clientes - FlowDesk", true);
+        picker.setSize(740, 440);
+        picker.setLocationRelativeTo(this);
+        UiHelper.enableEscapeToClose(picker);
+
+        JPanel pnlPickerHeader = new JPanel(new BorderLayout());
+        pnlPickerHeader.setBackground(UiHelper.PRIMARY);
+        pnlPickerHeader.setBorder(BorderFactory.createEmptyBorder(10, 16, 10, 16));
+        JLabel lblPickerTitle = new JLabel("Buscador de Clientes");
+        lblPickerTitle.setFont(new Font("Segoe UI", Font.BOLD, 15));
+        lblPickerTitle.setForeground(Color.WHITE);
+        JLabel lblPickerBrand = new JLabel("FlowDesk");
+        lblPickerBrand.setFont(new Font("Segoe UI", Font.BOLD, 11));
+        lblPickerBrand.setForeground(UiHelper.YELLOW);
+        pnlPickerHeader.add(lblPickerTitle, BorderLayout.WEST);
+        pnlPickerHeader.add(lblPickerBrand, BorderLayout.EAST);
+
+        JPanel pnlPickerCmyk = new JPanel(new GridLayout(1, 4));
+        pnlPickerCmyk.setPreferredSize(new Dimension(100, 5));
+        Color[] cmykColors = {UiHelper.CYAN, UiHelper.MAGENTA, UiHelper.YELLOW, new Color(35, 31, 32)};
+        for (Color c : cmykColors) {
+            JPanel strip = new JPanel();
+            strip.setBackground(c);
+            pnlPickerCmyk.add(strip);
+        }
+
+        JPanel pnlPickerTopBanner = new JPanel(new BorderLayout());
+        pnlPickerTopBanner.add(pnlPickerHeader, BorderLayout.CENTER);
+        pnlPickerTopBanner.add(pnlPickerCmyk, BorderLayout.SOUTH);
+
+        JPanel pnlRoot = new JPanel(new BorderLayout(0, 8));
+        pnlRoot.setBackground(Color.WHITE);
+        pnlRoot.setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
+
+        JPanel pnlTop = new JPanel(new BorderLayout(8, 0));
+        pnlTop.setOpaque(false);
+        JLabel lblFilter = new JLabel("Buscar cliente:");
+        lblFilter.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        JTextField txtPickerSearch = new JTextField();
+        txtPickerSearch.setPreferredSize(new Dimension(240, 28));
+        UiHelper.setPlaceholder(txtPickerSearch, "Nombre, cédula/RUC o teléfono...", "Filtrar clientes");
+        UiHelper.setFieldValue(txtPickerSearch, UiHelper.getFieldValue(txtCustomerSearch));
+        pnlTop.add(lblFilter, BorderLayout.WEST);
+        pnlTop.add(txtPickerSearch, BorderLayout.CENTER);
+
+        JTable tblPicker = new JTable();
+        TableStyle.apply(tblPicker);
+        JScrollPane scroll = new JScrollPane(tblPicker);
+
+        Runnable reloadPicker = () -> {
+            List<Customer> items = customerController.search(UiHelper.getFieldValue(txtPickerSearch));
+            DefaultTableModel model = new DefaultTableModel(
+                    new Object[]{"ID", "Nombre", "Cédula / RUC", "Teléfono", "Dirección"}, 0) {
+                @Override
+                public boolean isCellEditable(int row, int column) {
+                    return false;
+                }
+            };
+            for (Customer c : items) {
+                model.addRow(new Object[]{
+                    c.getCustomerId(),
+                    c.getName(),
+                    c.getIdNumber(),
+                    c.getPhone(),
+                    c.getAddress()
+                });
+            }
+            tblPicker.setModel(model);
+        };
+
+        UiHelper.attachChangeListener(reloadPicker, txtPickerSearch);
+        reloadPicker.run();
+
+        JButton btnSelect = new JButton("Seleccionar");
+        btnSelect.setBackground(UiHelper.PRIMARY);
+        btnSelect.setForeground(Color.WHITE);
+        btnSelect.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        JButton btnCancelPicker = new JButton("Cancelar");
+        btnCancelPicker.setBackground(new Color(230, 236, 242));
+        btnCancelPicker.setForeground(UiHelper.TEXT);
+        btnCancelPicker.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        UiHelper.styleActionButtons(btnSelect, btnCancelPicker);
+
+        Runnable confirmSelection = () -> {
+            int row = tblPicker.getSelectedRow();
+            if (row < 0) {
+                return;
+            }
+            selectCustomer(String.valueOf(tblPicker.getValueAt(row, 1)));
+            picker.dispose();
+        };
+
+        btnSelect.addActionListener(e -> confirmSelection.run());
+        btnCancelPicker.addActionListener(e -> picker.dispose());
+        tblPicker.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (e.getClickCount() == 2 && tblPicker.getSelectedRow() >= 0) {
+                    confirmSelection.run();
+                }
+            }
+        });
+
+        JPanel pnlBottom = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        pnlBottom.setOpaque(false);
+        pnlBottom.add(btnSelect);
+        pnlBottom.add(btnCancelPicker);
+
+        pnlRoot.add(pnlTop, BorderLayout.NORTH);
+        pnlRoot.add(scroll, BorderLayout.CENTER);
+        pnlRoot.add(pnlBottom, BorderLayout.SOUTH);
+
+        JPanel pnlOuter = new JPanel(new BorderLayout());
+        pnlOuter.add(pnlPickerTopBanner, BorderLayout.NORTH);
+        pnlOuter.add(pnlRoot, BorderLayout.CENTER);
+        picker.setContentPane(pnlOuter);
+        UiHelper.setWindowIcon(picker);
+        picker.setVisible(true);
+    }
+
+    private void initCatalogSearch() {
+        pnlItemWrap.setLayout(new BorderLayout(6, 0));
+        txtItemSearch = new JTextField();
+        txtItemSearch.setPreferredSize(new Dimension(220, 30));
+        UiHelper.setPlaceholder(txtItemSearch, "Escriba nombre, código o categoría...", "Busque por nombre, código, categoría o tipo");
+
+        btnBrowseCatalog = new JButton("Explorar");
+        btnBrowseCatalog.setBackground(new Color(230, 242, 248));
+        btnBrowseCatalog.setForeground(UiHelper.PRIMARY);
+        btnBrowseCatalog.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        btnBrowseCatalog.setPreferredSize(new Dimension(96, 30));
+        btnBrowseCatalog.setToolTipText("Abrir buscador completo de productos y servicios");
+        btnBrowseCatalog.addActionListener(e -> openCatalogPicker());
+        UiHelper.styleActionButtons(btnBrowseCatalog);
+
+        pnlItemWrap.add(txtItemSearch, BorderLayout.CENTER);
+        pnlItemWrap.add(btnBrowseCatalog, BorderLayout.EAST);
+
+        initItemSuggestionsPopup();
+        UiHelper.attachChangeListener(this::onItemSearchChanged, txtItemSearch);
+    }
+
+    private void initItemSuggestionsPopup() {
+        itemSuggestionsPopup = new JPopupMenu();
+        itemSuggestionsPopup.setFocusable(false);
+        itemSuggestionsPopup.setBorder(BorderFactory.createLineBorder(new Color(203, 213, 225), 1));
+
+        itemSuggestionsModel = new DefaultListModel<>();
+        lstItemSuggestions = new JList<>(itemSuggestionsModel);
+        lstItemSuggestions.setFocusable(false);
+        lstItemSuggestions.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        lstItemSuggestions.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        lstItemSuggestions.setFixedCellHeight(28);
+        lstItemSuggestions.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                int index = lstItemSuggestions.locationToIndex(e.getPoint());
+                if (index >= 0 && index < currentItemSuggestions.size()) {
+                    selectCatalogItem(currentItemSuggestions.get(index));
+                }
+            }
+        });
+
+        JScrollPane scroll = new JScrollPane(lstItemSuggestions);
+        scroll.setBorder(null);
+        itemSuggestionsPopup.add(scroll);
+
+        txtItemSearch.addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyPressed(KeyEvent e) {
+                if (!itemSuggestionsPopup.isVisible() || currentItemSuggestions.isEmpty()) {
+                    return;
+                }
+                int idx = lstItemSuggestions.getSelectedIndex();
+                if (e.getKeyCode() == KeyEvent.VK_DOWN) {
+                    int next = Math.min(currentItemSuggestions.size() - 1, idx + 1);
+                    lstItemSuggestions.setSelectedIndex(next);
+                    lstItemSuggestions.ensureIndexIsVisible(next);
+                    e.consume();
+                } else if (e.getKeyCode() == KeyEvent.VK_UP) {
+                    int prev = Math.max(0, idx - 1);
+                    lstItemSuggestions.setSelectedIndex(prev);
+                    lstItemSuggestions.ensureIndexIsVisible(prev);
+                    e.consume();
+                } else if (e.getKeyCode() == KeyEvent.VK_ENTER) {
+                    int pick = idx >= 0 ? idx : 0;
+                    selectCatalogItem(currentItemSuggestions.get(pick));
+                    e.consume();
+                } else if (e.getKeyCode() == KeyEvent.VK_ESCAPE) {
+                    itemSuggestionsPopup.setVisible(false);
+                    e.consume();
+                }
+            }
+        });
+    }
+
+    private void onItemSearchChanged() {
+        if (updatingItemSearch) {
+            return;
+        }
+        selectedCatalogItem = null;
+        String query = UiHelper.getFieldValue(txtItemSearch);
+        if (query.isEmpty()) {
+            itemSuggestionsPopup.setVisible(false);
+            return;
+        }
+        List<CatalogItem> matches = catalogController.search(query);
+        currentItemSuggestions = new ArrayList<>();
+        itemSuggestionsModel.clear();
+        int limit = Math.min(matches.size(), 10);
+        for (int i = 0; i < limit; i++) {
+            CatalogItem item = matches.get(i);
+            currentItemSuggestions.add(item);
+            itemSuggestionsModel.addElement(String.format(
+                    Locale.US,
+                    "%s  ·  %s  —  $%.2f",
+                    item.getName(),
+                    item.getCategoryName(),
+                    item.getPrice()));
+        }
+        if (currentItemSuggestions.isEmpty() || !txtItemSearch.isShowing()) {
+            itemSuggestionsPopup.setVisible(false);
+        } else {
+            lstItemSuggestions.setSelectedIndex(0);
+            int rows = Math.min(currentItemSuggestions.size(), 6);
+            int width = Math.max(txtItemSearch.getWidth(), 380);
+            itemSuggestionsPopup.setPopupSize(width, rows * 28 + 6);
+            itemSuggestionsPopup.show(txtItemSearch, 0, txtItemSearch.getHeight());
+            SwingUtilities.invokeLater(txtItemSearch::requestFocusInWindow);
+        }
+    }
+
+    private void selectCatalogItem(CatalogItem item) {
+        if (item == null) {
+            return;
+        }
+        selectedCatalogItem = item;
+        updatingItemSearch = true;
+        UiHelper.setFieldValue(txtItemSearch, item.getName());
+        updatingItemSearch = false;
+        txtUnitPrice.setText(String.format(Locale.US, "%.2f", item.getPrice()));
+        if (itemSuggestionsPopup != null) {
+            itemSuggestionsPopup.setVisible(false);
+        }
+    }
+
+    private CatalogItem resolveSelectedCatalogItem() {
+        if (selectedCatalogItem != null) {
+            return selectedCatalogItem;
+        }
+        String typed = UiHelper.getFieldValue(txtItemSearch);
+        if (typed.isEmpty()) {
+            return null;
+        }
+        for (CatalogItem item : catalogItems) {
+            if (item.getName().equalsIgnoreCase(typed) || item.getId().equalsIgnoreCase(typed)) {
+                return item;
+            }
+        }
+        return null;
+    }
+
+    private void openCatalogPicker() {
+        JDialog picker = new JDialog(this, "Buscador de Productos y Servicios - FlowDesk", true);
+        picker.setSize(760, 440);
+        picker.setLocationRelativeTo(this);
+        UiHelper.enableEscapeToClose(picker);
+
+        JPanel pnlPickerHeader = new JPanel(new BorderLayout());
+        pnlPickerHeader.setBackground(UiHelper.PRIMARY);
+        pnlPickerHeader.setBorder(BorderFactory.createEmptyBorder(10, 16, 10, 16));
+        JLabel lblPickerTitle = new JLabel("Buscador de Productos y Servicios");
+        lblPickerTitle.setFont(new Font("Segoe UI", Font.BOLD, 15));
+        lblPickerTitle.setForeground(Color.WHITE);
+        JLabel lblPickerBrand = new JLabel("FlowDesk");
+        lblPickerBrand.setFont(new Font("Segoe UI", Font.BOLD, 11));
+        lblPickerBrand.setForeground(UiHelper.YELLOW);
+        pnlPickerHeader.add(lblPickerTitle, BorderLayout.WEST);
+        pnlPickerHeader.add(lblPickerBrand, BorderLayout.EAST);
+
+        JPanel pnlPickerCmyk = new JPanel(new GridLayout(1, 4));
+        pnlPickerCmyk.setPreferredSize(new Dimension(100, 5));
+        Color[] cmykColors = {UiHelper.CYAN, UiHelper.MAGENTA, UiHelper.YELLOW, new Color(35, 31, 32)};
+        for (Color c : cmykColors) {
+            JPanel strip = new JPanel();
+            strip.setBackground(c);
+            pnlPickerCmyk.add(strip);
+        }
+
+        JPanel pnlPickerTopBanner = new JPanel(new BorderLayout());
+        pnlPickerTopBanner.add(pnlPickerHeader, BorderLayout.CENTER);
+        pnlPickerTopBanner.add(pnlPickerCmyk, BorderLayout.SOUTH);
+
+        JPanel pnlRoot = new JPanel(new BorderLayout(0, 8));
+        pnlRoot.setBackground(Color.WHITE);
+        pnlRoot.setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
+
+        JPanel pnlTop = new JPanel(new BorderLayout(8, 0));
+        pnlTop.setOpaque(false);
+        JComboBox<String> cmbTypeFilter = new JComboBox<>(new String[]{"Todos", "Producto", "Servicio"});
+        cmbTypeFilter.setPreferredSize(new Dimension(120, 28));
+        JLabel lblFilter = new JLabel("Buscar:");
+        lblFilter.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        JTextField txtPickerSearch = new JTextField();
+        txtPickerSearch.setPreferredSize(new Dimension(240, 28));
+        UiHelper.setPlaceholder(txtPickerSearch, "Nombre, código o categoría...", "Filtrar catálogo");
+        UiHelper.setFieldValue(txtPickerSearch, UiHelper.getFieldValue(txtItemSearch));
+
+        JPanel pnlLeftFilter = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        pnlLeftFilter.setOpaque(false);
+        pnlLeftFilter.add(cmbTypeFilter);
+        pnlLeftFilter.add(lblFilter);
+        pnlTop.add(pnlLeftFilter, BorderLayout.WEST);
+        pnlTop.add(txtPickerSearch, BorderLayout.CENTER);
+
+        JTable tblPicker = new JTable();
+        TableStyle.apply(tblPicker);
+        JScrollPane scroll = new JScrollPane(tblPicker);
+
+        Runnable reloadPicker = () -> {
+            String typeSel = String.valueOf(cmbTypeFilter.getSelectedItem());
+            String query = UiHelper.getFieldValue(txtPickerSearch);
+            List<CatalogItem> items = "Todos".equals(typeSel)
+                    ? catalogController.search(query)
+                    : catalogController.findByTypeAndQuery(typeSel, query);
+            DefaultTableModel model = new DefaultTableModel(
+                    new Object[]{"Código", "Nombre", "Tipo", "Categoría", "Precio ($)"}, 0) {
+                @Override
+                public boolean isCellEditable(int row, int column) {
+                    return false;
+                }
+            };
+            for (CatalogItem item : items) {
+                model.addRow(new Object[]{
+                    item.getId(),
+                    item.getName(),
+                    DisplayLabels.itemTypeToSpanish(item.getItemType()),
+                    item.getCategoryName(),
+                    String.format(Locale.US, "$%.2f", item.getPrice())
+                });
+            }
+            tblPicker.setModel(model);
+        };
+
+        cmbTypeFilter.addActionListener(e -> reloadPicker.run());
+        UiHelper.attachChangeListener(reloadPicker, txtPickerSearch);
+        reloadPicker.run();
+
+        JButton btnSelect = new JButton("Seleccionar");
+        btnSelect.setBackground(UiHelper.PRIMARY);
+        btnSelect.setForeground(Color.WHITE);
+        btnSelect.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        JButton btnCancelPicker = new JButton("Cancelar");
+        btnCancelPicker.setBackground(new Color(230, 236, 242));
+        btnCancelPicker.setForeground(UiHelper.TEXT);
+        btnCancelPicker.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        UiHelper.styleActionButtons(btnSelect, btnCancelPicker);
+
+        Runnable confirmSelection = () -> {
+            int row = tblPicker.getSelectedRow();
+            if (row < 0) {
+                return;
+            }
+            String chosenId = String.valueOf(tblPicker.getValueAt(row, 0));
+            for (CatalogItem item : catalogItems) {
+                if (item.getId().equalsIgnoreCase(chosenId)) {
+                    selectCatalogItem(item);
+                    break;
+                }
+            }
+            picker.dispose();
+        };
+
+        btnSelect.addActionListener(e -> confirmSelection.run());
+        btnCancelPicker.addActionListener(e -> picker.dispose());
+        tblPicker.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (e.getClickCount() == 2 && tblPicker.getSelectedRow() >= 0) {
+                    confirmSelection.run();
+                }
+            }
+        });
+
+        JPanel pnlBottom = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        pnlBottom.setOpaque(false);
+        pnlBottom.add(btnSelect);
+        pnlBottom.add(btnCancelPicker);
+
+        pnlRoot.add(pnlTop, BorderLayout.NORTH);
+        pnlRoot.add(scroll, BorderLayout.CENTER);
+        pnlRoot.add(pnlBottom, BorderLayout.SOUTH);
+
+        JPanel pnlOuter = new JPanel(new BorderLayout());
+        pnlOuter.add(pnlPickerTopBanner, BorderLayout.NORTH);
+        pnlOuter.add(pnlRoot, BorderLayout.CENTER);
+        picker.setContentPane(pnlOuter);
+        UiHelper.setWindowIcon(picker);
+        picker.setVisible(true);
+    }
+
     private String resolveCustomerName() {
-        Object val = cmbCustomer.getEditor() != null ? cmbCustomer.getEditor().getItem() : cmbCustomer.getSelectedItem();
-        String name = val == null ? "" : val.toString().trim();
-        return name.isEmpty() ? "Consumidor Final" : name;
+        if (selectedCustomerName != null && !selectedCustomerName.isBlank()) {
+            return selectedCustomerName;
+        }
+        String typed = UiHelper.getFieldValue(txtCustomerSearch);
+        if (typed.isEmpty()) {
+            return "Consumidor Final";
+        }
+        for (Customer c : customers) {
+            if (c.getName().equalsIgnoreCase(typed)) {
+                return c.getName();
+            }
+        }
+        return typed;
     }
 
     private Customer findSelectedCustomer(String customerName) {
@@ -833,9 +1395,9 @@ public class FrmQuoter extends javax.swing.JFrame {
     private javax.swing.JButton btnRemoveItem;
     private javax.swing.JCheckBox chkAutoDiscount;
     private javax.swing.JCheckBox chkIncludeIva;
-    private javax.swing.JComboBox<String> cmbCustomer;
-    private javax.swing.JComboBox<String> cmbItem;
     private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JPanel pnlCustomerWrap;
+    private javax.swing.JPanel pnlItemWrap;
     private javax.swing.JLabel lblBreakdown;
     private javax.swing.JLabel lblCustomer;
     private javax.swing.JLabel lblDiscount;
