@@ -29,6 +29,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
@@ -524,11 +525,12 @@ public final class PdfReportGenerator {
                 summaryRows);
     }
 
-    public static String buildJTablePreviewHtml(
-            String title,
-            String subtitle,
-            JTable table,
-            List<String[]> summaryRows) {
+    private record ExportableTableData(List<String> headers, List<List<String>> rows) {}
+
+    private static ExportableTableData extractExportableTableData(JTable table, boolean requireRows) {
+        if (table == null || table.getColumnCount() == 0) {
+            throw new IllegalArgumentException("No hay datos disponibles en la tabla para exportar.");
+        }
         List<String> headers = new ArrayList<>();
         List<Integer> exportCols = new ArrayList<>();
         for (int c = 0; c < table.getColumnCount(); c++) {
@@ -537,6 +539,12 @@ public final class PdfReportGenerator {
                 headers.add(colName);
                 exportCols.add(c);
             }
+        }
+        if (headers.isEmpty()) {
+            throw new IllegalArgumentException("No hay columnas exportables en la tabla (solo columnas de acciones).");
+        }
+        if (requireRows && table.getRowCount() == 0) {
+            throw new IllegalArgumentException("No hay registros en la tabla para exportar.");
         }
         List<List<String>> rows = new ArrayList<>();
         for (int r = 0; r < table.getRowCount(); r++) {
@@ -547,7 +555,53 @@ public final class PdfReportGenerator {
             }
             rows.add(row);
         }
-        return buildTablePreviewHtml(title, subtitle, headers, rows, summaryRows);
+        return new ExportableTableData(headers, rows);
+    }
+
+    public static String buildJTableCsv(JTable table) {
+        ExportableTableData data = extractExportableTableData(table, true);
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < data.headers().size(); i++) {
+            if (i > 0) {
+                sb.append(',');
+            }
+            sb.append(csvCell(data.headers().get(i)));
+        }
+        sb.append('\n');
+        for (List<String> row : data.rows()) {
+            for (int i = 0; i < row.size(); i++) {
+                if (i > 0) {
+                    sb.append(',');
+                }
+                sb.append(csvCell(row.get(i)));
+            }
+            sb.append('\n');
+        }
+        return sb.toString();
+    }
+
+    public static void exportJTableCsv(JTable table, Path targetPath) throws IOException {
+        if (targetPath == null) {
+            throw new IllegalArgumentException("La ruta destino del CSV es obligatoria.");
+        }
+        if (targetPath.getParent() != null) {
+            Files.createDirectories(targetPath.getParent());
+        }
+        Files.writeString(targetPath, buildJTableCsv(table), StandardCharsets.UTF_8);
+    }
+
+    private static String csvCell(String value) {
+        String safe = value == null ? "" : value.replace("\"", "\"\"");
+        return "\"" + safe + "\"";
+    }
+
+    public static String buildJTablePreviewHtml(
+            String title,
+            String subtitle,
+            JTable table,
+            List<String[]> summaryRows) {
+        ExportableTableData data = extractExportableTableData(table, false);
+        return buildTablePreviewHtml(title, subtitle, data.headers(), data.rows(), summaryRows);
     }
 
     public static String buildTablePreviewHtml(
@@ -955,39 +1009,41 @@ public final class PdfReportGenerator {
             String endDate,
             List<String[]> summaryRows,
             String suggestedFileName) {
-        if (table == null || table.getColumnCount() == 0) {
-            throw new IllegalArgumentException("No hay datos disponibles en la tabla para exportar.");
-        }
-        List<String> headers = new ArrayList<>();
-        List<Integer> exportCols = new ArrayList<>();
-        for (int c = 0; c < table.getColumnCount(); c++) {
-            String colName = table.getColumnName(c);
-            if (!TableStyle.isActionHeader(colName)) {
-                headers.add(colName);
-                exportCols.add(c);
-            }
-        }
-        List<List<String>> rows = new ArrayList<>();
-        for (int r = 0; r < table.getRowCount(); r++) {
-            List<String> row = new ArrayList<>();
-            for (int c : exportCols) {
-                Object val = table.getValueAt(r, c);
-                row.add(val == null ? "" : val.toString());
-            }
-            rows.add(row);
-        }
+        ExportableTableData data = extractExportableTableData(table, true);
         promptAndSavePdf(parent, statusLabel, suggestedFileName, path ->
                 exportTableReportPdf(
                         reportTitle,
                         periodLabel,
                         startDate,
                         endDate,
-                        headers,
-                        rows,
+                        data.headers(),
+                        data.rows(),
                         summaryRows,
                         null,
                         currentUserDisplay(),
                         path));
+    }
+
+    public static void exportJTableToPdfPath(
+            JTable table,
+            String reportTitle,
+            String periodLabel,
+            String startDate,
+            String endDate,
+            List<String[]> summaryRows,
+            Path targetPath) throws IOException {
+        ExportableTableData data = extractExportableTableData(table, true);
+        exportTableReportPdf(
+                reportTitle,
+                periodLabel,
+                startDate,
+                endDate,
+                data.headers(),
+                data.rows(),
+                summaryRows,
+                null,
+                currentUserDisplay(),
+                targetPath);
     }
 
     private static List<String[]> buildReportMetaRows(

@@ -831,35 +831,15 @@ public class FrmReports extends javax.swing.JFrame {
         String title = sanitizeFilePart(String.valueOf(cmbReportType.getSelectedItem()));
         Path downloadsDir = UiHelper.resolveDownloadsDirectory();
         Path file = UiHelper.resolveUniqueFile(downloadsDir, "reporte_" + title + ".csv");
-        List<Integer> exportCols = new ArrayList<>();
-        StringBuilder sb = new StringBuilder();
-        for (int c = 0; c < tblData.getColumnCount(); c++) {
-            if (!TableStyle.isActionHeader(tblData.getColumnName(c))) {
-                if (!exportCols.isEmpty()) {
-                    sb.append(",");
-                }
-                sb.append('"').append(tblData.getColumnName(c)).append('"');
-                exportCols.add(c);
-            }
-        }
-        sb.append("\n");
-        for (int r = 0; r < tblData.getRowCount(); r++) {
-            for (int i = 0; i < exportCols.size(); i++) {
-                if (i > 0) {
-                    sb.append(",");
-                }
-                Object value = tblData.getValueAt(r, exportCols.get(i));
-                sb.append('"').append(value == null ? "" : value.toString().replace('"', ' ')).append('"');
-            }
-            sb.append("\n");
-        }
         try {
-            Files.writeString(file, sb.toString(), StandardCharsets.UTF_8);
+            PdfReportGenerator.exportJTableCsv(tblData, file);
             UiHelper.showSuccess(lblStatus, "CSV guardado en Descargas: " + file.getFileName());
             UiHelper.showInfoDialog(
                     this,
                     "Archivo CSV guardado en Descargas",
                     "El archivo se guardó automáticamente en su carpeta de Descargas:\n" + file.toAbsolutePath());
+        } catch (IllegalArgumentException ex) {
+            UiHelper.showError(this, lblStatus, ex.getMessage());
         } catch (IOException ex) {
             UiHelper.showError(this, lblStatus, "No se pudo guardar el archivo CSV.");
         }

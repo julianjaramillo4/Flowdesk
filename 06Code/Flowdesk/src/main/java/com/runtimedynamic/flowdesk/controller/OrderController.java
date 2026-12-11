@@ -164,6 +164,11 @@ public class OrderController {
 
     private void applyUpdateWithPaymentSync(WorkOrder existing, WorkOrder updated) {
         if (existing != null) {
+            if (updated.getTotal() < existing.getPaidAmount() - 0.009) {
+                throw new IllegalArgumentException(
+                        "El nuevo total ($" + String.format("%.2f", updated.getTotal())
+                        + ") no puede ser menor al monto ya abonado ($" + String.format("%.2f", existing.getPaidAmount()) + ").");
+            }
             updated.setPayments(existing.getPayments());
         }
         double additionalPayment = existing == null ? 0.0 : MoneyUtils.subtract(existing.getBalance(), updated.getBalance());
@@ -206,33 +211,10 @@ public class OrderController {
         String id = Validation.requireText(orderId, "ID de orden");
         WorkOrder existing = dao.findById(id);
         WorkOrder updated = buildOrder(id, customerName, itemName, qtyText, unitPriceText, balanceText, statusLabel, dateText, allowCreditDelivery);
-        if (existing != null) {
-            updated.setPayments(existing.getPayments());
-            if (existing.getDetails().size() > 1 && updated.getItemName().equals(existing.getItemName())) {
-                updated.setDetails(existing.getDetails());
-            }
+        if (existing != null && existing.getDetails().size() > 1 && updated.getItemName().equals(existing.getItemName())) {
+            updated.setDetails(existing.getDetails());
         }
-        double additionalPayment = existing == null ? 0.0 : MoneyUtils.subtract(existing.getBalance(), updated.getBalance());
-        if (additionalPayment > 0.009) {
-            String payId = nextPaymentId(updated);
-            String today = LocalDate.now().toString();
-            updated.addPayment(new OrderPayment(payId, updated.getOrderId(), additionalPayment, "CASH", today));
-            dao.update(updated);
-            try {
-                movementController.registerOrderPaymentIncome(
-                        updated.getOrderId(),
-                        payId,
-                        additionalPayment,
-                        "CASH",
-                        "Pago / Cancelación Orden " + updated.getOrderId() + " - " + updated.getCustomerName(),
-                        today);
-            } catch (RuntimeException ex) {
-                dao.update(existing);
-                throw ex;
-            }
-        } else {
-            dao.update(updated);
-        }
+        applyUpdateWithPaymentSync(existing, updated);
     }
 
     public WorkOrder updateStatus(String orderId, String statusLabel, boolean allowCreditDelivery) {
@@ -241,7 +223,11 @@ public class OrderController {
         if (existing == null) {
             throw new IllegalArgumentException("No se encontró la orden " + id + ".");
         }
-        String statusCode = DisplayLabels.orderStatusToCode(Validation.requireText(statusLabel, "Estado"));
+        String cleanStatusLabel = Validation.requireText(statusLabel, "Estado");
+        if (!DisplayLabels.isValidOrderStatus(cleanStatusLabel)) {
+            throw new IllegalArgumentException("Estado de orden no reconocido: " + cleanStatusLabel + ".");
+        }
+        String statusCode = DisplayLabels.orderStatusToCode(cleanStatusLabel);
         if (!allowCreditDelivery && "DELIVERED".equalsIgnoreCase(statusCode) && existing.getBalance() > 0.009) {
             throw new IllegalArgumentException("No se puede marcar como ENTREGADO una orden con saldo pendiente ($" + String.format("%.2f", existing.getBalance()) + ").");
         }
@@ -448,7 +434,25 @@ public class OrderController {
     }
 
     private String nextPaymentId(WorkOrder order) {
-        int next = order.getPayments().size() + 1;
+        int max = 0;
+        for (OrderPayment payment : order.getPayments()) {
+            if (payment == null || payment.getPaymentId() == null) {
+                continue;
+            }
+            String pid = payment.getPaymentId().trim();
+            int dash = pid.lastIndexOf('-');
+            if (dash >= 0 && dash + 1 < pid.length()) {
+                try {
+                    int n = Integer.parseInt(pid.substring(dash + 1));
+                    if (n > max) {
+                        max = n;
+                    }
+                } catch (NumberFormatException ignored) {
+                    // Ignore legacy or custom non-numeric suffixes when computing the next sequence.
+                }
+            }
+        }
+        int next = Math.max(max, order.getPayments().size()) + 1;
         return "PAY-" + order.getOrderId() + "-" + String.format("%02d", next);
     }
 

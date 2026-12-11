@@ -60,6 +60,20 @@ public class DisplayLabels {
         };
     }
 
+    public static boolean isValidOrderStatus(String label) {
+        if (label == null || label.isBlank()) {
+            return false;
+        }
+        return switch (label.trim().toUpperCase()) {
+            case "PENDIENTE", "EN ESPERA", "PENDING", "WAITING",
+                 "APROBADO", "APPROVED",
+                 "EN PROCESO", "IN_PROGRESS",
+                 "LISTO", "READY", "COMPLETADO", "COMPLETED", "FINALIZADO",
+                 "ENTREGADO", "DELIVERED" -> true;
+            default -> false;
+        };
+    }
+
     public static String orderStatusToCode(String label) {
         if (label == null) {
             return "WAITING";
