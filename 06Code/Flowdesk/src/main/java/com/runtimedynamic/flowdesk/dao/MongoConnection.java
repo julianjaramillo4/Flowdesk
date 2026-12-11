@@ -149,13 +149,7 @@ public final class MongoConnection {
             String resolved = PasswordEncryptor.decryptSecret(envUri.trim());
             return new String[]{resolved, envDb == null || envDb.isBlank() ? DEFAULT_DB : envDb.trim()};
         }
-        Path file = Path.of(System.getProperty("user.dir"), "config", "mongodb.properties");
-        if (!Files.isRegularFile(file)) {
-            file = Path.of("config", "mongodb.properties");
-        }
-        if (!Files.isRegularFile(file)) {
-            file = Path.of("06Code", "Flowdesk", "config", "mongodb.properties");
-        }
+        Path file = resolveMongoConfigFile();
         if (Files.isRegularFile(file)) {
             Properties props = new Properties();
             try (InputStream in = Files.newInputStream(file)) {
@@ -176,6 +170,38 @@ public final class MongoConnection {
             }
         }
         return new String[]{"", DEFAULT_DB};
+    }
+
+    private static Path resolveMongoConfigFile() {
+        List<Path> candidates = new ArrayList<>();
+        candidates.add(Path.of(System.getProperty("user.dir"), "config", "mongodb.properties"));
+        candidates.add(Path.of("config", "mongodb.properties"));
+        candidates.add(Path.of("app", "config", "mongodb.properties"));
+        candidates.add(Path.of("06Code", "Flowdesk", "config", "mongodb.properties"));
+        try {
+            var codeSource = MongoConnection.class.getProtectionDomain().getCodeSource();
+            if (codeSource != null && codeSource.getLocation() != null) {
+                Path jarPath = Path.of(codeSource.getLocation().toURI());
+                Path baseDir = Files.isRegularFile(jarPath) ? jarPath.getParent() : jarPath;
+                if (baseDir != null) {
+                    candidates.add(baseDir.resolve("config").resolve("mongodb.properties"));
+                    if (baseDir.getParent() != null) {
+                        candidates.add(baseDir.getParent().resolve("config").resolve("mongodb.properties"));
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        String localAppData = System.getenv("LOCALAPPDATA");
+        if (localAppData != null && !localAppData.isBlank()) {
+            candidates.add(Path.of(localAppData, "FlowDesk", "config", "mongodb.properties"));
+        }
+        for (Path candidate : candidates) {
+            if (candidate != null && Files.isRegularFile(candidate)) {
+                return candidate;
+            }
+        }
+        return candidates.get(0);
     }
 
     private void persistEncryptedUri(Path file, Properties props, String plainUri, String db) {
