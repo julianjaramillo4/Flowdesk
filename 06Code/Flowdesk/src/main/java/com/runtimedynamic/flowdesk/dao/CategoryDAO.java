@@ -124,7 +124,7 @@ public class CategoryDAO implements IGenericDAO<Category> {
     }
 
     private MongoCollection<Document> getCollection() {
-        return connection.getCollection("categories");
+        return connection.getCollection(MongoConnection.COLLECTION_CATEGORIES);
     }
 
     private Document toDocument(Category category) {

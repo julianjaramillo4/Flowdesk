@@ -6,15 +6,26 @@ import com.runtimedynamic.flowdesk.controller.CategoryController;
 import com.runtimedynamic.flowdesk.controller.CustomerController;
 import com.runtimedynamic.flowdesk.controller.MovementController;
 import com.runtimedynamic.flowdesk.controller.OrderController;
+import com.runtimedynamic.flowdesk.dao.AuditLogDAO;
+import com.runtimedynamic.flowdesk.dao.CashRegisterDAO;
 import com.runtimedynamic.flowdesk.dao.IGenericDAO;
+import com.runtimedynamic.flowdesk.dao.MongoConnection;
 import com.runtimedynamic.flowdesk.dao.MovementDAO;
 import com.runtimedynamic.flowdesk.dao.OrderDAO;
+import com.runtimedynamic.flowdesk.dao.OrderDetailDAO;
+import com.runtimedynamic.flowdesk.dao.OrderPaymentDAO;
+import com.runtimedynamic.flowdesk.dao.QuoteDAO;
+import com.runtimedynamic.flowdesk.dao.ReportHistoryDAO;
+import com.runtimedynamic.flowdesk.model.AuditLog;
 import com.runtimedynamic.flowdesk.model.CashMovement;
+import com.runtimedynamic.flowdesk.model.CashRegister;
 import com.runtimedynamic.flowdesk.model.CatalogItem;
 import com.runtimedynamic.flowdesk.model.Category;
 import com.runtimedynamic.flowdesk.model.Customer;
 import com.runtimedynamic.flowdesk.model.OrderDetail;
 import com.runtimedynamic.flowdesk.model.OrderPayment;
+import com.runtimedynamic.flowdesk.model.Quote;
+import com.runtimedynamic.flowdesk.model.ReportRecord;
 import com.runtimedynamic.flowdesk.model.User;
 import com.runtimedynamic.flowdesk.model.WorkOrder;
 import com.runtimedynamic.flowdesk.utils.DisplayLabels;
@@ -42,6 +53,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.bson.Document;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -445,6 +457,102 @@ public class FlowdeskMvcTest {
 
         NavigationManager.reset();
         AuthController.logout();
+    }
+
+    @Test
+    void mongoSchemaAndStructuredCollectionDaosCoverAtLeastTwelveCollections() {
+        List<String> collections = MongoConnection.getRegisteredCollections();
+        Map<String, String> schema = MongoConnection.getCollectionSchema();
+        assertTrue(collections.size() >= 12, "Deben existir al menos 12 colecciones registradas");
+        assertEquals(14, collections.size());
+        assertEquals(collections.size(), schema.size());
+        assertTrue(collections.contains(MongoConnection.COLLECTION_USERS));
+        assertTrue(collections.contains(MongoConnection.COLLECTION_CUSTOMERS));
+        assertTrue(collections.contains(MongoConnection.COLLECTION_CATEGORIES));
+        assertTrue(collections.contains(MongoConnection.COLLECTION_PRODUCTS));
+        assertTrue(collections.contains(MongoConnection.COLLECTION_SERVICES));
+        assertTrue(collections.contains(MongoConnection.COLLECTION_CUSTOM_ITEMS));
+        assertTrue(collections.contains(MongoConnection.COLLECTION_ORDERS));
+        assertTrue(collections.contains(MongoConnection.COLLECTION_ORDER_DETAILS));
+        assertTrue(collections.contains(MongoConnection.COLLECTION_ORDER_PAYMENTS));
+        assertTrue(collections.contains(MongoConnection.COLLECTION_MOVEMENTS));
+        assertTrue(collections.contains(MongoConnection.COLLECTION_CASH_REGISTERS));
+        assertTrue(collections.contains(MongoConnection.COLLECTION_QUOTES));
+        assertTrue(collections.contains(MongoConnection.COLLECTION_REPORTS_HISTORY));
+        assertTrue(collections.contains(MongoConnection.COLLECTION_AUDIT_LOGS));
+
+        Document sample = new Document("name", "FlowDesk").append("qty", 5).append("price", 12.5).append("date", "2026-12-10");
+        assertEquals("FlowDesk", MongoConnection.extractString(sample, "name"));
+        assertEquals(5, MongoConnection.extractInt(sample, "qty", 0));
+        assertEquals(12.5, MongoConnection.extractDouble(sample, "price"), 0.001);
+        assertEquals("2026-12-10", MongoConnection.extractDate(sample));
+
+        WorkOrder order = new WorkOrder(
+                "WO-700",
+                "Cliente Demo",
+                "Facturas SRI",
+                2,
+                14.50,
+                29.00,
+                9.00,
+                "APPROVED",
+                "2026-12-10",
+                List.of(new OrderDetail("Facturas SRI", "Bloc x 100", 2, 14.50)),
+                List.of(new OrderPayment("PAY-700-1", "WO-700", 20.00, "CASH", "2026-12-10")));
+
+        OrderDetailDAO detailDao = new OrderDetailDAO(true);
+        detailDao.syncForOrder(order);
+        assertEquals(1, detailDao.findByOrderId("WO-700").size());
+
+        OrderPaymentDAO paymentDao = new OrderPaymentDAO(true);
+        paymentDao.syncForOrder(order);
+        assertEquals(1, paymentDao.findByOrderId("WO-700").size());
+        assertEquals(20.00, paymentDao.findById("PAY-700-1").getAmount(), 0.001);
+
+        CashRegisterDAO registerDao = new CashRegisterDAO(true);
+        CashRegister register = registerDao.buildFromMovements(
+                "2026-12-10",
+                List.of(
+                        new CashMovement("CM-1", "INCOME", 100.00, "CASH", "Apertura", "2026-12-10"),
+                        new CashMovement("CM-2", "EXPENSE", 35.00, "CASH", "Insumos", "2026-12-10")),
+                "admin",
+                "Cierre diario");
+        registerDao.create(register);
+        assertEquals(65.00, registerDao.findByDate("2026-12-10").getBalance(), 0.001);
+
+        QuoteDAO quoteDao = new QuoteDAO(true);
+        quoteDao.create(new Quote(
+                quoteDao.nextId(),
+                "Cliente Demo",
+                15,
+                5.0,
+                true,
+                100.00,
+                5.00,
+                14.25,
+                109.25,
+                "Entrega 48h",
+                "2026-12-10",
+                order.getDetails()));
+        assertEquals(1, quoteDao.findByCustomer("Cliente Demo").size());
+
+        ReportHistoryDAO reportDao = new ReportHistoryDAO(true);
+        reportDao.create(new ReportRecord(
+                reportDao.nextId(),
+                "Órdenes de Trabajo",
+                "Mensual",
+                "2026-12-01",
+                "2026-12-31",
+                "admin",
+                "2026-12-10 21:30:00",
+                "reporte_ordenes.pdf",
+                12));
+        assertEquals(1, reportDao.findByReportType("Órdenes de Trabajo").size());
+
+        AuditLogDAO auditDao = new AuditLogDAO(true);
+        AuditLog log = auditDao.record("admin", "ADMIN", "CREATE", "ORDERS", "Orden WO-700 creada");
+        assertEquals(1, auditDao.findByModule("ORDERS").size());
+        assertTrue(auditDao.delete(log.getLogId()));
     }
 
     private static class InMemoryDAO<T> implements IGenericDAO<T> {

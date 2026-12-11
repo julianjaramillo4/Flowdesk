@@ -97,13 +97,13 @@ public class CatalogDAO implements IGenericDAO<CatalogItem> {
             return new ArrayList<>(cached);
         }
         List<CatalogItem> list = new ArrayList<>();
-        for (Document doc : connection.getCollection("products").find()) {
+        for (Document doc : connection.getCollection(MongoConnection.COLLECTION_PRODUCTS).find()) {
             list.add(fromDocument(doc, "PRODUCT"));
         }
-        for (Document doc : connection.getCollection("services").find()) {
+        for (Document doc : connection.getCollection(MongoConnection.COLLECTION_SERVICES).find()) {
             list.add(fromDocument(doc, "SERVICE"));
         }
-        for (Document doc : connection.getCollection("custom_items").find()) {
+        for (Document doc : connection.getCollection(MongoConnection.COLLECTION_CUSTOM_ITEMS).find()) {
             list.add(fromDocument(doc, "CUSTOM"));
         }
         cachedList = new ArrayList<>(list);
@@ -131,9 +131,9 @@ public class CatalogDAO implements IGenericDAO<CatalogItem> {
     @Override
     public boolean delete(String id) {
         if (connection.isConnected()) {
-            long count = connection.getCollection("products").deleteOne(Filters.eq("id", id)).getDeletedCount();
-            count += connection.getCollection("services").deleteOne(Filters.eq("id", id)).getDeletedCount();
-            count += connection.getCollection("custom_items").deleteOne(Filters.eq("id", id)).getDeletedCount();
+            long count = connection.getCollection(MongoConnection.COLLECTION_PRODUCTS).deleteOne(Filters.eq("id", id)).getDeletedCount();
+            count += connection.getCollection(MongoConnection.COLLECTION_SERVICES).deleteOne(Filters.eq("id", id)).getDeletedCount();
+            count += connection.getCollection(MongoConnection.COLLECTION_CUSTOM_ITEMS).deleteOne(Filters.eq("id", id)).getDeletedCount();
             invalidateCache();
             return count > 0;
         }
@@ -142,12 +142,12 @@ public class CatalogDAO implements IGenericDAO<CatalogItem> {
 
     private MongoCollection<Document> getCollectionForType(String itemType) {
         if ("SERVICE".equalsIgnoreCase(itemType)) {
-            return connection.getCollection("services");
+            return connection.getCollection(MongoConnection.COLLECTION_SERVICES);
         }
         if ("CUSTOM".equalsIgnoreCase(itemType)) {
-            return connection.getCollection("custom_items");
+            return connection.getCollection(MongoConnection.COLLECTION_CUSTOM_ITEMS);
         }
-        return connection.getCollection("products");
+        return connection.getCollection(MongoConnection.COLLECTION_PRODUCTS);
     }
 
     private Document toDocument(CatalogItem item) {

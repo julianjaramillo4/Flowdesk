@@ -107,7 +107,7 @@ public class MovementDAO implements IGenericDAO<CashMovement> {
     }
 
     private MongoCollection<Document> getCollection() {
-        return connection.getCollection("movements");
+        return connection.getCollection(MongoConnection.COLLECTION_MOVEMENTS);
     }
 
     private Document toDocument(CashMovement m) {

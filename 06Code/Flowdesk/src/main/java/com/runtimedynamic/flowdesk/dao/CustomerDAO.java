@@ -96,7 +96,7 @@ public class CustomerDAO implements IGenericDAO<Customer> {
     }
 
     private MongoCollection<Document> getCollection() {
-        return connection.getCollection("customers");
+        return connection.getCollection(MongoConnection.COLLECTION_CUSTOMERS);
     }
 
     private Document toDocument(Customer c) {

@@ -49,6 +49,8 @@ public class OrderDAO implements IGenericDAO<WorkOrder> {
                     Filters.eq("orderId", order.getOrderId()),
                     toDocument(order),
                     new ReplaceOptions().upsert(true));
+            new OrderDetailDAO().syncForOrder(order);
+            new OrderPaymentDAO().syncForOrder(order);
             invalidateCache();
         } else {
             delete(order.getOrderId());
@@ -102,6 +104,8 @@ public class OrderDAO implements IGenericDAO<WorkOrder> {
     public void update(WorkOrder order) {
         if (useMongo()) {
             getCollection().replaceOne(Filters.eq("orderId", order.getOrderId()), toDocument(order));
+            new OrderDetailDAO().syncForOrder(order);
+            new OrderPaymentDAO().syncForOrder(order);
             invalidateCache();
         } else {
             delete(order.getOrderId());
@@ -113,6 +117,8 @@ public class OrderDAO implements IGenericDAO<WorkOrder> {
     public boolean delete(String id) {
         if (useMongo()) {
             boolean removed = getCollection().deleteOne(Filters.eq("orderId", id)).getDeletedCount() > 0;
+            new OrderDetailDAO().deleteByOrderId(id);
+            new OrderPaymentDAO().deleteByOrderId(id);
             invalidateCache();
             return removed;
         }
@@ -120,7 +126,7 @@ public class OrderDAO implements IGenericDAO<WorkOrder> {
     }
 
     private MongoCollection<Document> getCollection() {
-        return connection.getCollection("orders");
+        return connection.getCollection(MongoConnection.COLLECTION_ORDERS);
     }
 
     private Document toDocument(WorkOrder o) {

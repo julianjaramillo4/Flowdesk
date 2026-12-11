@@ -7,26 +7,69 @@ import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
+import com.mongodb.client.model.Indexes;
 import com.runtimedynamic.flowdesk.utils.PasswordEncryptor;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Properties;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 import org.bson.Document;
 
 public final class MongoConnection {
 
+    public static final String COLLECTION_USERS = "users";
+    public static final String COLLECTION_CUSTOMERS = "customers";
+    public static final String COLLECTION_CATEGORIES = "categories";
+    public static final String COLLECTION_PRODUCTS = "products";
+    public static final String COLLECTION_SERVICES = "services";
+    public static final String COLLECTION_CUSTOM_ITEMS = "custom_items";
+    public static final String COLLECTION_ORDERS = "orders";
+    public static final String COLLECTION_ORDER_DETAILS = "order_details";
+    public static final String COLLECTION_ORDER_PAYMENTS = "order_payments";
+    public static final String COLLECTION_MOVEMENTS = "movements";
+    public static final String COLLECTION_CASH_REGISTERS = "cash_registers";
+    public static final String COLLECTION_QUOTES = "quotes";
+    public static final String COLLECTION_REPORTS_HISTORY = "reports_history";
+    public static final String COLLECTION_AUDIT_LOGS = "audit_logs";
+
+    private static final Map<String, String> COLLECTION_KEY_FIELDS = createCollectionSchema();
     private static final String DEFAULT_DB = "flowdesk_db";
     private static final AtomicLong CACHE_EPOCH = new AtomicLong(1L);
     private static volatile MongoConnection instance;
 
     private MongoClient client;
     private MongoDatabase database;
+    private String databaseName = DEFAULT_DB;
     private boolean connected;
+
+    private static Map<String, String> createCollectionSchema() {
+        Map<String, String> schema = new LinkedHashMap<>();
+        schema.put(COLLECTION_USERS, "userId");
+        schema.put(COLLECTION_CUSTOMERS, "customerId");
+        schema.put(COLLECTION_CATEGORIES, "categoryId");
+        schema.put(COLLECTION_PRODUCTS, "id");
+        schema.put(COLLECTION_SERVICES, "id");
+        schema.put(COLLECTION_CUSTOM_ITEMS, "id");
+        schema.put(COLLECTION_ORDERS, "orderId");
+        schema.put(COLLECTION_ORDER_DETAILS, "detailId");
+        schema.put(COLLECTION_ORDER_PAYMENTS, "paymentId");
+        schema.put(COLLECTION_MOVEMENTS, "movementId");
+        schema.put(COLLECTION_CASH_REGISTERS, "registerId");
+        schema.put(COLLECTION_QUOTES, "quoteId");
+        schema.put(COLLECTION_REPORTS_HISTORY, "reportId");
+        schema.put(COLLECTION_AUDIT_LOGS, "logId");
+        return java.util.Collections.unmodifiableMap(schema);
+    }
 
     private MongoConnection() {
         connect();
@@ -49,6 +92,7 @@ public final class MongoConnection {
         Thread worker = new Thread(() -> {
             MongoConnection conn = getInstance();
             if (conn.isConnected()) {
+                conn.ensureCollectionsAndIndexes();
                 new UserDAO();
                 new CategoryDAO();
                 new CatalogDAO();
@@ -86,9 +130,11 @@ public final class MongoConnection {
                 settingsBuilder.writeConcern(WriteConcern.MAJORITY);
             }
             client = MongoClients.create(settingsBuilder.build());
-            database = client.getDatabase(config[1]);
+            databaseName = config[1];
+            database = client.getDatabase(databaseName);
             database.runCommand(new Document("ping", 1));
             connected = true;
+            ensureCollectionsAndIndexes();
         } catch (RuntimeException ex) {
             System.err.println("[MongoConnection] Error conectando a MongoDB: " + ex.getMessage());
             connected = false;
@@ -147,8 +193,109 @@ public final class MongoConnection {
         return connected && database != null;
     }
 
+    public MongoClient getClient() {
+        return client;
+    }
+
+    public MongoDatabase getDatabase() {
+        return database;
+    }
+
+    public String getDatabaseName() {
+        return databaseName;
+    }
+
+    public boolean ping() {
+        if (database == null) {
+            connected = false;
+            return false;
+        }
+        try {
+            database.runCommand(new Document("ping", 1));
+            connected = true;
+            return true;
+        } catch (RuntimeException ex) {
+            connected = false;
+            return false;
+        }
+    }
+
+    public synchronized boolean reconnect() {
+        close();
+        connect();
+        return isConnected();
+    }
+
+    public static List<String> getRegisteredCollections() {
+        return List.copyOf(COLLECTION_KEY_FIELDS.keySet());
+    }
+
+    public static Map<String, String> getCollectionSchema() {
+        return COLLECTION_KEY_FIELDS;
+    }
+
+    public List<String> listCollectionNames() {
+        if (!isConnected()) {
+            return getRegisteredCollections();
+        }
+        List<String> names = new ArrayList<>();
+        for (String name : database.listCollectionNames()) {
+            names.add(name);
+        }
+        return names;
+    }
+
+    public synchronized void ensureCollectionsAndIndexes() {
+        if (!isConnected()) {
+            return;
+        }
+        Set<String> existing = new LinkedHashSet<>();
+        try {
+            for (String name : database.listCollectionNames()) {
+                existing.add(name);
+            }
+        } catch (RuntimeException ignored) {
+        }
+        for (Map.Entry<String, String> entry : COLLECTION_KEY_FIELDS.entrySet()) {
+            String collectionName = entry.getKey();
+            String keyField = entry.getValue();
+            try {
+                if (!existing.contains(collectionName)) {
+                    database.createCollection(collectionName);
+                }
+            } catch (RuntimeException ignored) {
+            }
+            try {
+                database.getCollection(collectionName).createIndex(Indexes.ascending(keyField));
+            } catch (RuntimeException ignored) {
+            }
+        }
+    }
+
     public MongoCollection<Document> getCollection(String name) {
+        if (!isConnected()) {
+            throw new IllegalStateException("No hay una conexión activa a MongoDB.");
+        }
         return database.getCollection(name);
+    }
+
+    public static String extractString(Document doc, String key) {
+        if (doc == null) {
+            return "";
+        }
+        Object value = doc.get(key);
+        return value == null ? "" : value.toString();
+    }
+
+    public static int extractInt(Document doc, String key, int defaultValue) {
+        if (doc == null) {
+            return defaultValue;
+        }
+        Object value = doc.get(key);
+        if (value instanceof Number num) {
+            return num.intValue();
+        }
+        return defaultValue;
     }
 
     public void close() {

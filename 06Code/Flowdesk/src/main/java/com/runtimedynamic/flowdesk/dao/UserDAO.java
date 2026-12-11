@@ -164,7 +164,7 @@ public class UserDAO implements IGenericDAO<User> {
     }
 
     private MongoCollection<Document> getCollection() {
-        return connection.getCollection("users");
+        return connection.getCollection(MongoConnection.COLLECTION_USERS);
     }
 
     private Document toDocument(User user) {
