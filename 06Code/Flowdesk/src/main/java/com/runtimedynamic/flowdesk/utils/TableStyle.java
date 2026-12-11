@@ -9,8 +9,6 @@ import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
-import java.awt.Point;
-import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -33,8 +31,6 @@ public class TableStyle {
     public static final Color MAGENTA_ACCENT = new Color(200, 30, 120);
 
     private static final String HOVER_ROW_KEY = "flowdesk.table.hoverRow";
-    private static final String HOVER_COL_KEY = "flowdesk.table.hoverCol";
-    private static final String HOVER_X_KEY = "flowdesk.table.hoverX";
 
     public static void apply(JTable table) {
         table.setRowHeight(44);
@@ -45,21 +41,14 @@ public class TableStyle {
         table.setFillsViewportHeight(true);
         table.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         table.putClientProperty(HOVER_ROW_KEY, -1);
-        table.putClientProperty(HOVER_COL_KEY, -1);
-        table.putClientProperty(HOVER_X_KEY, -1);
 
         table.addMouseMotionListener(new MouseMotionAdapter() {
             @Override
             public void mouseMoved(MouseEvent e) {
                 int row = table.rowAtPoint(e.getPoint());
-                int col = table.columnAtPoint(e.getPoint());
                 Object prevRow = table.getClientProperty(HOVER_ROW_KEY);
-                Object prevCol = table.getClientProperty(HOVER_COL_KEY);
-                table.putClientProperty(HOVER_X_KEY, e.getX());
-                boolean isAction = col >= 0 && isActionHeader(table.getColumnName(col));
-                if (prevRow == null || ((Integer) prevRow) != row || prevCol == null || ((Integer) prevCol) != col || isAction) {
+                if (prevRow == null || ((Integer) prevRow) != row) {
                     table.putClientProperty(HOVER_ROW_KEY, row);
-                    table.putClientProperty(HOVER_COL_KEY, col);
                     table.repaint();
                 }
             }
@@ -68,8 +57,6 @@ public class TableStyle {
             @Override
             public void mouseExited(MouseEvent e) {
                 table.putClientProperty(HOVER_ROW_KEY, -1);
-                table.putClientProperty(HOVER_COL_KEY, -1);
-                table.putClientProperty(HOVER_X_KEY, -1);
                 table.repaint();
             }
         });
@@ -92,7 +79,7 @@ public class TableStyle {
                 label.setText(colTitle.toUpperCase(Locale.ROOT));
                 if (isMoneyHeader(colTitle) || "Cant.".equalsIgnoreCase(colTitle)) {
                     label.setHorizontalAlignment(SwingConstants.RIGHT);
-                } else if (isActionHeader(colTitle) || isBadgeHeader(colTitle)) {
+                } else if (isBadgeHeader(colTitle)) {
                     label.setHorizontalAlignment(SwingConstants.CENTER);
                 } else {
                     label.setHorizontalAlignment(SwingConstants.LEFT);
@@ -105,19 +92,6 @@ public class TableStyle {
         });
 
         table.setDefaultRenderer(Object.class, new ModernCellRenderer());
-    }
-
-    public static int resolveActionChip(JTable table, int row, int col, Point point) {
-        if (table == null || row < 0 || col < 0 || point == null) {
-            return -1;
-        }
-        if (!isActionHeader(table.getColumnName(col))) {
-            return -1;
-        }
-        Rectangle rect = table.getCellRect(row, col, false);
-        int relX = point.x - rect.x;
-        int mid = rect.width / 2;
-        return relX <= mid ? 0 : 1;
     }
 
     public static boolean isActionHeader(String title) {
@@ -155,10 +129,8 @@ public class TableStyle {
         private Color pillFg;
         private Color dotColor;
         private boolean idChip;
-        private boolean actionChips;
         private boolean selectedState;
         private boolean hoveredRowState;
-        private int hoveredChip;
         private boolean firstCol;
         private boolean lastCol;
         private boolean darkState;
@@ -175,12 +147,8 @@ public class TableStyle {
             pillFg = null;
             dotColor = null;
             idChip = false;
-            actionChips = false;
-            hoveredChip = -1;
 
             int hoveredRow = table.getClientProperty(HOVER_ROW_KEY) instanceof Integer idx ? idx : -1;
-            int hoveredCol = table.getClientProperty(HOVER_COL_KEY) instanceof Integer idx ? idx : -1;
-            int hoverX = table.getClientProperty(HOVER_X_KEY) instanceof Integer x ? x : -1;
             hoveredRowState = !isSelected && hoveredRow == row;
 
             canvasBg = darkState ? new Color(15, 23, 42) : new Color(241, 245, 249);
@@ -203,16 +171,6 @@ public class TableStyle {
             String text = value == null ? "" : value.toString().trim();
             String colName = table.getColumnName(column);
             setHorizontalAlignment(SwingConstants.LEFT);
-
-            if (isActionHeader(colName)) {
-                actionChips = true;
-                setText("");
-                if (hoveredRow == row && hoveredCol == column && hoverX >= 0) {
-                    Rectangle rect = table.getCellRect(row, column, false);
-                    hoveredChip = (hoverX - rect.x) <= (rect.width / 2) ? 0 : 1;
-                }
-                return this;
-            }
 
             if (firstCol && !text.isEmpty()) {
                 idChip = true;
@@ -365,69 +323,8 @@ public class TableStyle {
                 }
             }
 
-            if (actionChips) {
-                paintActionChips(g2, w, h);
-            }
-
             g2.dispose();
-            if (!actionChips) {
-                super.paintComponent(g);
-            }
-        }
-
-        private void paintActionChips(Graphics2D g2, int w, int h) {
-            int chipH = 26;
-            int chipY = (h - chipH) / 2;
-            int gap = 6;
-            int leftW = Math.max(66, Math.min(92, (w - 22 - gap) * 58 / 100));
-            int rightW = Math.max(46, Math.min(64, w - 22 - gap - leftW));
-            int totalW = leftW + gap + rightW;
-            int startX = Math.max(8, (w - totalW) / 2);
-
-            Color prevBg;
-            Color prevFg;
-            if (selectedState) {
-                prevBg = hoveredChip == 0 ? new Color(255, 255, 255, 85) : new Color(255, 255, 255, 48);
-                prevFg = Color.WHITE;
-            } else if (hoveredChip == 0) {
-                prevBg = PRIMARY;
-                prevFg = Color.WHITE;
-            } else {
-                prevBg = darkState ? new Color(18, 52, 82) : new Color(224, 242, 254);
-                prevFg = darkState ? new Color(125, 211, 252) : PRIMARY;
-            }
-
-            Color pdfBg;
-            Color pdfFg;
-            if (selectedState) {
-                pdfBg = hoveredChip == 1 ? new Color(255, 255, 255, 85) : new Color(255, 255, 255, 48);
-                pdfFg = Color.WHITE;
-            } else if (hoveredChip == 1) {
-                pdfBg = MAGENTA_ACCENT;
-                pdfFg = Color.WHITE;
-            } else {
-                pdfBg = darkState ? new Color(92, 24, 62) : new Color(252, 231, 243);
-                pdfFg = darkState ? new Color(249, 168, 212) : MAGENTA_ACCENT;
-            }
-
-            g2.setFont(new Font("Segoe UI", Font.BOLD, 11));
-            FontMetrics fm = g2.getFontMetrics();
-
-            g2.setColor(prevBg);
-            g2.fillRoundRect(startX, chipY, leftW, chipH, 10, 10);
-            g2.setColor(prevFg);
-            String leftTxt = "Vista Previa";
-            int lx = startX + (leftW - fm.stringWidth(leftTxt)) / 2;
-            int ly = chipY + (chipH + fm.getAscent() - fm.getDescent()) / 2;
-            g2.drawString(leftTxt, lx, ly);
-
-            int rightX = startX + leftW + gap;
-            g2.setColor(pdfBg);
-            g2.fillRoundRect(rightX, chipY, rightW, chipH, 10, 10);
-            g2.setColor(pdfFg);
-            String rightTxt = "PDF";
-            int rx = rightX + (rightW - fm.stringWidth(rightTxt)) / 2;
-            g2.drawString(rightTxt, rx, ly);
+            super.paintComponent(g);
         }
     }
 }

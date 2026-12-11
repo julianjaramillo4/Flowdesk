@@ -35,7 +35,6 @@ import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
 import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
-import javax.swing.table.TableColumn;
 
 public class FrmReports extends javax.swing.JFrame {
 
@@ -497,17 +496,9 @@ public class FrmReports extends javax.swing.JFrame {
             @Override
             public void mouseMoved(MouseEvent e) {
                 int row = tblData.rowAtPoint(e.getPoint());
-                int col = tblData.columnAtPoint(e.getPoint());
-                if (row >= 0 && col >= 0) {
+                if (row >= 0) {
                     String id = String.valueOf(tblData.getValueAt(row, 0));
-                    int chip = TableStyle.resolveActionChip(tblData, row, col, e.getPoint());
-                    if (chip == 0) {
-                        tblData.setToolTipText("Clic para abrir vista previa individual de " + id);
-                    } else if (chip == 1) {
-                        tblData.setToolTipText("Clic para descargar PDF individual de " + id + " en Descargas");
-                    } else {
-                        tblData.setToolTipText("Registro " + id + " · Use 'Vista Previa' / 'PDF' al final de la fila o clic derecho");
-                    }
+                    tblData.setToolTipText("Registro " + id + " · Clic derecho, doble clic o barra superior para Vista Previa / PDF");
                 } else {
                     tblData.setToolTipText(null);
                 }
@@ -517,7 +508,6 @@ public class FrmReports extends javax.swing.JFrame {
             @Override
             public void mouseClicked(MouseEvent e) {
                 int row = tblData.rowAtPoint(e.getPoint());
-                int col = tblData.columnAtPoint(e.getPoint());
                 if (row < 0) {
                     return;
                 }
@@ -527,12 +517,7 @@ public class FrmReports extends javax.swing.JFrame {
                     showRowPopup(row, e);
                     return;
                 }
-                int chip = TableStyle.resolveActionChip(tblData, row, col, e.getPoint());
-                if (chip == 0) {
-                    openSingleItemPreview(row);
-                } else if (chip == 1) {
-                    downloadSingleItemPdf(row);
-                } else if (e.getClickCount() == 2) {
+                if (e.getClickCount() == 2) {
                     openSingleItemPreview(row);
                 }
             }
@@ -591,18 +576,18 @@ public class FrmReports extends javax.swing.JFrame {
 
         String selectedType = String.valueOf(cmbReportType.getSelectedItem());
         if (NAME_ORDERS.equals(selectedType)) {
-            DefaultTableModel model = readOnlyModel(new Object[]{"ID", "Cliente", "Producto / Servicio", "Cant.", "Total", "Saldo", "Estado", "Fecha", "Acciones"});
+            DefaultTableModel model = readOnlyModel(new Object[]{"ID", "Cliente", "Producto / Servicio", "Cant.", "Total", "Saldo", "Estado", "Fecha"});
             for (WorkOrder order : orders) {
                 model.addRow(new Object[]{
                     order.getOrderId(), order.getCustomerName(), order.getItemsSummary(), order.getQuantity(),
                     String.format(Locale.US, "$%.2f", order.getTotal()),
                     String.format(Locale.US, "$%.2f", order.getBalance()),
-                    DisplayLabels.orderStatusToSpanish(order.getStatus()), order.getDate(), "Vista Previa · PDF"
+                    DisplayLabels.orderStatusToSpanish(order.getStatus()), order.getDate()
                 });
             }
             tblData.setModel(model);
         } else if (NAME_RECEIVABLES.equals(selectedType)) {
-            DefaultTableModel model = readOnlyModel(new Object[]{"ID Orden", "Cliente", "Estado", "Total", "Pagado", "Saldo Pendiente", "Fecha", "Acciones"});
+            DefaultTableModel model = readOnlyModel(new Object[]{"ID Orden", "Cliente", "Estado", "Total", "Pagado", "Saldo Pendiente", "Fecha"});
             for (WorkOrder order : orders) {
                 if (order.getBalance() > 0.009) {
                     model.addRow(new Object[]{
@@ -612,52 +597,40 @@ public class FrmReports extends javax.swing.JFrame {
                         String.format(Locale.US, "$%.2f", order.getTotal()),
                         String.format(Locale.US, "$%.2f", order.getPaidAmount()),
                         String.format(Locale.US, "$%.2f", order.getBalance()),
-                        order.getDate(),
-                        "Vista Previa · PDF"
+                        order.getDate()
                     });
                 }
             }
             tblData.setModel(model);
         } else if (NAME_CASH.equals(selectedType)) {
-            DefaultTableModel model = readOnlyModel(new Object[]{"ID", "Tipo", "Monto", "Método", "Concepto", "Fecha", "Acciones"});
+            DefaultTableModel model = readOnlyModel(new Object[]{"ID", "Tipo", "Monto", "Método", "Concepto", "Fecha"});
             for (CashMovement movement : movements) {
                 model.addRow(new Object[]{
                     movement.getMovementId(),
                     DisplayLabels.movementTypeToSpanish(movement.getType()),
                     String.format(Locale.US, "$%.2f", movement.getAmount()),
                     DisplayLabels.paymentMethodToSpanish(movement.getPaymentMethod()),
-                    movement.getReason(), movement.getDate(), "Vista Previa · PDF"
+                    movement.getReason(), movement.getDate()
                 });
             }
             tblData.setModel(model);
         } else if (NAME_CUSTOMERS.equals(selectedType)) {
-            DefaultTableModel model = readOnlyModel(new Object[]{"ID", "Nombre", "Teléfono", "Cédula / RUC", "Dirección", "F. Nacimiento", "Acciones"});
+            DefaultTableModel model = readOnlyModel(new Object[]{"ID", "Nombre", "Teléfono", "Cédula / RUC", "Dirección", "F. Nacimiento"});
             for (Customer customer : customerController.findAll()) {
-                model.addRow(new Object[]{customer.getCustomerId(), customer.getName(), customer.getPhone(), customer.getIdNumber(), customer.getAddress(), customer.getBirthDate(), "Vista Previa · PDF"});
+                model.addRow(new Object[]{customer.getCustomerId(), customer.getName(), customer.getPhone(), customer.getIdNumber(), customer.getAddress(), customer.getBirthDate()});
             }
             tblData.setModel(model);
         } else {
-            DefaultTableModel model = readOnlyModel(new Object[]{"ID", "Nombre", "Tipo", "Categoría", "Precio", "Acciones"});
+            DefaultTableModel model = readOnlyModel(new Object[]{"ID", "Nombre", "Tipo", "Categoría", "Precio"});
             for (CatalogItem item : catalogController.findAll()) {
                 model.addRow(new Object[]{
                     item.getId(), item.getName(), DisplayLabels.itemTypeToSpanish(item.getItemType()),
-                    item.getCategoryName(), String.format(Locale.US, "$%.2f", item.getPrice()), "Vista Previa · PDF"
+                    item.getCategoryName(), String.format(Locale.US, "$%.2f", item.getPrice())
                 });
             }
             tblData.setModel(model);
         }
-        configureActionColumnWidth();
-        UiHelper.showInfoStatus(lblStatus, "Pase el cursor sobre cualquier fila y haga clic en 'Vista Previa' o 'PDF' para el registro individual.");
-    }
-
-    private void configureActionColumnWidth() {
-        int colCount = tblData.getColumnCount();
-        if (colCount > 0 && TableStyle.isActionHeader(tblData.getColumnName(colCount - 1))) {
-            TableColumn actionCol = tblData.getColumnModel().getColumn(colCount - 1);
-            actionCol.setMinWidth(168);
-            actionCol.setPreferredWidth(176);
-            actionCol.setMaxWidth(210);
-        }
+        UiHelper.showInfoStatus(lblStatus, "Seleccione una fila y use clic derecho, doble clic o la barra superior ('Vista Previa Ítem' / 'PDF Ítem') para acciones individuales.");
     }
 
     private void openSingleItemPreview(int row) {
