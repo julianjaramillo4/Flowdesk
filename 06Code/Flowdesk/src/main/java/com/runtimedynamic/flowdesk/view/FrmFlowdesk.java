@@ -17,6 +17,7 @@ import com.runtimedynamic.flowdesk.utils.UiHelper;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Cursor;
+import java.awt.Desktop;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
@@ -27,23 +28,31 @@ import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.awt.Insets;
 import java.awt.RenderingHints;
+import java.awt.event.ActionEvent;
+import java.awt.event.InputEvent;
+import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
+import javax.swing.Icon;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
+import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JMenuItem;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
 import javax.swing.JTextField;
+import javax.swing.KeyStroke;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingWorker;
 import javax.swing.table.DefaultTableModel;
@@ -786,17 +795,46 @@ public class FrmFlowdesk extends javax.swing.JFrame {
     }//GEN-LAST:event_cmbStatusFilterActionPerformed
 
     private JMenuItem createStyledMenuItem(String label, String iconKind, Runnable action) {
-        JMenuItem item = new JMenuItem(label, UiHelper.createNavIcon(iconKind, UiHelper.PRIMARY));
-        item.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        item.setBorder(BorderFactory.createEmptyBorder(7, 12, 7, 16));
-        item.addActionListener(e -> action.run());
-        return item;
+        return createStyledMenuItem(label, iconKind, null, null, action);
+    }
+
+    private JMenuItem createStyledMenuItem(
+            String label,
+            String iconKind,
+            KeyStroke accelerator,
+            String tooltip,
+            Runnable action) {
+        return configureMenuItem(label, UiHelper.createNavIcon(iconKind, UiHelper.PRIMARY), accelerator, tooltip, action);
     }
 
     private JMenuItem createConfigMenuItem(String label, String iconKind, Runnable action) {
-        JMenuItem item = new JMenuItem(label, UiHelper.createActionIcon(iconKind, UiHelper.PRIMARY));
+        return createConfigMenuItem(label, iconKind, null, null, action);
+    }
+
+    private JMenuItem createConfigMenuItem(
+            String label,
+            String iconKind,
+            KeyStroke accelerator,
+            String tooltip,
+            Runnable action) {
+        return configureMenuItem(label, UiHelper.createActionIcon(iconKind, UiHelper.PRIMARY), accelerator, tooltip, action);
+    }
+
+    private JMenuItem configureMenuItem(
+            String label,
+            Icon icon,
+            KeyStroke accelerator,
+            String tooltip,
+            Runnable action) {
+        JMenuItem item = new JMenuItem(label, icon);
         item.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         item.setBorder(BorderFactory.createEmptyBorder(7, 12, 7, 16));
+        if (accelerator != null) {
+            item.setAccelerator(accelerator);
+        }
+        if (tooltip != null) {
+            item.setToolTipText(tooltip);
+        }
         item.addActionListener(e -> action.run());
         return item;
     }
@@ -804,127 +842,308 @@ public class FrmFlowdesk extends javax.swing.JFrame {
     private void openOperationsMenu() {
         JPopupMenu menu = new JPopupMenu();
         if (AuthController.canAccessCustomers()) {
-            menu.add(createStyledMenuItem("Clientes", "customers", () -> {
-                setActiveNav(btnMenuOperations);
-                new FrmCustomers().setVisible(true);
-            }));
+            menu.add(createStyledMenuItem(
+                    "Clientes — Directorio y registro",
+                    "customers",
+                    KeyStroke.getKeyStroke(KeyEvent.VK_1, InputEvent.CTRL_DOWN_MASK),
+                    "Registrar, editar y consultar clientes",
+                    () -> {
+                        setActiveNav(btnMenuOperations);
+                        new FrmCustomers().setVisible(true);
+                    }));
         }
         if (AuthController.canAccessOrders()) {
-            menu.add(createStyledMenuItem("Órdenes de Trabajo", "orders", () -> {
-                setActiveNav(btnMenuOperations);
-                new FrmOrders().setVisible(true);
-            }));
+            menu.add(createStyledMenuItem(
+                    "Órdenes de Trabajo",
+                    "orders",
+                    KeyStroke.getKeyStroke(KeyEvent.VK_2, InputEvent.CTRL_DOWN_MASK),
+                    "Crear y administrar órdenes de trabajo",
+                    () -> {
+                        setActiveNav(btnMenuOperations);
+                        new FrmOrders().setVisible(true);
+                    }));
         }
-        menu.add(createStyledMenuItem("Cotizador Rápido / Proformas", "quote", () -> {
-            setActiveNav(btnMenuOperations);
-            new FrmQuoter().setVisible(true);
-        }));
+        menu.add(createStyledMenuItem(
+                "Cotizador Rápido / Proformas",
+                "quote",
+                KeyStroke.getKeyStroke(KeyEvent.VK_K, InputEvent.CTRL_DOWN_MASK),
+                "Calcular presupuestos y generar proformas PDF",
+                () -> {
+                    setActiveNav(btnMenuOperations);
+                    new FrmQuoter().setVisible(true);
+                }));
         if (AuthController.canAccessCash()) {
-            menu.add(createStyledMenuItem("Caja y Pagos", "payments", () -> {
-                setActiveNav(btnMenuOperations);
-                new FrmPayments().setVisible(true);
-            }));
+            menu.add(createStyledMenuItem(
+                    "Caja y Pagos (Ingresos / Egresos)",
+                    "payments",
+                    KeyStroke.getKeyStroke(KeyEvent.VK_3, InputEvent.CTRL_DOWN_MASK),
+                    "Registrar y consultar movimientos de caja",
+                    () -> {
+                        setActiveNav(btnMenuOperations);
+                        new FrmPayments().setVisible(true);
+                    }));
         }
-        if (menu.getComponentCount() > 0) {
-            menu.show(btnMenuOperations, 0, btnMenuOperations.getHeight() + 4);
-        }
+
+        int row = tblRecentOrders.getSelectedRow();
+        boolean hasSelection = row >= 0 && row < tblRecentOrders.getRowCount();
+        boolean hasBalance = hasSelection && !"$0.00".equals(String.valueOf(tblRecentOrders.getValueAt(row, 4)));
+
+        menu.addSeparator();
+        JMenuItem miAddPayment = createConfigMenuItem(
+                "Añadir pago a orden seleccionada",
+                "money",
+                null,
+                hasSelection
+                        ? (hasBalance ? "Registrar un abono o pago total sobre la orden seleccionada" : "La orden seleccionada ya está pagada")
+                        : "Seleccione primero una orden en la tabla",
+                this::addPaymentToSelectedOrder);
+        miAddPayment.setEnabled(hasSelection && AuthController.canAccessCash() && hasBalance);
+        menu.add(miAddPayment);
+
+        JMenuItem miChangeStatus = createConfigMenuItem(
+                "Cambiar estado de orden seleccionada",
+                "refresh",
+                null,
+                hasSelection ? "Actualizar el estado de la orden seleccionada" : "Seleccione primero una orden en la tabla",
+                this::changeStatusOfSelectedOrder);
+        miChangeStatus.setEnabled(hasSelection && AuthController.canAccessOrders());
+        menu.add(miChangeStatus);
+
+        JMenuItem miPreviewOrder = createConfigMenuItem(
+                "Ver comprobante de orden seleccionada",
+                "preview",
+                null,
+                hasSelection ? "Abrir vista previa y PDF del comprobante individual" : "Seleccione primero una orden en la tabla",
+                this::previewSelectedOrder);
+        miPreviewOrder.setEnabled(hasSelection);
+        menu.add(miPreviewOrder);
+
+        UiHelper.applyTheme(menu);
+        menu.show(btnMenuOperations, 0, btnMenuOperations.getHeight() + 4);
     }
 
     private void openCatalogMenu() {
         JPopupMenu menu = new JPopupMenu();
         if (AuthController.canAccessProducts()) {
-            menu.add(createStyledMenuItem("Productos y Servicios", "products", () -> {
-                setActiveNav(btnMenuCatalog);
-                new FrmProducts().setVisible(true);
-            }));
+            menu.add(createStyledMenuItem(
+                    "Productos y Servicios",
+                    "products",
+                    KeyStroke.getKeyStroke(KeyEvent.VK_4, InputEvent.CTRL_DOWN_MASK),
+                    "Administrar productos, servicios y precios",
+                    () -> {
+                        setActiveNav(btnMenuCatalog);
+                        new FrmProducts().setVisible(true);
+                    }));
         }
         if (AuthController.canAccessCategories()) {
-            menu.add(createStyledMenuItem("Categorías", "categories", () -> {
-                setActiveNav(btnMenuCatalog);
-                new FrmCategories().setVisible(true);
-            }));
+            menu.add(createStyledMenuItem(
+                    "Categorías",
+                    "categories",
+                    KeyStroke.getKeyStroke(KeyEvent.VK_5, InputEvent.CTRL_DOWN_MASK),
+                    "Organizar categorías del catálogo",
+                    () -> {
+                        setActiveNav(btnMenuCatalog);
+                        new FrmCategories().setVisible(true);
+                    }));
+        }
+        if (AuthController.canAccessReports() || AuthController.canAccessGenerateReports()) {
+            if (menu.getComponentCount() > 0) {
+                menu.addSeparator();
+            }
+            menu.add(createConfigMenuItem(
+                    "Catálogo en PDF / Vista Previa",
+                    "pdf",
+                    null,
+                    "Exportar o previsualizar el catálogo actual",
+                    () -> {
+                        setActiveNav(btnMenuCatalog);
+                        new FrmReports(FrmReports.REPORT_CATALOG).setVisible(true);
+                    }));
         }
         if (menu.getComponentCount() > 0) {
+            UiHelper.applyTheme(menu);
             menu.show(btnMenuCatalog, 0, btnMenuCatalog.getHeight() + 4);
         }
     }
 
     private void openReportsMenu() {
         JPopupMenu menu = new JPopupMenu();
-        menu.add(createStyledMenuItem("Órdenes de Trabajo (PDF / Vista Previa)", "orders", () -> {
-            setActiveNav(btnMenuReports);
-            new FrmReports(FrmReports.REPORT_ORDERS).setVisible(true);
-        }));
-        menu.add(createStyledMenuItem("Cuentas por Cobrar", "reports", () -> {
-            setActiveNav(btnMenuReports);
-            new FrmReports(FrmReports.REPORT_RECEIVABLES).setVisible(true);
-        }));
+        menu.add(createStyledMenuItem(
+                "Centro Unificado de Reportes y PDF",
+                "reports",
+                KeyStroke.getKeyStroke(KeyEvent.VK_6, InputEvent.CTRL_DOWN_MASK),
+                "Abrir centro de reportes unificado",
+                () -> {
+                    setActiveNav(btnMenuReports);
+                    new FrmReports().setVisible(true);
+                }));
+        menu.add(createConfigMenuItem(
+                "Generador de Reportes por Período",
+                "calendar",
+                KeyStroke.getKeyStroke(KeyEvent.VK_G, InputEvent.CTRL_DOWN_MASK),
+                "Generar reportes filtrados por rango de fechas o frecuencia",
+                () -> {
+                    setActiveNav(btnMenuReports);
+                    new FrmGenerateReport().setVisible(true);
+                }));
         if (AuthController.canAccessCash()) {
-            menu.add(createStyledMenuItem("Movimientos de Caja (PDF / Vista Previa)", "payments", () -> {
-                setActiveNav(btnMenuReports);
-                new FrmReports(FrmReports.REPORT_CASH).setVisible(true);
-            }));
+            menu.add(createConfigMenuItem(
+                    "Reporte Combinado (Órdenes y Caja)",
+                    "pdf",
+                    null,
+                    "Generar reporte combinado de órdenes y movimientos de caja",
+                    () -> {
+                        setActiveNav(btnMenuReports);
+                        new FrmGenerateReport(FrmGenerateReport.TYPE_COMBINED).setVisible(true);
+                    }));
         }
         menu.addSeparator();
-        menu.add(createStyledMenuItem("Directorio de Clientes", "customers", () -> {
-            setActiveNav(btnMenuReports);
-            new FrmReports(FrmReports.REPORT_CUSTOMERS).setVisible(true);
-        }));
-        menu.add(createStyledMenuItem("Catálogo de Productos y Servicios", "products", () -> {
-            setActiveNav(btnMenuReports);
-            new FrmReports(FrmReports.REPORT_CATALOG).setVisible(true);
-        }));
+        menu.add(createStyledMenuItem(
+                "Órdenes de Trabajo (PDF / Vista Previa)",
+                "orders",
+                null,
+                "Ver reporte de órdenes de trabajo",
+                () -> {
+                    setActiveNav(btnMenuReports);
+                    new FrmReports(FrmReports.REPORT_ORDERS).setVisible(true);
+                }));
+        menu.add(createStyledMenuItem(
+                "Cuentas por Cobrar",
+                "reports",
+                null,
+                "Revisar saldos pendientes de órdenes",
+                () -> {
+                    setActiveNav(btnMenuReports);
+                    new FrmReports(FrmReports.REPORT_RECEIVABLES).setVisible(true);
+                }));
+        if (AuthController.canAccessCash()) {
+            menu.add(createStyledMenuItem(
+                    "Movimientos de Caja (PDF / Vista Previa)",
+                    "payments",
+                    null,
+                    "Consultar movimientos de caja en el centro de reportes",
+                    () -> {
+                        setActiveNav(btnMenuReports);
+                        new FrmReports(FrmReports.REPORT_CASH).setVisible(true);
+                    }));
+        }
+        menu.add(createStyledMenuItem(
+                "Directorio de Clientes (PDF / Vista Previa)",
+                "customers",
+                KeyStroke.getKeyStroke(KeyEvent.VK_C, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK),
+                "Abrir el directorio de clientes en el centro de reportes",
+                () -> {
+                    setActiveNav(btnMenuReports);
+                    new FrmReports(FrmReports.REPORT_CUSTOMERS).setVisible(true);
+                }));
+        menu.add(createStyledMenuItem(
+                "Catálogo de Productos y Servicios",
+                "products",
+                null,
+                "Abrir el catálogo de productos y servicios en el centro de reportes",
+                () -> {
+                    setActiveNav(btnMenuReports);
+                    new FrmReports(FrmReports.REPORT_CATALOG).setVisible(true);
+                }));
+        UiHelper.applyTheme(menu);
         menu.show(btnMenuReports, 0, btnMenuReports.getHeight() + 4);
     }
 
     private void openConfigMenu() {
         JPopupMenu menu = new JPopupMenu();
         if (AuthController.canManageUsers()) {
-            menu.add(createStyledMenuItem("Gestión de Usuarios", "users", () -> {
-                setActiveNav(btnMenuConfig);
-                new FrmUsers().setVisible(true);
-            }));
+            menu.add(createStyledMenuItem(
+                    "Gestión de Usuarios y Roles",
+                    "users",
+                    KeyStroke.getKeyStroke(KeyEvent.VK_U, InputEvent.CTRL_DOWN_MASK),
+                    "Administrar cuentas de usuario y perfiles de acceso",
+                    () -> {
+                        setActiveNav(btnMenuConfig);
+                        new FrmUsers().setVisible(true);
+                    }));
+            menu.add(createConfigMenuItem(
+                    "Registrar Nuevo Usuario",
+                    "add",
+                    null,
+                    "Crear una nueva cuenta autorizada por el Administrador",
+                    () -> {
+                        setActiveNav(btnMenuConfig);
+                        new FrmRegisterUser().setVisible(true);
+                    }));
             menu.addSeparator();
         }
-        boolean dark = UiHelper.isDarkMode();
         menu.add(createConfigMenuItem(
-                dark ? "Cambiar a Modo Claro" : "Cambiar a Modo Oscuro",
-                dark ? "sun" : "moon",
-                UiHelper::toggleTheme));
-
-        menu.add(createConfigMenuItem(
-                "Sincronizar base de datos",
+                "Actualizar Tablero",
                 "refresh",
+                KeyStroke.getKeyStroke(KeyEvent.VK_F5, 0),
+                "Refrescar indicadores y órdenes recientes",
+                this::refreshDashboardAsync));
+        menu.add(createConfigMenuItem(
+                "Sincronizar Base de Datos",
+                "refresh",
+                KeyStroke.getKeyStroke(KeyEvent.VK_R, InputEvent.CTRL_DOWN_MASK),
+                "Limpiar caché y consultar nuevamente MongoDB",
                 () -> {
                     MongoConnection.invalidateAllCaches();
                     refreshDashboardAsync();
                 }));
+        menu.add(createConfigMenuItem(
+                "Abrir Carpeta de Descargas",
+                "pdf",
+                KeyStroke.getKeyStroke(KeyEvent.VK_D, InputEvent.CTRL_DOWN_MASK),
+                "Abrir el directorio donde se guardan los reportes PDF y CSV",
+                this::openDownloadsFolder));
 
+        boolean dark = UiHelper.isDarkMode();
+        menu.add(createConfigMenuItem(
+                dark ? "Cambiar a Modo Claro" : "Cambiar a Modo Oscuro",
+                dark ? "sun" : "moon",
+                KeyStroke.getKeyStroke(KeyEvent.VK_T, InputEvent.CTRL_DOWN_MASK),
+                "Alternar entre apariencia clara y oscura",
+                UiHelper::toggleTheme));
+
+        menu.addSeparator();
         menu.add(createConfigMenuItem(
                 "Manual de Usuario (PDF)",
                 "pdf",
+                KeyStroke.getKeyStroke(KeyEvent.VK_F1, 0),
+                "Abrir el Manual de Usuario de FlowDesk",
                 () -> UiHelper.openUserManual(this)));
-
         menu.add(createConfigMenuItem(
-                "Acerca de FlowDesk",
+                "Atajos de Teclado y Guía Rápida",
                 "preview",
-                () -> UiHelper.showInfoDialog(
-                        this,
-                        "Configuración y Estado del Sistema",
-                        "FlowDesk · Imprenta Tumbaco\n"
-                                + "Tema activo: " + (UiHelper.isDarkMode() ? "Modo Oscuro" : "Modo Claro") + "\n"
-                                + "Carpeta de descargas: " + UiHelper.resolveDownloadsDirectory().toAbsolutePath())));
+                null,
+                "Consultar los atajos de teclado disponibles",
+                this::showKeyboardShortcutsDialog));
+        menu.add(createStyledMenuItem(
+                "Acerca de FlowDesk",
+                "config",
+                null,
+                "Ver información del sistema, perfil activo y rutas",
+                this::showAboutDialog));
 
         menu.addSeparator();
-        JMenuItem logoutItem = new JMenuItem(
+        JMenuItem logoutItem = configureMenuItem(
                 "Cerrar sesión",
-                UiHelper.createNavIcon("logout", UiHelper.DANGER));
+                UiHelper.createNavIcon("logout", UiHelper.DANGER),
+                KeyStroke.getKeyStroke(KeyEvent.VK_L, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK),
+                "Finalizar la sesión actual y volver al inicio de sesión",
+                this::doLogout);
         logoutItem.setFont(new Font("Segoe UI", Font.BOLD, 13));
         logoutItem.setForeground(UiHelper.DANGER);
-        logoutItem.setBorder(BorderFactory.createEmptyBorder(7, 12, 7, 16));
-        logoutItem.addActionListener(e -> doLogout());
         menu.add(logoutItem);
 
+        JMenuItem exitItem = configureMenuItem(
+                "Salir de FlowDesk",
+                UiHelper.createActionIcon("close", UiHelper.DANGER),
+                KeyStroke.getKeyStroke(KeyEvent.VK_Q, InputEvent.CTRL_DOWN_MASK),
+                "Cerrar la aplicación",
+                this::confirmAndExit);
+        exitItem.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        exitItem.setForeground(UiHelper.DANGER);
+        menu.add(exitItem);
+
+        UiHelper.applyTheme(menu);
         menu.show(btnMenuConfig, 0, btnMenuConfig.getHeight() + 4);
     }
 
@@ -974,6 +1193,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
     }
 
     private void applyDashboardStyle() {
+        installDashboardShortcuts();
         TableStyle.apply(tblRecentOrders);
         tblRecentOrders.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         tblRecentOrders.setToolTipText("Seleccione una orden para añadir un pago o cambiar su estado; doble clic para ver comprobante");
@@ -1200,6 +1420,136 @@ public class FrmFlowdesk extends javax.swing.JFrame {
         btnOrderPreview.setEnabled(true);
     }
 
+    private void installDashboardShortcuts() {
+        registerShortcut("flowdesk.refresh", KeyStroke.getKeyStroke(KeyEvent.VK_F5, 0), this::refreshDashboardAsync);
+        registerShortcut("flowdesk.sync", KeyStroke.getKeyStroke(KeyEvent.VK_R, InputEvent.CTRL_DOWN_MASK), () -> {
+            MongoConnection.invalidateAllCaches();
+            refreshDashboardAsync();
+        });
+        registerShortcut("flowdesk.downloads", KeyStroke.getKeyStroke(KeyEvent.VK_D, InputEvent.CTRL_DOWN_MASK), this::openDownloadsFolder);
+        registerShortcut("flowdesk.theme", KeyStroke.getKeyStroke(KeyEvent.VK_T, InputEvent.CTRL_DOWN_MASK), UiHelper::toggleTheme);
+        registerShortcut("flowdesk.logout", KeyStroke.getKeyStroke(KeyEvent.VK_L, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK), this::doLogout);
+        registerShortcut("flowdesk.exit", KeyStroke.getKeyStroke(KeyEvent.VK_Q, InputEvent.CTRL_DOWN_MASK), this::confirmAndExit);
+        registerShortcut("flowdesk.customers", KeyStroke.getKeyStroke(KeyEvent.VK_1, InputEvent.CTRL_DOWN_MASK), () -> {
+            if (AuthController.canAccessCustomers()) {
+                new FrmCustomers().setVisible(true);
+            }
+        });
+        registerShortcut("flowdesk.orders", KeyStroke.getKeyStroke(KeyEvent.VK_2, InputEvent.CTRL_DOWN_MASK), () -> {
+            if (AuthController.canAccessOrders()) {
+                new FrmOrders().setVisible(true);
+            }
+        });
+        registerShortcut("flowdesk.quoter", KeyStroke.getKeyStroke(KeyEvent.VK_K, InputEvent.CTRL_DOWN_MASK), () -> new FrmQuoter().setVisible(true));
+        registerShortcut("flowdesk.cash", KeyStroke.getKeyStroke(KeyEvent.VK_3, InputEvent.CTRL_DOWN_MASK), () -> {
+            if (AuthController.canAccessCash()) {
+                new FrmPayments().setVisible(true);
+            }
+        });
+        registerShortcut("flowdesk.products", KeyStroke.getKeyStroke(KeyEvent.VK_4, InputEvent.CTRL_DOWN_MASK), () -> {
+            if (AuthController.canAccessProducts()) {
+                new FrmProducts().setVisible(true);
+            }
+        });
+        registerShortcut("flowdesk.categories", KeyStroke.getKeyStroke(KeyEvent.VK_5, InputEvent.CTRL_DOWN_MASK), () -> {
+            if (AuthController.canAccessCategories()) {
+                new FrmCategories().setVisible(true);
+            }
+        });
+        registerShortcut("flowdesk.reports", KeyStroke.getKeyStroke(KeyEvent.VK_6, InputEvent.CTRL_DOWN_MASK), () -> {
+            if (AuthController.canAccessReports() || AuthController.canAccessGenerateReports()) {
+                new FrmReports().setVisible(true);
+            }
+        });
+        registerShortcut("flowdesk.reports.gen", KeyStroke.getKeyStroke(KeyEvent.VK_G, InputEvent.CTRL_DOWN_MASK), () -> {
+            if (AuthController.canAccessReports() || AuthController.canAccessGenerateReports()) {
+                new FrmGenerateReport().setVisible(true);
+            }
+        });
+        registerShortcut("flowdesk.reports.customers", KeyStroke.getKeyStroke(KeyEvent.VK_C, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK), () -> {
+            if (AuthController.canAccessReports() || AuthController.canAccessGenerateReports()) {
+                new FrmReports(FrmReports.REPORT_CUSTOMERS).setVisible(true);
+            }
+        });
+        registerShortcut("flowdesk.users", KeyStroke.getKeyStroke(KeyEvent.VK_U, InputEvent.CTRL_DOWN_MASK), () -> {
+            if (AuthController.canManageUsers()) {
+                new FrmUsers().setVisible(true);
+            }
+        });
+        registerShortcut("flowdesk.manual", KeyStroke.getKeyStroke(KeyEvent.VK_F1, 0), () -> UiHelper.openUserManual(this));
+    }
+
+    private void registerShortcut(String actionKey, KeyStroke keyStroke, Runnable action) {
+        getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(keyStroke, actionKey);
+        getRootPane().getActionMap().put(actionKey, new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                action.run();
+            }
+        });
+    }
+
+    private void openDownloadsFolder() {
+        Path downloads = UiHelper.resolveDownloadsDirectory().toAbsolutePath();
+        try {
+            if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.OPEN)) {
+                Desktop.getDesktop().open(downloads.toFile());
+                return;
+            }
+        } catch (Exception ignored) {
+        }
+        UiHelper.showInfoDialog(
+                this,
+                "Carpeta de Descargas",
+                "Ubicación de reportes PDF y CSV:\n" + downloads);
+    }
+
+    private void confirmAndExit() {
+        if (UiHelper.confirmAction(
+                this,
+                "Salir de FlowDesk",
+                "¿Está seguro de cerrar completamente la aplicación?",
+                "Salir")) {
+            dispose();
+            System.exit(0);
+        }
+    }
+
+    private void showKeyboardShortcutsDialog() {
+        UiHelper.showInfoDialog(
+                this,
+                "Atajos de Teclado y Guía Rápida",
+                "F5           · Actualizar tablero\n"
+                        + "Ctrl + R     · Sincronizar base de datos\n"
+                        + "Ctrl + D     · Abrir carpeta de Descargas\n"
+                        + "Ctrl + T     · Cambiar entre Modo Claro y Oscuro\n"
+                        + "Ctrl + 1     · Clientes\n"
+                        + "Ctrl + 2     · Órdenes de Trabajo\n"
+                        + "Ctrl + K     · Cotizador Rápido\n"
+                        + "Ctrl + 3     · Caja y Pagos\n"
+                        + "Ctrl + 4     · Productos y Servicios\n"
+                        + "Ctrl + 5     · Categorías\n"
+                        + "Ctrl + 6     · Centro Unificado de Reportes y PDF\n"
+                        + "Ctrl + G     · Generador de Reportes por Período\n"
+                        + "Ctrl + U     · Gestión de Usuarios\n"
+                        + "F1           · Manual de Usuario (PDF)\n"
+                        + "Ctrl + Q     · Salir de FlowDesk");
+    }
+
+    private void showAboutDialog() {
+        User current = AuthController.getCurrentUser();
+        String userInfo = current == null
+                ? "Sin sesión activa"
+                : current.getUsername() + " (" + AuthController.toRoleLabel(current.getRole()) + ")";
+        UiHelper.showInfoDialog(
+                this,
+                "Acerca de FlowDesk",
+                "FlowDesk · Sistema de Gestión para Imprenta Tumbaco\n"
+                        + "Perfil activo: " + userInfo + "\n"
+                        + "Tema activo: " + (UiHelper.isDarkMode() ? "Modo Oscuro" : "Modo Claro") + "\n"
+                        + "Carpeta de descargas: " + UiHelper.resolveDownloadsDirectory().toAbsolutePath());
+    }
+
     private void showOrderContextMenu(MouseEvent e) {
         if (getSelectedOrderIdFromTable() == null) {
             return;
@@ -1212,6 +1562,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
             popup.add(createConfigMenuItem("Cambiar estado", "refresh", this::changeStatusOfSelectedOrder));
         }
         popup.add(createConfigMenuItem("Ver comprobante", "pdf", this::previewSelectedOrder));
+        UiHelper.applyTheme(popup);
         popup.show(tblRecentOrders, e.getX(), e.getY());
     }
 

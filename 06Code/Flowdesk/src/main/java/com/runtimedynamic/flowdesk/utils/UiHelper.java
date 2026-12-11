@@ -41,10 +41,15 @@ import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JMenu;
+import javax.swing.JMenuBar;
+import javax.swing.JMenuItem;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
+import javax.swing.JPopupMenu;
 import javax.swing.JRootPane;
 import javax.swing.JScrollPane;
+import javax.swing.JSeparator;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.JViewport;
@@ -187,6 +192,14 @@ public class UiHelper {
         window.repaint();
     }
 
+    public static void applyTheme(Component component) {
+        if (component == null) {
+            return;
+        }
+        applyThemeRecursive(component, darkMode);
+        component.repaint();
+    }
+
     private static void applyThemeRecursive(Component comp, boolean dark) {
         if (comp instanceof JComponent jc) {
             if (jc.getClientProperty(LIGHT_BG_KEY) == null && jc.getBackground() != null) {
@@ -255,6 +268,31 @@ public class UiHelper {
                 if (origFg != null && (isDarkInk(origFg) || origFg.equals(PRIMARY))) {
                     jc.setForeground(dark ? DARK_TEXT : origFg);
                 }
+            } else if (comp instanceof JMenuBar menuBar) {
+                menuBar.setOpaque(true);
+                menuBar.setBackground(dark ? DARK_SURFACE : new Color(248, 250, 252));
+                menuBar.setBorder(BorderFactory.createMatteBorder(
+                        0, 0, 1, 0, dark ? new Color(51, 65, 85) : new Color(213, 223, 232)));
+            } else if (comp instanceof JMenu menu) {
+                menu.setBackground(dark ? DARK_SURFACE : new Color(248, 250, 252));
+                menu.setForeground(dark ? DARK_TEXT : TEXT);
+                applyThemeRecursive(menu.getPopupMenu(), dark);
+            } else if (comp instanceof JPopupMenu popup) {
+                popup.setBackground(dark ? DARK_SURFACE : Color.WHITE);
+                popup.setBorder(BorderFactory.createCompoundBorder(
+                        BorderFactory.createLineBorder(dark ? new Color(51, 65, 85) : new Color(213, 223, 232), 1),
+                        BorderFactory.createEmptyBorder(4, 0, 4, 0)));
+            } else if (comp instanceof JMenuItem item) {
+                item.setOpaque(true);
+                item.setBackground(dark ? DARK_SURFACE : Color.WHITE);
+                if (origFg != null && origFg.equals(DANGER)) {
+                    item.setForeground(dark ? new Color(248, 113, 113) : DANGER);
+                } else {
+                    item.setForeground(dark ? DARK_TEXT : TEXT);
+                }
+            } else if (comp instanceof JSeparator sep && comp.getParent() instanceof JPopupMenu) {
+                sep.setForeground(dark ? new Color(51, 65, 85) : new Color(226, 232, 240));
+                sep.setBackground(dark ? DARK_SURFACE : Color.WHITE);
             }
         }
         if (comp instanceof Container container) {
@@ -845,7 +883,8 @@ public class UiHelper {
             public void paintIcon(Component c, Graphics g, int x, int y) {
                 Graphics2D g2 = (Graphics2D) g.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor(color);
+                Color drawColor = c != null && !c.isEnabled() ? new Color(165, 175, 185) : color;
+                g2.setColor(drawColor);
                 g2.setStroke(new BasicStroke(2.2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
                 g2.drawLine(x + 2, y + 3, x + 18, y + 3);
                 g2.drawLine(x + 2, y + 9, x + 18, y + 9);
@@ -871,7 +910,8 @@ public class UiHelper {
             public void paintIcon(Component c, Graphics g, int x, int y) {
                 Graphics2D g2 = (Graphics2D) g.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor(color);
+                Color drawColor = c != null && !c.isEnabled() ? new Color(165, 175, 185) : color;
+                g2.setColor(drawColor);
                 g2.setStroke(new BasicStroke(2.2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
                 g2.drawLine(x + 4, y + 3, x + 16, y + 15);
                 g2.drawLine(x + 16, y + 3, x + 4, y + 15);
@@ -1046,7 +1086,8 @@ public class UiHelper {
             public void paintIcon(Component c, Graphics g, int x, int y) {
                 Graphics2D g2 = (Graphics2D) g.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor(color);
+                Color drawColor = c != null && !c.isEnabled() ? new Color(165, 175, 185) : color;
+                g2.setColor(drawColor);
                 g2.setStroke(new BasicStroke(1.65f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
                 switch (kind) {
                     case "dashboard" -> {
