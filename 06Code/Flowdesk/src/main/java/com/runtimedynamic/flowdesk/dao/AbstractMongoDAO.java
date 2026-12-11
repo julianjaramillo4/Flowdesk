@@ -64,10 +64,15 @@ public abstract class AbstractMongoDAO<T> implements IGenericDAO<T> {
         }
         String id = extractId(entity);
         if (useMongo()) {
-            getCollection().replaceOne(
-                    Filters.eq(getKeyField(), id),
-                    toDocument(entity),
-                    new ReplaceOptions().upsert(true));
+            Document doc = toDocument(entity);
+            if (getCollection().find(Filters.eq(getKeyField(), id)).first() == null) {
+                getCollection().insertOne(doc);
+            } else {
+                getCollection().replaceOne(
+                        Filters.eq(getKeyField(), id),
+                        doc,
+                        new ReplaceOptions().upsert(true));
+            }
             invalidateCache();
         } else {
             delete(id);

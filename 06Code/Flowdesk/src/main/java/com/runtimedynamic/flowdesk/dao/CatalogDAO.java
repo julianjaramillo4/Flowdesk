@@ -74,10 +74,16 @@ public class CatalogDAO implements IGenericDAO<CatalogItem> {
     @Override
     public void create(CatalogItem item) {
         if (connection.isConnected()) {
-            getCollectionForType(item.getItemType()).replaceOne(
-                    Filters.eq("id", item.getId()),
-                    toDocument(item),
-                    new ReplaceOptions().upsert(true));
+            MongoCollection<Document> col = getCollectionForType(item.getItemType());
+            Document doc = toDocument(item);
+            if (col.find(Filters.eq("id", item.getId())).first() == null) {
+                col.insertOne(doc);
+            } else {
+                col.replaceOne(
+                        Filters.eq("id", item.getId()),
+                        doc,
+                        new ReplaceOptions().upsert(true));
+            }
             invalidateCache();
         } else {
             delete(item.getId());

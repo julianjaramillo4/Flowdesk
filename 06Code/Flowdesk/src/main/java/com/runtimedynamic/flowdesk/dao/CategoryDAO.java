@@ -60,10 +60,15 @@ public class CategoryDAO implements IGenericDAO<Category> {
     @Override
     public void create(Category category) {
         if (connection.isConnected()) {
-            getCollection().replaceOne(
-                    Filters.eq("categoryId", category.getCategoryId()),
-                    toDocument(category),
-                    new ReplaceOptions().upsert(true));
+            Document doc = toDocument(category);
+            if (getCollection().find(Filters.eq("categoryId", category.getCategoryId())).first() == null) {
+                getCollection().insertOne(doc);
+            } else {
+                getCollection().replaceOne(
+                        Filters.eq("categoryId", category.getCategoryId()),
+                        doc,
+                        new ReplaceOptions().upsert(true));
+            }
             invalidateCache();
         } else {
             delete(category.getCategoryId());

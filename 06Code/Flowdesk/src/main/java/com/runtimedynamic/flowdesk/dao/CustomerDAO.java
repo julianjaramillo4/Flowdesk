@@ -33,10 +33,15 @@ public class CustomerDAO implements IGenericDAO<Customer> {
     @Override
     public void create(Customer customer) {
         if (connection.isConnected()) {
-            getCollection().replaceOne(
-                    Filters.eq("customerId", customer.getCustomerId()),
-                    toDocument(customer),
-                    new ReplaceOptions().upsert(true));
+            Document doc = toDocument(customer);
+            if (getCollection().find(Filters.eq("customerId", customer.getCustomerId())).first() == null) {
+                getCollection().insertOne(doc);
+            } else {
+                getCollection().replaceOne(
+                        Filters.eq("customerId", customer.getCustomerId()),
+                        doc,
+                        new ReplaceOptions().upsert(true));
+            }
             invalidateCache();
         } else {
             memory.add(customer);

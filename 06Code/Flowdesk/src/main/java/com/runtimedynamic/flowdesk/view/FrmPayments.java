@@ -5,6 +5,7 @@ import com.runtimedynamic.flowdesk.model.User;
 import java.awt.Dimension;
 import com.runtimedynamic.flowdesk.controller.MovementController;
 import com.runtimedynamic.flowdesk.controller.OrderController;
+import com.runtimedynamic.flowdesk.dao.MongoConnection;
 import com.runtimedynamic.flowdesk.model.CashMovement;
 import com.runtimedynamic.flowdesk.model.WorkOrder;
 import com.runtimedynamic.flowdesk.utils.DisplayLabels;
@@ -487,8 +488,11 @@ public class FrmPayments extends javax.swing.JFrame {
                     UiHelper.getFieldValue(txtMovementDate));
             clearForm();
             loadTable();
-            UiHelper.showSuccess(lblStatus, String.format(Locale.US, "Movimiento guardado correctamente. Saldo en caja: $%.2f", controller.getCashBalance()));
-        } catch (IllegalArgumentException ex) {
+            String prefix = MongoConnection.getInstance().isConnected()
+                    ? "Movimiento insertado en MongoDB correctamente."
+                    : "Movimiento guardado correctamente.";
+            UiHelper.showSuccess(lblStatus, String.format(Locale.US, "%s Saldo en caja: $%.2f", prefix, controller.getCashBalance()));
+        } catch (RuntimeException ex) {
             UiHelper.showError(this, lblStatus, ex.getMessage());
         }
     }//GEN-LAST:event_btnSaveActionPerformed
@@ -505,7 +509,7 @@ public class FrmPayments extends javax.swing.JFrame {
             clearForm();
             loadTable();
             UiHelper.showSuccess(lblStatus, String.format(Locale.US, "Movimiento actualizado correctamente. Saldo en caja: $%.2f", controller.getCashBalance()));
-        } catch (IllegalArgumentException ex) {
+        } catch (RuntimeException ex) {
             UiHelper.showError(this, lblStatus, ex.getMessage());
         }
     }//GEN-LAST:event_btnUpdateActionPerformed
@@ -519,7 +523,7 @@ public class FrmPayments extends javax.swing.JFrame {
             clearForm();
             loadTable();
             UiHelper.showSuccess(lblStatus, String.format(Locale.US, "Movimiento eliminado correctamente. Saldo en caja: $%.2f", controller.getCashBalance()));
-        } catch (IllegalArgumentException ex) {
+        } catch (RuntimeException ex) {
             UiHelper.showError(this, lblStatus, ex.getMessage());
         }
     }//GEN-LAST:event_btnDeleteActionPerformed
@@ -606,6 +610,7 @@ public class FrmPayments extends javax.swing.JFrame {
 
     private void btnShowAllActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnShowAllActionPerformed
         UiHelper.clearField(txtSearch);
+        MongoConnection.invalidateAllCaches();
         loadTable();
     }//GEN-LAST:event_btnShowAllActionPerformed
 

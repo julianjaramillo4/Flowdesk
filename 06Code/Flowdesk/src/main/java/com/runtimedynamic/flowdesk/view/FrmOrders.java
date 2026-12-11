@@ -6,6 +6,7 @@ import java.awt.Dimension;
 import com.runtimedynamic.flowdesk.controller.CatalogController;
 import com.runtimedynamic.flowdesk.controller.CustomerController;
 import com.runtimedynamic.flowdesk.controller.OrderController;
+import com.runtimedynamic.flowdesk.dao.MongoConnection;
 import com.runtimedynamic.flowdesk.model.CatalogItem;
 import com.runtimedynamic.flowdesk.model.Customer;
 import com.runtimedynamic.flowdesk.model.OrderDetail;
@@ -594,8 +595,10 @@ public class FrmOrders extends javax.swing.JFrame {
                     "Efectivo");
             clearForm();
             loadTable();
-            UiHelper.showSuccess(lblStatus, "Orden de trabajo guardada correctamente.");
-        } catch (IllegalArgumentException ex) {
+            UiHelper.showSuccess(lblStatus, MongoConnection.getInstance().isConnected()
+                    ? "Orden de trabajo insertada en MongoDB correctamente."
+                    : "Orden de trabajo guardada correctamente.");
+        } catch (RuntimeException ex) {
             UiHelper.showError(this, lblStatus, ex.getMessage());
         }
     }//GEN-LAST:event_btnSaveActionPerformed
@@ -635,12 +638,14 @@ public class FrmOrders extends javax.swing.JFrame {
                         loadTable();
                         UiHelper.showSuccess(lblStatus, "Orden entregada a crédito. El saldo continúa en Cuentas por Cobrar.");
                         return;
-                    } catch (IllegalArgumentException retryEx) {
+                    } catch (RuntimeException retryEx) {
                         UiHelper.showError(this, lblStatus, retryEx.getMessage());
                         return;
                     }
                 }
             }
+            UiHelper.showError(this, lblStatus, ex.getMessage());
+        } catch (RuntimeException ex) {
             UiHelper.showError(this, lblStatus, ex.getMessage());
         }
     }//GEN-LAST:event_btnUpdateActionPerformed
@@ -654,7 +659,7 @@ public class FrmOrders extends javax.swing.JFrame {
             clearForm();
             loadTable();
             UiHelper.showSuccess(lblStatus, "Orden de trabajo eliminada correctamente.");
-        } catch (IllegalArgumentException ex) {
+        } catch (RuntimeException ex) {
             UiHelper.showError(this, lblStatus, ex.getMessage());
         }
     }//GEN-LAST:event_btnDeleteActionPerformed
@@ -685,8 +690,11 @@ public class FrmOrders extends javax.swing.JFrame {
 
     private void btnShowAllActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnShowAllActionPerformed
         UiHelper.clearField(txtSearch);
+        MongoConnection.invalidateAllCaches();
         loadTable();
-        UiHelper.showInfoStatus(lblStatus, "Mostrando todas las órdenes registradas.");
+        UiHelper.showInfoStatus(lblStatus, MongoConnection.getInstance().isConnected()
+                ? "Mostrando todas las órdenes registradas desde MongoDB."
+                : "Mostrando todas las órdenes registradas.");
     }//GEN-LAST:event_btnShowAllActionPerformed
 
     private void btnVoucherActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVoucherActionPerformed

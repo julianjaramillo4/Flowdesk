@@ -2,7 +2,6 @@ package com.runtimedynamic.flowdesk.dao;
 
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.model.Filters;
-import com.mongodb.client.model.ReplaceOptions;
 import com.runtimedynamic.flowdesk.model.OrderDetail;
 import com.runtimedynamic.flowdesk.model.OrderPayment;
 import com.runtimedynamic.flowdesk.model.WorkOrder;
@@ -45,10 +44,11 @@ public class OrderDAO implements IGenericDAO<WorkOrder> {
     @Override
     public void create(WorkOrder order) {
         if (useMongo()) {
-            getCollection().replaceOne(
-                    Filters.eq("orderId", order.getOrderId()),
-                    toDocument(order),
-                    new ReplaceOptions().upsert(true));
+            Document doc = toDocument(order);
+            if (getCollection().find(Filters.eq("orderId", order.getOrderId())).first() != null) {
+                throw new IllegalArgumentException("Ya existe una orden de trabajo con el ID " + order.getOrderId() + ".");
+            }
+            getCollection().insertOne(doc);
             new OrderDetailDAO().syncForOrder(order);
             new OrderPaymentDAO().syncForOrder(order);
             invalidateCache();

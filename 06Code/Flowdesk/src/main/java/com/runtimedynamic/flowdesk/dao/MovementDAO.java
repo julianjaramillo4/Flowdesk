@@ -2,7 +2,6 @@ package com.runtimedynamic.flowdesk.dao;
 
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.model.Filters;
-import com.mongodb.client.model.ReplaceOptions;
 import com.runtimedynamic.flowdesk.model.CashMovement;
 import java.util.ArrayList;
 import java.util.List;
@@ -43,10 +42,11 @@ public class MovementDAO implements IGenericDAO<CashMovement> {
     @Override
     public void create(CashMovement movement) {
         if (useMongo()) {
-            getCollection().replaceOne(
-                    Filters.eq("movementId", movement.getMovementId()),
-                    toDocument(movement),
-                    new ReplaceOptions().upsert(true));
+            Document doc = toDocument(movement);
+            if (getCollection().find(Filters.eq("movementId", movement.getMovementId())).first() != null) {
+                throw new IllegalArgumentException("Ya existe un movimiento de caja con el ID " + movement.getMovementId() + ".");
+            }
+            getCollection().insertOne(doc);
             invalidateCache();
         } else {
             delete(movement.getMovementId());

@@ -72,10 +72,15 @@ public class UserDAO implements IGenericDAO<User> {
     public void create(User user) {
         user.setPassword(PasswordEncryptor.encrypt(user.getPassword()));
         if (connection.isConnected()) {
-            getCollection().replaceOne(
-                    Filters.eq("userId", user.getUserId()),
-                    toDocument(user),
-                    new ReplaceOptions().upsert(true));
+            Document doc = toDocument(user);
+            if (getCollection().find(Filters.eq("userId", user.getUserId())).first() == null) {
+                getCollection().insertOne(doc);
+            } else {
+                getCollection().replaceOne(
+                        Filters.eq("userId", user.getUserId()),
+                        doc,
+                        new ReplaceOptions().upsert(true));
+            }
             invalidateCache();
         } else {
             memory.add(user);
