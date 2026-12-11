@@ -6,6 +6,8 @@ import com.runtimedynamic.flowdesk.controller.CategoryController;
 import com.runtimedynamic.flowdesk.controller.CustomerController;
 import com.runtimedynamic.flowdesk.controller.MovementController;
 import com.runtimedynamic.flowdesk.controller.OrderController;
+import com.runtimedynamic.flowdesk.controller.ReportController;
+import com.runtimedynamic.flowdesk.controller.ReportController.PeriodFinancialSummary;
 import com.runtimedynamic.flowdesk.dao.AuditLogDAO;
 import com.runtimedynamic.flowdesk.dao.CashRegisterDAO;
 import com.runtimedynamic.flowdesk.dao.IGenericDAO;
@@ -553,6 +555,76 @@ public class FlowdeskMvcTest {
         AuditLog log = auditDao.record("admin", "ADMIN", "CREATE", "ORDERS", "Orden WO-700 creada");
         assertEquals(1, auditDao.findByModule("ORDERS").size());
         assertTrue(auditDao.delete(log.getLogId()));
+    }
+
+    @Test
+    void reportControllerCalculatesTotalsBySelectedPeriod() {
+        OrderDAO orderDao = new OrderDAO(true);
+        MovementDAO movementDao = new MovementDAO(true);
+        MovementController movementController = new MovementController(movementDao);
+        OrderController orderController = new OrderController(orderDao, movementController);
+        ReportController reportController = new ReportController(orderController, movementController);
+
+        movementController.create("CM-001", "Ingreso", "200.00", "Efectivo", "Base inicial", "2026-12-01");
+        orderController.create("WO-001", "Cliente Hoy", "Tarjetas", "2", "15.00", "10.00", "En proceso", "2026-12-10");
+        orderController.create("WO-002", "Cliente Semana", "Volantes", "1", "50.00", "0.00", "Entregado", "2026-12-08");
+        orderController.create("WO-003", "Cliente Año", "Lonas", "1", "100.00", "40.00", "Aprobado", "2026-05-15");
+        orderController.create("WO-004", "Cliente Anterior", "Folletos", "1", "80.00", "80.00", "Pendiente", "2025-11-20");
+        movementController.create("CM-099", "Egreso", "35.50", "Transferencia", "Compra papel", "2026-12-10");
+        movementController.create("CM-100", "Egreso", "25.00", "Efectivo", "Transporte mayo", "2026-05-15");
+
+        LocalDate ref = LocalDate.of(2026, 12, 10);
+
+        PeriodFinancialSummary daily = reportController.calculateForPeriod("Diario (Hoy)", ref);
+        assertEquals(30.00, daily.billed(), 0.001);
+        assertEquals(10.00, daily.pendingBalance(), 0.001);
+        assertEquals(20.00, daily.collected(), 0.001);
+        assertEquals(20.00, daily.income(), 0.001);
+        assertEquals(35.50, daily.expense(), 0.001);
+        assertEquals(-15.50, daily.balance(), 0.001);
+        assertTrue(daily.formatSummaryLine().contains("Facturado: $30.00"));
+        assertTrue(daily.formatSummaryLine().contains("Por cobrar: $10.00"));
+        assertTrue(daily.formatSummaryLine().contains("Balance: $-15.50"));
+
+        PeriodFinancialSummary weekly = reportController.calculateForPeriod("Semanal", ref);
+        assertEquals(80.00, weekly.billed(), 0.001);
+        assertEquals(10.00, weekly.pendingBalance(), 0.001);
+        assertEquals(70.00, weekly.income(), 0.001);
+        assertEquals(35.50, weekly.expense(), 0.001);
+        assertEquals(34.50, weekly.balance(), 0.001);
+
+        PeriodFinancialSummary monthly = reportController.calculateForPeriod("Mensual", ref);
+        assertEquals(80.00, monthly.billed(), 0.001);
+        assertEquals(10.00, monthly.pendingBalance(), 0.001);
+        assertEquals(270.00, monthly.income(), 0.001);
+        assertEquals(35.50, monthly.expense(), 0.001);
+        assertEquals(234.50, monthly.balance(), 0.001);
+
+        PeriodFinancialSummary annual = reportController.calculateForPeriod("Anual", ref);
+        assertEquals(180.00, annual.billed(), 0.001);
+        assertEquals(50.00, annual.pendingBalance(), 0.001);
+        assertEquals(330.00, annual.income(), 0.001);
+        assertEquals(60.50, annual.expense(), 0.001);
+        assertEquals(269.50, annual.balance(), 0.001);
+        assertEquals(2, annual.pendingOrders().size());
+
+        PeriodFinancialSummary all = reportController.calculateForPeriod("Todos", ref);
+        assertEquals(260.00, all.billed(), 0.001);
+        assertEquals(130.00, all.pendingBalance(), 0.001);
+        assertEquals(330.00, all.income(), 0.001);
+        assertEquals(60.50, all.expense(), 0.001);
+        assertEquals(269.50, all.balance(), 0.001);
+        assertTrue(all.isHistorical());
+
+        PeriodFinancialSummary custom = reportController.calculateForPeriod("Rango de fechas", "2026-05-01", "2026-05-31", ref);
+        assertEquals(100.00, custom.billed(), 0.001);
+        assertEquals(40.00, custom.pendingBalance(), 0.001);
+        assertEquals(60.00, custom.income(), 0.001);
+        assertEquals(25.00, custom.expense(), 0.001);
+        assertEquals(35.00, custom.balance(), 0.001);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> reportController.calculateForPeriod("Rango de fechas", "2026-12-10", "2026-12-01", ref));
     }
 
     private static class InMemoryDAO<T> implements IGenericDAO<T> {

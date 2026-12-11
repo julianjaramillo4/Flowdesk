@@ -3,6 +3,8 @@ package com.runtimedynamic.flowdesk.view;
 import com.runtimedynamic.flowdesk.controller.AuthController;
 import com.runtimedynamic.flowdesk.controller.MovementController;
 import com.runtimedynamic.flowdesk.controller.OrderController;
+import com.runtimedynamic.flowdesk.controller.ReportController;
+import com.runtimedynamic.flowdesk.controller.ReportController.PeriodFinancialSummary;
 import com.runtimedynamic.flowdesk.model.CashMovement;
 import com.runtimedynamic.flowdesk.model.User;
 import com.runtimedynamic.flowdesk.model.WorkOrder;
@@ -34,6 +36,7 @@ public class FrmGenerateReport extends javax.swing.JFrame {
 
     private final OrderController orderController = new OrderController();
     private final MovementController movementController = new MovementController();
+    private final ReportController reportController = new ReportController(orderController, movementController);
     private boolean updatingRange = false;
 
     public FrmGenerateReport() {
@@ -524,17 +527,16 @@ public class FrmGenerateReport extends javax.swing.JFrame {
             LocalDate end = range[1];
             String reportType = String.valueOf(cmbReportType.getSelectedItem());
             String freqLabel = String.valueOf(cmbFrequency.getSelectedItem());
-            String rangeText = freqLabel + " (" + start + " a " + end + ")";
+            PeriodFinancialSummary summary = reportController.calculateForDateRange(freqLabel, start, end);
+            String rangeText = summary.formatRangeLabel();
+            lblSummary.setToolTipText(summary.formatSummaryLine());
 
             if (TYPE_ORDERS.equals(reportType)) {
-                List<WorkOrder> orders = orderController.findByDateRange(start, end);
-                double billed = orderController.getTotalBilled(orders);
-                double pending = orderController.getTotalPendingBalance(orders);
-                double collected = MoneyUtils.subtract(billed, pending);
+                List<WorkOrder> orders = summary.orders();
                 lblSummary.setText(String.format(
                         Locale.US,
                         "%s  |  Órdenes: %d  |  Facturado: $%.2f  |  Cobrado: $%.2f  |  Por cobrar: $%.2f",
-                        rangeText, orders.size(), billed, collected, pending));
+                        rangeText, orders.size(), summary.billed(), summary.collected(), summary.pendingBalance()));
                 DefaultTableModel model = readOnlyModel(new Object[]{"ID Orden", "Cliente", "Producto / Servicio", "Cant.", "Total", "Pagado", "Saldo", "Estado", "Fecha"});
                 for (WorkOrder o : orders) {
                     model.addRow(new Object[]{
@@ -551,14 +553,11 @@ public class FrmGenerateReport extends javax.swing.JFrame {
                 }
                 tblData.setModel(model);
             } else if (TYPE_CASH.equals(reportType)) {
-                List<CashMovement> movements = movementController.findByDateRange(start, end);
-                double income = movementController.getTotalIncome(movements);
-                double expense = movementController.getTotalExpense(movements);
-                double balance = movementController.getBalance(movements);
+                List<CashMovement> movements = summary.movements();
                 lblSummary.setText(String.format(
                         Locale.US,
                         "%s  |  Movimientos: %d  |  Ingresos: $%.2f  |  Egresos: $%.2f  |  Balance Neto: $%.2f",
-                        rangeText, movements.size(), income, expense, balance));
+                        rangeText, movements.size(), summary.income(), summary.expense(), summary.balance()));
                 DefaultTableModel model = readOnlyModel(new Object[]{"ID Mov.", "Tipo", "Monto", "Método de Pago", "Concepto", "Ref. Orden", "Fecha"});
                 for (CashMovement m : movements) {
                     model.addRow(new Object[]{
@@ -573,17 +572,9 @@ public class FrmGenerateReport extends javax.swing.JFrame {
                 }
                 tblData.setModel(model);
             } else {
-                List<WorkOrder> orders = orderController.findByDateRange(start, end);
-                List<CashMovement> movements = movementController.findByDateRange(start, end);
-                double billed = orderController.getTotalBilled(orders);
-                double pending = orderController.getTotalPendingBalance(orders);
-                double income = movementController.getTotalIncome(movements);
-                double expense = movementController.getTotalExpense(movements);
-                double balance = movementController.getBalance(movements);
-                lblSummary.setText(String.format(
-                        Locale.US,
-                        "%s  |  Órdenes: %d ($%.2f)  |  Por cobrar: $%.2f  |  Ingresos: $%.2f  |  Egresos: $%.2f  |  Balance: $%.2f",
-                        rangeText, orders.size(), billed, pending, income, expense, balance));
+                List<WorkOrder> orders = summary.orders();
+                List<CashMovement> movements = summary.movements();
+                lblSummary.setText(summary.formatSummaryLine());
                 DefaultTableModel model = readOnlyModel(new Object[]{"Módulo", "ID", "Fecha", "Cliente / Concepto", "Detalle / Método", "Estado / Tipo", "Monto / Saldo"});
                 for (WorkOrder o : orders) {
                     model.addRow(new Object[]{

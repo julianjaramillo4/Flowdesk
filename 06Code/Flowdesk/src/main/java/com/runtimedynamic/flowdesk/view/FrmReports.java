@@ -5,6 +5,8 @@ import com.runtimedynamic.flowdesk.controller.CatalogController;
 import com.runtimedynamic.flowdesk.controller.CustomerController;
 import com.runtimedynamic.flowdesk.controller.MovementController;
 import com.runtimedynamic.flowdesk.controller.OrderController;
+import com.runtimedynamic.flowdesk.controller.ReportController;
+import com.runtimedynamic.flowdesk.controller.ReportController.PeriodFinancialSummary;
 import com.runtimedynamic.flowdesk.dao.MongoConnection;
 import com.runtimedynamic.flowdesk.model.CashMovement;
 import com.runtimedynamic.flowdesk.model.CatalogItem;
@@ -12,7 +14,6 @@ import com.runtimedynamic.flowdesk.model.Customer;
 import com.runtimedynamic.flowdesk.model.User;
 import com.runtimedynamic.flowdesk.model.WorkOrder;
 import com.runtimedynamic.flowdesk.utils.DisplayLabels;
-import com.runtimedynamic.flowdesk.utils.MoneyUtils;
 import com.runtimedynamic.flowdesk.utils.NavigationManager;
 import com.runtimedynamic.flowdesk.utils.PdfReportGenerator;
 import com.runtimedynamic.flowdesk.utils.TableStyle;
@@ -26,7 +27,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -54,6 +54,7 @@ public class FrmReports extends javax.swing.JFrame {
     private final CustomerController customerController = new CustomerController();
     private final OrderController orderController = new OrderController();
     private final MovementController movementController = new MovementController();
+    private final ReportController reportController = new ReportController(orderController, movementController);
     private final CatalogController catalogController = new CatalogController();
     private boolean initializing = true;
 
@@ -552,29 +553,15 @@ public class FrmReports extends javax.swing.JFrame {
 
     private void loadReport() {
         String period = String.valueOf(cmbPeriod.getSelectedItem());
-        List<WorkOrder> orders;
-        List<CashMovement> movements;
-        String rangeLabel;
-        if ("Todos".equals(period)) {
-            orders = orderController.findAll();
-            movements = movementController.findAll();
-            rangeLabel = "Período: Histórico";
-        } else {
-            LocalDate[] range = MoneyUtils.resolvePeriodRange(period, LocalDate.now());
-            orders = orderController.findByDateRange(range[0], range[1]);
-            movements = movementController.findByDateRange(range[0], range[1]);
-            rangeLabel = period + " (" + range[0] + " a " + range[1] + ")";
-        }
+        PeriodFinancialSummary summary = reportController.calculateForPeriod(period);
+        List<WorkOrder> orders = summary.orders();
+        List<CashMovement> movements = summary.movements();
 
-        lblSummary.setText(String.format(
+        lblSummary.setText(summary.formatSummaryLine());
+        lblSummary.setToolTipText(String.format(
                 Locale.US,
-                "%s  |  Facturado: $%.2f  |  Por cobrar: $%.2f  |  Ingresos: $%.2f  |  Egresos: $%.2f  |  Balance: $%.2f",
-                rangeLabel,
-                orderController.getTotalBilled(orders),
-                orderController.getTotalPendingBalance(orders),
-                movementController.getTotalIncome(movements),
-                movementController.getTotalExpense(movements),
-                movementController.getBalance(movements)));
+                "Órdenes: %d (Cobrado: $%.2f · Por cobrar: $%.2f) · Movimientos de caja: %d",
+                orders.size(), summary.collected(), summary.pendingBalance(), movements.size()));
 
         String selectedType = String.valueOf(cmbReportType.getSelectedItem());
         if (NAME_ORDERS.equals(selectedType)) {
@@ -590,18 +577,16 @@ public class FrmReports extends javax.swing.JFrame {
             tblData.setModel(model);
         } else if (NAME_RECEIVABLES.equals(selectedType)) {
             DefaultTableModel model = readOnlyModel(new Object[]{"ID Orden", "Cliente", "Estado", "Total", "Pagado", "Saldo Pendiente", "Fecha"});
-            for (WorkOrder order : orders) {
-                if (order.getBalance() > 0.009) {
-                    model.addRow(new Object[]{
-                        order.getOrderId(),
-                        order.getCustomerName(),
-                        DisplayLabels.orderStatusToSpanish(order.getStatus()),
-                        String.format(Locale.US, "$%.2f", order.getTotal()),
-                        String.format(Locale.US, "$%.2f", order.getPaidAmount()),
-                        String.format(Locale.US, "$%.2f", order.getBalance()),
-                        order.getDate()
-                    });
-                }
+            for (WorkOrder order : summary.pendingOrders()) {
+                model.addRow(new Object[]{
+                    order.getOrderId(),
+                    order.getCustomerName(),
+                    DisplayLabels.orderStatusToSpanish(order.getStatus()),
+                    String.format(Locale.US, "$%.2f", order.getTotal()),
+                    String.format(Locale.US, "$%.2f", order.getPaidAmount()),
+                    String.format(Locale.US, "$%.2f", order.getBalance()),
+                    order.getDate()
+                });
             }
             tblData.setModel(model);
         } else if (NAME_CASH.equals(selectedType)) {
@@ -792,22 +777,11 @@ public class FrmReports extends javax.swing.JFrame {
 
     private void exportPdf() {
         String period = String.valueOf(cmbPeriod.getSelectedItem());
-        List<WorkOrder> orders;
-        List<CashMovement> movements;
-        String startStr = null;
-        String endStr = null;
-        if ("Todos".equals(period)) {
-            orders = orderController.findAll();
-            movements = movementController.findAll();
-        } else {
-            LocalDate[] range = MoneyUtils.resolvePeriodRange(period, LocalDate.now());
-            orders = orderController.findByDateRange(range[0], range[1]);
-            movements = movementController.findByDateRange(range[0], range[1]);
-            startStr = range[0].toString();
-            endStr = range[1].toString();
-        }
-        String finalStart = startStr;
-        String finalEnd = endStr;
+        PeriodFinancialSummary summary = reportController.calculateForPeriod(period);
+        List<WorkOrder> orders = summary.orders();
+        List<CashMovement> movements = summary.movements();
+        String finalStart = summary.startDate() == null ? null : summary.startDate().toString();
+        String finalEnd = summary.endDate() == null ? null : summary.endDate().toString();
         String userDisplay = PdfReportGenerator.currentUserDisplay();
         String title = String.valueOf(cmbReportType.getSelectedItem());
         String subtitle = "Período: " + period + (finalStart != null ? " (" + finalStart + " a " + finalEnd + ")" : "") + " · Generado por: " + userDisplay;
@@ -816,7 +790,7 @@ public class FrmReports extends javax.swing.JFrame {
                 subtitle,
                 tblData,
                 List.of(
-                        new String[]{"Resumen", lblSummary.getText()},
+                        new String[]{"Resumen", summary.formatSummaryLine()},
                         new String[]{"Registros", String.valueOf(tblData.getRowCount())}));
 
         FrmReportPreview.showPreview(
@@ -833,8 +807,8 @@ public class FrmReports extends javax.swing.JFrame {
                     } else {
                         List<String[]> summaryRows = new ArrayList<>();
                         if (NAME_RECEIVABLES.equals(title)) {
-                            summaryRows.add(new String[]{"CUENTAS PENDIENTES", String.valueOf(tblData.getRowCount())});
-                            summaryRows.add(new String[]{"SALDO POR COBRAR", String.format(Locale.US, "$%.2f", orderController.getTotalPendingBalance(orders))});
+                            summaryRows.add(new String[]{"CUENTAS PENDIENTES", String.valueOf(summary.pendingOrders().size())});
+                            summaryRows.add(new String[]{"SALDO POR COBRAR", String.format(Locale.US, "$%.2f", summary.pendingBalance())});
                         } else {
                             summaryRows.add(new String[]{"TOTAL REGISTROS", String.valueOf(tblData.getRowCount())});
                         }
