@@ -110,7 +110,9 @@ public class CategoryDAO implements IGenericDAO<Category> {
     @Override
     public void update(Category category) {
         if (connection.isConnected()) {
-            getCollection().replaceOne(Filters.eq("categoryId", category.getCategoryId()), toDocument(category));
+            getCollection().updateOne(
+                    Filters.eq("categoryId", category.getCategoryId()),
+                    new Document("$set", toDocument(category)));
             invalidateCache();
         } else {
             delete(category.getCategoryId());

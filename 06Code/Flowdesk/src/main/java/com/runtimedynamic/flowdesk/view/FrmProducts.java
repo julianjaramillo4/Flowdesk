@@ -5,6 +5,7 @@ import com.runtimedynamic.flowdesk.model.User;
 import java.awt.Dimension;
 import com.runtimedynamic.flowdesk.controller.CatalogController;
 import com.runtimedynamic.flowdesk.controller.CategoryController;
+import com.runtimedynamic.flowdesk.dao.MongoConnection;
 import com.runtimedynamic.flowdesk.model.CatalogItem;
 import com.runtimedynamic.flowdesk.model.Category;
 import com.runtimedynamic.flowdesk.utils.DisplayLabels;
@@ -28,6 +29,7 @@ public class FrmProducts extends javax.swing.JFrame {
         UiHelper.enableEscapeToClose(this);
         UiHelper.maximizeModuleWindow(this);
         TableStyle.apply(tblData);
+        UiHelper.bindTableDeleteKey(tblData, btnDelete);
         UiHelper.styleActionButtons(btnSave, btnUpdate, btnDelete, btnClear, btnClose, btnSearch, btnShowAll, btnExportPdf);
         btnExportPdf.setToolTipText("Abrir vista previa del catálogo antes de descargar PDF");
         btnClose.setToolTipText("Cerrar ventana (Esc)");
@@ -443,7 +445,7 @@ public class FrmProducts extends javax.swing.JFrame {
             clearForm();
             loadTable();
             UiHelper.showSuccess(lblStatus, "Producto o servicio guardado correctamente.");
-        } catch (IllegalArgumentException ex) {
+        } catch (RuntimeException ex) {
             UiHelper.showError(this, lblStatus, ex.getMessage());
         }
     }//GEN-LAST:event_btnSaveActionPerformed
@@ -460,7 +462,7 @@ public class FrmProducts extends javax.swing.JFrame {
             clearForm();
             loadTable();
             UiHelper.showSuccess(lblStatus, "Producto o servicio actualizado correctamente.");
-        } catch (IllegalArgumentException ex) {
+        } catch (RuntimeException ex) {
             UiHelper.showError(this, lblStatus, ex.getMessage());
         }
     }//GEN-LAST:event_btnUpdateActionPerformed
@@ -474,7 +476,7 @@ public class FrmProducts extends javax.swing.JFrame {
             clearForm();
             loadTable();
             UiHelper.showSuccess(lblStatus, "Ítem eliminado correctamente.");
-        } catch (IllegalArgumentException ex) {
+        } catch (RuntimeException ex) {
             UiHelper.showError(this, lblStatus, ex.getMessage());
         }
     }//GEN-LAST:event_btnDeleteActionPerformed
@@ -500,6 +502,7 @@ public class FrmProducts extends javax.swing.JFrame {
 
     private void btnShowAllActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnShowAllActionPerformed
         UiHelper.clearField(txtSearch);
+        MongoConnection.invalidateAllCaches();
         loadTable();
         UiHelper.showInfoStatus(lblStatus, "Mostrando todo el catálogo.");
     }//GEN-LAST:event_btnShowAllActionPerformed
@@ -576,7 +579,8 @@ public class FrmProducts extends javax.swing.JFrame {
     }
 
     private void loadTable() {
-        fillTable(controller.findAll());
+        String query = UiHelper.getFieldValue(txtSearch);
+        fillTable(query.isEmpty() ? controller.findAll() : controller.search(query));
     }
 
     private void fillTable(List<CatalogItem> list) {
@@ -595,6 +599,8 @@ public class FrmProducts extends javax.swing.JFrame {
             });
         }
         tblData.setModel(model);
+        tblData.revalidate();
+        tblData.repaint();
     }
 
     //GEN-BEGIN:variables

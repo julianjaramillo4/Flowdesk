@@ -82,7 +82,9 @@ public class CustomerDAO implements IGenericDAO<Customer> {
     @Override
     public void update(Customer customer) {
         if (connection.isConnected()) {
-            getCollection().replaceOne(Filters.eq("customerId", customer.getCustomerId()), toDocument(customer));
+            getCollection().updateOne(
+                    Filters.eq("customerId", customer.getCustomerId()),
+                    new Document("$set", toDocument(customer)));
             invalidateCache();
         } else {
             delete(customer.getCustomerId());

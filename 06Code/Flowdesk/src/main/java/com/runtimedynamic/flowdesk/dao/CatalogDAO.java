@@ -130,8 +130,20 @@ public class CatalogDAO implements IGenericDAO<CatalogItem> {
 
     @Override
     public void update(CatalogItem item) {
-        delete(item.getId());
-        create(item);
+        if (connection.isConnected()) {
+            MongoCollection<Document> targetCollection = getCollectionForType(item.getItemType());
+            long matched = targetCollection.updateOne(
+                    Filters.eq("id", item.getId()),
+                    new Document("$set", toDocument(item))).getMatchedCount();
+            if (matched == 0) {
+                delete(item.getId());
+                targetCollection.insertOne(toDocument(item));
+            }
+            invalidateCache();
+        } else {
+            delete(item.getId());
+            memory.add(item);
+        }
     }
 
     @Override

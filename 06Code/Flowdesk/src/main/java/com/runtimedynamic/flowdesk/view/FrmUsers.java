@@ -4,6 +4,7 @@ import com.runtimedynamic.flowdesk.controller.AuthController;
 import com.runtimedynamic.flowdesk.model.User;
 import java.awt.Dimension;
 import com.runtimedynamic.flowdesk.controller.UserController;
+import com.runtimedynamic.flowdesk.dao.MongoConnection;
 import com.runtimedynamic.flowdesk.utils.NavigationManager;
 import com.runtimedynamic.flowdesk.utils.TableStyle;
 import com.runtimedynamic.flowdesk.utils.UiHelper;
@@ -21,6 +22,7 @@ public class FrmUsers extends javax.swing.JFrame {
         UiHelper.enableEscapeToClose(this);
         UiHelper.maximizeModuleWindow(this);
         TableStyle.apply(tblData);
+        UiHelper.bindTableDeleteKey(tblData, btnDelete);
         UiHelper.styleActionButtons(btnSave, btnUpdate, btnDelete, btnClear, btnClose, btnSearch, btnShowAll);
         UiHelper.setPlaceholder(txtSearch, "Escriba para buscar...", "Buscar registros en la tabla");
         User current = AuthController.getCurrentUser();
@@ -395,7 +397,7 @@ public class FrmUsers extends javax.swing.JFrame {
             clearForm();
             loadTable();
             UiHelper.showSuccess(lblStatus, "Usuario creado correctamente con contraseña encriptada.");
-        } catch (IllegalArgumentException ex) {
+        } catch (RuntimeException ex) {
             UiHelper.showError(this, lblStatus, ex.getMessage());
         }
     }//GEN-LAST:event_btnSaveActionPerformed
@@ -406,7 +408,7 @@ public class FrmUsers extends javax.swing.JFrame {
             clearForm();
             loadTable();
             UiHelper.showSuccess(lblStatus, "Usuario actualizado correctamente.");
-        } catch (IllegalArgumentException ex) {
+        } catch (RuntimeException ex) {
             UiHelper.showError(this, lblStatus, ex.getMessage());
         }
     }//GEN-LAST:event_btnUpdateActionPerformed
@@ -420,7 +422,7 @@ public class FrmUsers extends javax.swing.JFrame {
             clearForm();
             loadTable();
             UiHelper.showSuccess(lblStatus, "Usuario eliminado correctamente.");
-        } catch (IllegalArgumentException ex) {
+        } catch (RuntimeException ex) {
             UiHelper.showError(this, lblStatus, ex.getMessage());
         }
     }//GEN-LAST:event_btnDeleteActionPerformed
@@ -446,6 +448,7 @@ public class FrmUsers extends javax.swing.JFrame {
 
     private void btnShowAllActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnShowAllActionPerformed
         UiHelper.clearField(txtSearch);
+        MongoConnection.invalidateAllCaches();
         loadTable();
     }//GEN-LAST:event_btnShowAllActionPerformed
 
@@ -484,7 +487,8 @@ public class FrmUsers extends javax.swing.JFrame {
     }
 
     private void loadTable() {
-        fillTable(controller.findAll());
+        String query = UiHelper.getFieldValue(txtSearch);
+        fillTable(query.isEmpty() ? controller.findAll() : controller.search(query));
     }
 
     private void fillTable(List<User> list) {
@@ -498,6 +502,8 @@ public class FrmUsers extends javax.swing.JFrame {
             model.addRow(new Object[]{user.getUserId(), user.getUsername(), AuthController.toRoleLabel(user.getRole()), "Encriptada"});
         }
         tblData.setModel(model);
+        tblData.revalidate();
+        tblData.repaint();
     }
 
     //GEN-BEGIN:variables

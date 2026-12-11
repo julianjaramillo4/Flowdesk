@@ -907,6 +907,22 @@ public class UiHelper {
                 "Sí, eliminar");
     }
 
+    public static void bindTableDeleteKey(JTable table, JButton deleteButton) {
+        if (table == null || deleteButton == null) {
+            return;
+        }
+        table.getInputMap(JComponent.WHEN_FOCUSED)
+                .put(KeyStroke.getKeyStroke(KeyEvent.VK_DELETE, 0), "flowdesk.table.delete");
+        table.getActionMap().put("flowdesk.table.delete", new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                if (deleteButton.isEnabled()) {
+                    deleteButton.doClick();
+                }
+            }
+        });
+    }
+
     public static Icon createHamburgerIcon(Color color) {
         return new Icon() {
             @Override

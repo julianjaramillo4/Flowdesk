@@ -4,6 +4,7 @@ import com.runtimedynamic.flowdesk.controller.AuthController;
 import com.runtimedynamic.flowdesk.model.User;
 import java.awt.Dimension;
 import com.runtimedynamic.flowdesk.controller.CustomerController;
+import com.runtimedynamic.flowdesk.dao.MongoConnection;
 import com.runtimedynamic.flowdesk.model.Customer;
 import com.runtimedynamic.flowdesk.utils.NavigationManager;
 import com.runtimedynamic.flowdesk.utils.PdfReportGenerator;
@@ -23,6 +24,7 @@ public class FrmCustomers extends javax.swing.JFrame {
         UiHelper.enableEscapeToClose(this);
         UiHelper.maximizeModuleWindow(this);
         TableStyle.apply(tblData);
+        UiHelper.bindTableDeleteKey(tblData, btnDelete);
         UiHelper.styleActionButtons(btnCalendarBirthDate, btnSave, btnUpdate, btnDelete, btnClear, btnFinalConsumer, btnClose, btnSearch, btnShowAll, btnExportPdf);
         btnExportPdf.setToolTipText("Abrir vista previa del directorio de clientes antes de descargar PDF");
         btnClose.setToolTipText("Cerrar ventana (Esc)");
@@ -464,7 +466,7 @@ public class FrmCustomers extends javax.swing.JFrame {
             clearForm();
             loadTable();
             UiHelper.showSuccess(lblStatus, "Cliente agregado correctamente.");
-        } catch (IllegalArgumentException ex) {
+        } catch (RuntimeException ex) {
             UiHelper.showError(this, lblStatus, ex.getMessage());
         }
     }//GEN-LAST:event_btnSaveActionPerformed
@@ -481,7 +483,7 @@ public class FrmCustomers extends javax.swing.JFrame {
             clearForm();
             loadTable();
             UiHelper.showSuccess(lblStatus, "Cliente actualizado correctamente.");
-        } catch (IllegalArgumentException ex) {
+        } catch (RuntimeException ex) {
             UiHelper.showError(this, lblStatus, ex.getMessage());
         }
     }//GEN-LAST:event_btnUpdateActionPerformed
@@ -495,7 +497,7 @@ public class FrmCustomers extends javax.swing.JFrame {
             clearForm();
             loadTable();
             UiHelper.showSuccess(lblStatus, "Cliente eliminado correctamente.");
-        } catch (IllegalArgumentException ex) {
+        } catch (RuntimeException ex) {
             UiHelper.showError(this, lblStatus, ex.getMessage());
         }
     }//GEN-LAST:event_btnDeleteActionPerformed
@@ -527,6 +529,7 @@ public class FrmCustomers extends javax.swing.JFrame {
 
     private void btnShowAllActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnShowAllActionPerformed
         UiHelper.clearField(txtSearch);
+        MongoConnection.invalidateAllCaches();
         loadTable();
         UiHelper.showInfoStatus(lblStatus, "Mostrando todos los clientes registrados.");
     }//GEN-LAST:event_btnShowAllActionPerformed
@@ -604,7 +607,8 @@ public class FrmCustomers extends javax.swing.JFrame {
     }
 
     private void loadTable() {
-        fillTable(controller.findAll());
+        String query = UiHelper.getFieldValue(txtSearch);
+        fillTable(query.isEmpty() ? controller.findAll() : controller.search(query));
     }
 
     private void fillTable(List<Customer> list) {
@@ -618,6 +622,8 @@ public class FrmCustomers extends javax.swing.JFrame {
             model.addRow(new Object[]{customer.getCustomerId(), customer.getName(), customer.getPhone(), customer.getIdNumber(), customer.getAddress(), customer.getBirthDate()});
         }
         tblData.setModel(model);
+        tblData.revalidate();
+        tblData.repaint();
     }
 
     //GEN-BEGIN:variables

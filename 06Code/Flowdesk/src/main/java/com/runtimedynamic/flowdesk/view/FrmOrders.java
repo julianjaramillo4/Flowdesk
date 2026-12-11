@@ -102,6 +102,7 @@ public class FrmOrders extends javax.swing.JFrame {
         UiHelper.maximizeModuleWindow(this);
         TableStyle.apply(tblData);
         TableStyle.apply(tblDetails);
+        UiHelper.bindTableDeleteKey(tblData, btnDelete);
         UiHelper.styleActionButtons(btnCalendarOrderDate, btnBrowseCustomers, btnBrowseCatalog, btnAddDetail, btnUpdateDetail, btnRemoveDetail, btnSave, btnUpdate, btnDelete, btnClear, btnFinalConsumer, btnClose, btnSearch, btnShowAll, btnVoucher, btnExportPdf);
         btnVoucher.setToolTipText("Vista previa y PDF individual de la orden seleccionada");
         btnExportPdf.setToolTipText("Vista previa y PDF del listado actual de órdenes");
@@ -1844,7 +1845,8 @@ public class FrmOrders extends javax.swing.JFrame {
     }
 
     private void loadTable() {
-        fillTable(controller.findAll());
+        String query = UiHelper.getFieldValue(txtSearch);
+        fillTable(query.isEmpty() ? controller.findAll() : controller.search(query));
     }
 
     private void fillTable(List<WorkOrder> list) {
@@ -1865,6 +1867,8 @@ public class FrmOrders extends javax.swing.JFrame {
             });
         }
         tblData.setModel(model);
+        tblData.revalidate();
+        tblData.repaint();
     }
 
     //GEN-BEGIN:variables

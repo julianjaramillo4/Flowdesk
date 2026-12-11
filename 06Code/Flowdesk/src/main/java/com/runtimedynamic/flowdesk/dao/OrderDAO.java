@@ -103,7 +103,9 @@ public class OrderDAO implements IGenericDAO<WorkOrder> {
     @Override
     public void update(WorkOrder order) {
         if (useMongo()) {
-            getCollection().replaceOne(Filters.eq("orderId", order.getOrderId()), toDocument(order));
+            getCollection().updateOne(
+                    Filters.eq("orderId", order.getOrderId()),
+                    new Document("$set", toDocument(order)));
             new OrderDetailDAO().syncForOrder(order);
             new OrderPaymentDAO().syncForOrder(order);
             invalidateCache();

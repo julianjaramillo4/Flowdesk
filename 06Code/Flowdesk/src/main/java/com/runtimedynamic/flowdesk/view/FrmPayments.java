@@ -31,6 +31,7 @@ public class FrmPayments extends javax.swing.JFrame {
         UiHelper.enableEscapeToClose(this);
         UiHelper.maximizeModuleWindow(this);
         TableStyle.apply(tblData);
+        UiHelper.bindTableDeleteKey(tblData, btnDelete);
         UiHelper.styleActionButtons(btnCalendarMovementDate, btnSave, btnUpdate, btnDelete, btnClear, btnPayOrder, btnClose, btnSearch, btnShowAll, btnVoucher, btnExportPdf);
         btnVoucher.setToolTipText("Vista previa y PDF individual del movimiento de caja seleccionado");
         btnExportPdf.setToolTipText("Vista previa y PDF del listado actual de movimientos");
@@ -712,7 +713,8 @@ public class FrmPayments extends javax.swing.JFrame {
     }
 
     private void loadTable() {
-        fillTable(controller.findAll());
+        String query = UiHelper.getFieldValue(txtSearch);
+        fillTable(query.isEmpty() ? controller.findAll() : controller.search(query));
         UiHelper.showInfoStatus(lblStatus, String.format(Locale.US, "Saldo actual en caja: $%.2f", controller.getCashBalance()));
     }
 
@@ -734,6 +736,8 @@ public class FrmPayments extends javax.swing.JFrame {
             });
         }
         tblData.setModel(model);
+        tblData.revalidate();
+        tblData.repaint();
     }
 
     //GEN-BEGIN:variables

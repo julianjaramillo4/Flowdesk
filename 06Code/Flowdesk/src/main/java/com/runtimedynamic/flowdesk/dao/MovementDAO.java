@@ -88,7 +88,9 @@ public class MovementDAO implements IGenericDAO<CashMovement> {
     @Override
     public void update(CashMovement movement) {
         if (useMongo()) {
-            getCollection().replaceOne(Filters.eq("movementId", movement.getMovementId()), toDocument(movement));
+            getCollection().updateOne(
+                    Filters.eq("movementId", movement.getMovementId()),
+                    new Document("$set", toDocument(movement)));
             invalidateCache();
         } else {
             delete(movement.getMovementId());

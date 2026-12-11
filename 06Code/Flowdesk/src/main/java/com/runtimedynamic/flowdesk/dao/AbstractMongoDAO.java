@@ -3,6 +3,7 @@ package com.runtimedynamic.flowdesk.dao;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.model.Filters;
 import com.mongodb.client.model.ReplaceOptions;
+import com.mongodb.client.model.UpdateOptions;
 import java.util.ArrayList;
 import java.util.List;
 import org.bson.Document;
@@ -121,10 +122,10 @@ public abstract class AbstractMongoDAO<T> implements IGenericDAO<T> {
         }
         String id = extractId(entity);
         if (useMongo()) {
-            getCollection().replaceOne(
+            getCollection().updateOne(
                     Filters.eq(getKeyField(), id),
-                    toDocument(entity),
-                    new ReplaceOptions().upsert(true));
+                    new Document("$set", toDocument(entity)),
+                    new UpdateOptions().upsert(true));
             invalidateCache();
         } else {
             delete(id);

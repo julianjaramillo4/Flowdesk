@@ -150,7 +150,9 @@ public class UserDAO implements IGenericDAO<User> {
     public void update(User user) {
         user.setPassword(PasswordEncryptor.encrypt(user.getPassword()));
         if (connection.isConnected()) {
-            getCollection().replaceOne(Filters.eq("userId", user.getUserId()), toDocument(user));
+            getCollection().updateOne(
+                    Filters.eq("userId", user.getUserId()),
+                    new Document("$set", toDocument(user)));
             invalidateCache();
         } else {
             delete(user.getUserId());
