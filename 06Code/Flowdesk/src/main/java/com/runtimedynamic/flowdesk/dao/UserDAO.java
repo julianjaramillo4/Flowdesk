@@ -19,15 +19,28 @@ public class UserDAO implements IGenericDAO<User> {
     private static volatile long cacheTimestamp = 0L;
     private static volatile long cachedEpoch = -1L;
 
-    private final MongoConnection connection = MongoConnection.getInstance();
+    private final MongoConnection connection;
+    private final boolean memoryOnly;
     private final List<User> memory = new ArrayList<>();
 
     public UserDAO() {
-        ensureDefaultProfiles();
+        this(false);
+    }
+
+    public UserDAO(boolean memoryOnly) {
+        this.memoryOnly = memoryOnly;
+        this.connection = memoryOnly ? null : MongoConnection.getInstance();
+        if (!memoryOnly) {
+            ensureDefaultProfiles();
+        }
+    }
+
+    private boolean useMongo() {
+        return !memoryOnly && connection != null && connection.isConnected();
     }
 
     public final void ensureDefaultProfiles() {
-        if (!connection.isConnected()) {
+        if (!useMongo()) {
             if (memory.isEmpty()) {
                 memory.add(new User("U-ADMIN", "admin", PasswordEncryptor.encrypt("admin123"), "ADMIN"));
                 memory.add(new User("U-MANAGER", "gerente1", PasswordEncryptor.encrypt("gerente123"), "MANAGER"));
@@ -71,7 +84,7 @@ public class UserDAO implements IGenericDAO<User> {
     @Override
     public void create(User user) {
         user.setPassword(PasswordEncryptor.encrypt(user.getPassword()));
-        if (connection.isConnected()) {
+        if (useMongo()) {
             Document doc = toDocument(user);
             if (getCollection().find(Filters.eq("userId", user.getUserId())).first() == null) {
                 getCollection().insertOne(doc);
@@ -89,7 +102,7 @@ public class UserDAO implements IGenericDAO<User> {
 
     @Override
     public List<User> findAll() {
-        if (!connection.isConnected()) {
+        if (!useMongo()) {
             return new ArrayList<>(memory);
         }
         long now = System.currentTimeMillis();
@@ -149,7 +162,7 @@ public class UserDAO implements IGenericDAO<User> {
     @Override
     public void update(User user) {
         user.setPassword(PasswordEncryptor.encrypt(user.getPassword()));
-        if (connection.isConnected()) {
+        if (useMongo()) {
             getCollection().updateOne(
                     Filters.eq("userId", user.getUserId()),
                     new Document("$set", toDocument(user)));
@@ -162,7 +175,7 @@ public class UserDAO implements IGenericDAO<User> {
 
     @Override
     public boolean delete(String id) {
-        if (connection.isConnected()) {
+        if (useMongo()) {
             boolean removed = getCollection().deleteOne(Filters.eq("userId", id)).getDeletedCount() > 0;
             invalidateCache();
             return removed;

@@ -8,7 +8,15 @@ import java.util.List;
 
 public class UserController {
 
-    private final UserDAO dao = new UserDAO();
+    private final UserDAO dao;
+
+    public UserController() {
+        this(new UserDAO());
+    }
+
+    public UserController(UserDAO dao) {
+        this.dao = dao;
+    }
 
     public void create(String userId, String username, String password, String role) {
         String id = Validation.requireText(userId, "ID de usuario");
