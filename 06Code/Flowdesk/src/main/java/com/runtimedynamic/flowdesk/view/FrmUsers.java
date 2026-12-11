@@ -4,6 +4,7 @@ import com.runtimedynamic.flowdesk.controller.AuthController;
 import com.runtimedynamic.flowdesk.model.User;
 import java.awt.Dimension;
 import com.runtimedynamic.flowdesk.controller.UserController;
+import com.runtimedynamic.flowdesk.utils.NavigationManager;
 import com.runtimedynamic.flowdesk.utils.TableStyle;
 import com.runtimedynamic.flowdesk.utils.UiHelper;
 import java.util.List;
@@ -26,6 +27,7 @@ public class FrmUsers extends javax.swing.JFrame {
         if (current != null) {
             lblProfileInfo.setText("Perfil activo: " + AuthController.toRoleLabel(current.getRole()) + " · " + current.getUsername());
         }
+        NavigationManager.attachModuleNavigation(this, pnlHeader, lblTitle, lblProfileInfo, btnClose);
         UiHelper.makeReadOnlyId(txtUserId);
         UiHelper.setPlaceholder(txtUsername, "Ej: cajero2", "Nombre de acceso sin espacios");
         UiHelper.configurePasswordDots(pwdPassword);

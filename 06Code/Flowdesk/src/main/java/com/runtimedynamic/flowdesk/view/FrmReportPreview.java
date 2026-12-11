@@ -34,7 +34,7 @@ public class FrmReportPreview extends javax.swing.JDialog {
         UiHelper.styleActionButtons(btnDownloadPdf, btnPrint, btnClose);
         btnDownloadPdf.setToolTipText("Guardar este documento PDF directamente en su carpeta de Descargas");
         btnPrint.setToolTipText("Enviar este documento a la impresora");
-        btnClose.setToolTipText("Cerrar vista previa (Esc)");
+        btnClose.setToolTipText("Cerrar vista previa y volver (Esc)");
         if (titleText != null && !titleText.isBlank()) {
             lblTitle.setText(titleText);
         }

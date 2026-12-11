@@ -11,14 +11,15 @@ public class FrmLogin extends javax.swing.JFrame {
     public FrmLogin() {
         initComponents();
         UiHelper.setWindowIcon(this);
+        UiHelper.installExitConfirmation(this);
         UiHelper.setLogo(lblLogo, 200, 150);
         UiHelper.setPlaceholder(txtUser, "Ej: admin, cajero1, empleado1", "Ingrese su nombre de usuario");
         UiHelper.installPasswordToggle(pwdPassword);
         pwdPassword.setToolTipText("Ingrese su contraseña de acceso");
         UiHelper.styleActionButtons(btnLogin, btnCreateUser, btnCancel);
-        btnLogin.setToolTipText("Iniciar sesión detectando su perfil automáticamente");
+        btnLogin.setToolTipText("Iniciar sesión y continuar al sistema (Enter)");
         btnCreateUser.setToolTipText("Crear un nuevo usuario con autorización de Administrador");
-        btnCancel.setToolTipText("Salir del sistema");
+        btnCancel.setToolTipText("Salir del sistema (con confirmación)");
         getRootPane().setDefaultButton(btnLogin);
         UiHelper.attachChangeListener(this::updateLoginButtonState, txtUser);
         UiHelper.attachPasswordListener(this::updateLoginButtonState, pwdPassword);
@@ -337,7 +338,7 @@ public class FrmLogin extends javax.swing.JFrame {
     }//GEN-LAST:event_btnCreateUserActionPerformed
 
     private void btnCancelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelActionPerformed
-        System.exit(0);
+        UiHelper.confirmAndExit(this);
     }//GEN-LAST:event_btnCancelActionPerformed
 
     private void doLogin() {

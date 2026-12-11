@@ -11,6 +11,7 @@ import com.runtimedynamic.flowdesk.model.Customer;
 import com.runtimedynamic.flowdesk.model.User;
 import com.runtimedynamic.flowdesk.model.WorkOrder;
 import com.runtimedynamic.flowdesk.utils.DisplayLabels;
+import com.runtimedynamic.flowdesk.utils.NavigationManager;
 import com.runtimedynamic.flowdesk.utils.PdfReportGenerator;
 import com.runtimedynamic.flowdesk.utils.TableStyle;
 import com.runtimedynamic.flowdesk.utils.UiHelper;
@@ -42,6 +43,7 @@ import java.util.Locale;
 import java.util.Map;
 import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
+import javax.swing.BoxLayout;
 import javax.swing.Icon;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -66,6 +68,9 @@ public class FrmFlowdesk extends javax.swing.JFrame {
     private final UserController userController = new UserController();
     private volatile boolean refreshing = false;
     private JButton btnMenuLogout;
+    private JButton btnMenuExit;
+    private JButton btnNavBack;
+    private JButton btnNavForward;
     private JPanel pnlOrderActions;
     private JLabel lblSelectedOrder;
     private JButton btnOrderPayment;
@@ -88,6 +93,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
             @Override
             public void windowGainedFocus(WindowEvent e) {
                 setActiveNav(btnMenuHome);
+                refreshDashboardNavButtons();
                 refreshDashboardAsync();
             }
         });
@@ -1148,6 +1154,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
     }
 
     private void doLogout() {
+        NavigationManager.reset();
         AuthController.logout();
         new FrmLogin().setVisible(true);
         dispose();
@@ -1189,11 +1196,14 @@ public class FrmFlowdesk extends javax.swing.JFrame {
         if (btnOrderStatus != null) {
             btnOrderStatus.setVisible(canOrders);
         }
+        refreshDashboardNavButtons();
         updateSelectedOrderActions();
     }
 
     private void applyDashboardStyle() {
+        UiHelper.installExitConfirmation(this);
         installDashboardShortcuts();
+        NavigationManager.installHistoryShortcuts(this);
         TableStyle.apply(tblRecentOrders);
         tblRecentOrders.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         tblRecentOrders.setToolTipText("Seleccione una orden para añadir un pago o cambiar su estado; doble clic para ver comprobante");
@@ -1246,6 +1256,11 @@ public class FrmFlowdesk extends javax.swing.JFrame {
         btnMenuLogout.setToolTipText("Cerrar la sesión actual y volver al inicio de sesión");
         btnMenuLogout.addActionListener(e -> doLogout());
         pnlNavBar.add(btnMenuLogout);
+
+        btnMenuExit = NavigationManager.createHeaderNavButton("Salir", "logout", true);
+        btnMenuExit.setToolTipText("Salir completamente del sistema (con confirmación)");
+        btnMenuExit.addActionListener(e -> confirmAndExit());
+        pnlNavBar.add(btnMenuExit);
         pnlNavBar.revalidate();
 
         btnMenuHome.setToolTipText("Volver y actualizar el resumen general");
@@ -1303,6 +1318,69 @@ public class FrmFlowdesk extends javax.swing.JFrame {
         UiHelper.styleActionButtons(
                 btnRefresh, btnQuickQuoter, btnQuickOrder, btnOpenOrders, btnQuickCustomer,
                 btnQuickPayment, btnQuickReport);
+        installTopBarNavigation();
+    }
+
+    private void installTopBarNavigation() {
+        btnNavBack = new JButton("Atrás", UiHelper.createNavIcon("back", UiHelper.PRIMARY));
+        btnNavBack.setBackground(new Color(238, 242, 246));
+        btnNavBack.setForeground(UiHelper.PRIMARY);
+        btnNavBack.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        btnNavBack.setPreferredSize(new Dimension(92, 34));
+        btnNavBack.addActionListener(e -> NavigationManager.goBack(this));
+
+        btnNavForward = new JButton("Adelante", UiHelper.createNavIcon("forward", UiHelper.PRIMARY));
+        btnNavForward.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
+        btnNavForward.setBackground(new Color(238, 242, 246));
+        btnNavForward.setForeground(UiHelper.PRIMARY);
+        btnNavForward.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        btnNavForward.setPreferredSize(new Dimension(112, 34));
+        btnNavForward.addActionListener(e -> NavigationManager.goForward(this));
+
+        UiHelper.styleActionButtons(btnNavBack, btnNavForward);
+
+        btnRefresh.setPreferredSize(new Dimension(112, 34));
+        btnQuickQuoter.setPreferredSize(new Dimension(150, 34));
+        btnQuickOrder.setPreferredSize(new Dimension(136, 34));
+
+        pnlTopBar.removeAll();
+        pnlTopBar.setLayout(new BorderLayout(16, 0));
+        pnlTopBar.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(213, 223, 232)),
+                BorderFactory.createEmptyBorder(10, 20, 10, 20)));
+
+        JPanel pnlTitleGroup = new JPanel();
+        pnlTitleGroup.setOpaque(false);
+        pnlTitleGroup.setLayout(new BoxLayout(pnlTitleGroup, BoxLayout.Y_AXIS));
+        pnlTitleGroup.add(lblDashTitle);
+        pnlTitleGroup.add(lblDashSubtitle);
+
+        JPanel pnlTopActions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 2));
+        pnlTopActions.setOpaque(false);
+        pnlTopActions.add(btnNavBack);
+        pnlTopActions.add(btnNavForward);
+        pnlTopActions.add(btnRefresh);
+        pnlTopActions.add(btnQuickQuoter);
+        pnlTopActions.add(btnQuickOrder);
+
+        pnlTopBar.add(pnlTitleGroup, BorderLayout.CENTER);
+        pnlTopBar.add(pnlTopActions, BorderLayout.EAST);
+        pnlTopBar.revalidate();
+        pnlTopBar.repaint();
+        refreshDashboardNavButtons();
+    }
+
+    private void refreshDashboardNavButtons() {
+        if (btnNavBack == null || btnNavForward == null) {
+            return;
+        }
+        boolean canBack = NavigationManager.canGoBack(FrmFlowdesk.class);
+        btnNavBack.setEnabled(canBack);
+        btnNavBack.setToolTipText(NavigationManager.getBackTooltip(FrmFlowdesk.class));
+
+        boolean canForward = NavigationManager.canGoForward(FrmFlowdesk.class);
+        btnNavForward.setEnabled(canForward);
+        btnNavForward.setToolTipText(NavigationManager.getForwardTooltip(FrmFlowdesk.class));
     }
 
     private void previewSelectedOrder() {
@@ -1505,14 +1583,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
     }
 
     private void confirmAndExit() {
-        if (UiHelper.confirmAction(
-                this,
-                "Salir de FlowDesk",
-                "¿Está seguro de cerrar completamente la aplicación?",
-                "Salir")) {
-            dispose();
-            System.exit(0);
-        }
+        UiHelper.confirmAndExit(this);
     }
 
     private void showKeyboardShortcutsDialog() {
@@ -1533,6 +1604,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
                         + "Ctrl + G     · Generador de Reportes por Período\n"
                         + "Ctrl + U     · Gestión de Usuarios\n"
                         + "F1           · Manual de Usuario (PDF)\n"
+                        + "Alt + ← / →  · Atrás / Adelante entre pantallas\n"
                         + "Ctrl + Q     · Salir de FlowDesk");
     }
 

@@ -19,7 +19,8 @@ public class FrmRegisterUser extends javax.swing.JFrame {
         pwdAdminPassword.setToolTipText("Contraseña de una cuenta Administrador para autorizar el registro");
         UiHelper.styleActionButtons(btnRegister, btnCancel);
         btnRegister.setToolTipText("Crear el nuevo perfil con los datos ingresados");
-        btnCancel.setToolTipText("Cancelar y volver (Esc)");
+        btnCancel.setText("Volver");
+        btnCancel.setToolTipText("Volver a la pantalla anterior (Esc)");
         getRootPane().setDefaultButton(btnRegister);
         UiHelper.attachChangeListener(this::updateRegisterButtonState, txtNewUser);
         UiHelper.attachPasswordListener(this::updateRegisterButtonState, pwdNewPassword, pwdConfirmPassword, pwdAdminPassword);

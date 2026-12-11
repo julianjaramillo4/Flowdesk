@@ -5,6 +5,7 @@ import com.runtimedynamic.flowdesk.model.User;
 import java.awt.Dimension;
 import com.runtimedynamic.flowdesk.controller.CustomerController;
 import com.runtimedynamic.flowdesk.model.Customer;
+import com.runtimedynamic.flowdesk.utils.NavigationManager;
 import com.runtimedynamic.flowdesk.utils.PdfReportGenerator;
 import com.runtimedynamic.flowdesk.utils.TableStyle;
 import com.runtimedynamic.flowdesk.utils.UiHelper;
@@ -30,6 +31,7 @@ public class FrmCustomers extends javax.swing.JFrame {
         if (current != null) {
             lblProfileInfo.setText("Perfil activo: " + AuthController.toRoleLabel(current.getRole()) + " · " + current.getUsername());
         }
+        NavigationManager.attachModuleNavigation(this, pnlHeader, lblTitle, lblProfileInfo, btnClose);
         UiHelper.makeReadOnlyId(txtCustomerId);
         UiHelper.setPlaceholder(txtFullName, "Ej: María Fernanda Morales", "Nombre y apellido o razón social");
         UiHelper.setPlaceholder(txtPhone, "Ej: 0984281659", "Teléfono de 7 a 10 dígitos");

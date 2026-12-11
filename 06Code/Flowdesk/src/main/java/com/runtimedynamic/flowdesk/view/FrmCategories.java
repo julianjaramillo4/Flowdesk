@@ -5,6 +5,7 @@ import com.runtimedynamic.flowdesk.model.User;
 import java.awt.Dimension;
 import com.runtimedynamic.flowdesk.controller.CategoryController;
 import com.runtimedynamic.flowdesk.model.Category;
+import com.runtimedynamic.flowdesk.utils.NavigationManager;
 import com.runtimedynamic.flowdesk.utils.TableStyle;
 import com.runtimedynamic.flowdesk.utils.UiHelper;
 import java.util.List;
@@ -27,6 +28,7 @@ public class FrmCategories extends javax.swing.JFrame {
         if (current != null) {
             lblProfileInfo.setText("Perfil activo: " + AuthController.toRoleLabel(current.getRole()) + " · " + current.getUsername());
         }
+        NavigationManager.attachModuleNavigation(this, pnlHeader, lblTitle, lblProfileInfo, btnClose);
         UiHelper.makeReadOnlyId(txtCategoryId);
         UiHelper.setPlaceholder(txtName, "Ej: Papelería Empresarial", "Nombre de la categoría");
         UiHelper.setPlaceholder(txtDescription, "Ej: Tarjetas, hojas y sobres", "Descripción de la categoría");

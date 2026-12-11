@@ -8,6 +8,7 @@ import com.runtimedynamic.flowdesk.controller.CategoryController;
 import com.runtimedynamic.flowdesk.model.CatalogItem;
 import com.runtimedynamic.flowdesk.model.Category;
 import com.runtimedynamic.flowdesk.utils.DisplayLabels;
+import com.runtimedynamic.flowdesk.utils.NavigationManager;
 import com.runtimedynamic.flowdesk.utils.PdfReportGenerator;
 import com.runtimedynamic.flowdesk.utils.TableStyle;
 import com.runtimedynamic.flowdesk.utils.UiHelper;
@@ -35,6 +36,7 @@ public class FrmProducts extends javax.swing.JFrame {
         if (current != null) {
             lblProfileInfo.setText("Perfil activo: " + AuthController.toRoleLabel(current.getRole()) + " · " + current.getUsername());
         }
+        NavigationManager.attachModuleNavigation(this, pnlHeader, lblTitle, lblProfileInfo, btnClose);
         UiHelper.makeReadOnlyId(txtItemId);
         UiHelper.setPlaceholder(txtName, "Ej: Tarjetas de Presentación (100 u.)", "Nombre del producto o servicio");
         UiHelper.setPlaceholder(txtDescription, "Ej: Impresión full color en cartulina", "Descripción detallada");

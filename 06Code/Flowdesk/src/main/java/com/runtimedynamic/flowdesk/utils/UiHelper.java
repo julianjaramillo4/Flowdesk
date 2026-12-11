@@ -868,6 +868,36 @@ public class UiHelper {
         });
     }
 
+    public static boolean confirmAndExit(Component parent) {
+        if (confirmAction(
+                parent,
+                "Salir de FlowDesk",
+                "¿Está seguro de que desea salir completamente del sistema?",
+                "Salir del sistema")) {
+            for (Window window : Window.getWindows()) {
+                if (window != null && window.isDisplayable()) {
+                    window.dispose();
+                }
+            }
+            System.exit(0);
+            return true;
+        }
+        return false;
+    }
+
+    public static void installExitConfirmation(JFrame frame) {
+        if (frame == null) {
+            return;
+        }
+        frame.setDefaultCloseOperation(javax.swing.WindowConstants.DO_NOTHING_ON_CLOSE);
+        frame.addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosing(java.awt.event.WindowEvent e) {
+                confirmAndExit(frame);
+            }
+        });
+    }
+
     public static boolean confirmDelete(Component parent, String recordDescription) {
         return FrmAlertDialog.showConfirm(
                 parent,
@@ -980,6 +1010,10 @@ public class UiHelper {
                 boolean isDrop = Boolean.TRUE.equals(b.getClientProperty(NAV_DROPDOWN_KEY));
                 Graphics2D g2 = (Graphics2D) g.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                if (!b.isEnabled()) {
+                    super.paint(g, c);
+                    return;
+                }
                 if (isSel) {
                     g2.setColor(new Color(27, 163, 220, 215));
                     g2.fillRoundRect(0, 2, c.getWidth(), c.getHeight() - 4, 12, 12);
@@ -1016,9 +1050,11 @@ public class UiHelper {
     private static void applyTopNavColors(JButton button, String iconKind) {
         boolean isSel = Boolean.TRUE.equals(button.getClientProperty(NAV_SELECTED_KEY));
         boolean isDanger = Boolean.TRUE.equals(button.getClientProperty(NAV_DANGER_KEY));
-        Color fg = isDanger
-                ? new Color(255, 205, 205)
-                : (isSel ? Color.WHITE : new Color(224, 238, 248));
+        Color fg = !button.isEnabled()
+                ? new Color(148, 175, 198)
+                : (isDanger
+                        ? new Color(255, 205, 205)
+                        : (isSel ? Color.WHITE : new Color(224, 238, 248)));
         button.setForeground(fg);
         button.setFont(new Font("Segoe UI", isSel || isDanger ? Font.BOLD : Font.PLAIN, 12));
         button.setIcon(createNavIcon(iconKind, fg));
@@ -1047,6 +1083,10 @@ public class UiHelper {
                 Graphics2D g2 = (Graphics2D) g.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
                 int h = c.getHeight();
+                if (!b.isEnabled()) {
+                    super.paint(g, c);
+                    return;
+                }
                 if (isSel) {
                     g2.setColor(new Color(27, 163, 220, 195));
                     g2.fillRoundRect(0, 1, c.getWidth(), h - 2, h, h);
@@ -1139,6 +1179,16 @@ public class UiHelper {
                         g2.drawLine(x + 8, y + 9, x + 16, y + 9);
                         g2.drawLine(x + 13, y + 6, x + 16, y + 9);
                         g2.drawLine(x + 13, y + 12, x + 16, y + 9);
+                    }
+                    case "back" -> {
+                        g2.drawLine(x + 15, y + 9, x + 3, y + 9);
+                        g2.drawLine(x + 8, y + 4, x + 3, y + 9);
+                        g2.drawLine(x + 8, y + 14, x + 3, y + 9);
+                    }
+                    case "forward" -> {
+                        g2.drawLine(x + 3, y + 9, x + 15, y + 9);
+                        g2.drawLine(x + 10, y + 4, x + 15, y + 9);
+                        g2.drawLine(x + 10, y + 14, x + 15, y + 9);
                     }
                     case "quote" -> {
                         g2.drawRoundRect(x + 3, y + 1, 12, 16, 2, 2);

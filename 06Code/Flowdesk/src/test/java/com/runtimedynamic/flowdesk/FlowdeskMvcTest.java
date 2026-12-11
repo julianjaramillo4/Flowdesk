@@ -19,9 +19,17 @@ import com.runtimedynamic.flowdesk.model.User;
 import com.runtimedynamic.flowdesk.model.WorkOrder;
 import com.runtimedynamic.flowdesk.utils.DisplayLabels;
 import com.runtimedynamic.flowdesk.utils.MoneyUtils;
+import com.runtimedynamic.flowdesk.utils.NavigationManager;
 import com.runtimedynamic.flowdesk.utils.PasswordEncryptor;
 import com.runtimedynamic.flowdesk.utils.PdfReportGenerator;
 import com.runtimedynamic.flowdesk.utils.Validation;
+import com.runtimedynamic.flowdesk.view.FrmCategories;
+import com.runtimedynamic.flowdesk.view.FrmCustomers;
+import com.runtimedynamic.flowdesk.view.FrmFlowdesk;
+import com.runtimedynamic.flowdesk.view.FrmGenerateReport;
+import com.runtimedynamic.flowdesk.view.FrmPayments;
+import com.runtimedynamic.flowdesk.view.FrmQuoter;
+import com.runtimedynamic.flowdesk.view.FrmUsers;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -398,6 +406,45 @@ public class FlowdeskMvcTest {
         assertFalse(encrypted.contains("s3cr3tP@ss"));
         assertEquals(sampleUri, PasswordEncryptor.decryptSecret(encrypted));
         assertEquals(sampleUri, PasswordEncryptor.decryptSecret(sampleUri));
+    }
+
+    @Test
+    void navigationManagerTracksBackForwardAndRoleWorkflow() {
+        NavigationManager.reset();
+        AuthController.setCurrentUser(new User("U-001", "admin", "hash", "ADMIN"));
+
+        assertFalse(NavigationManager.canGoBack(FrmFlowdesk.class));
+        assertTrue(NavigationManager.canGoForward(FrmFlowdesk.class));
+        assertEquals(FrmCustomers.class, NavigationManager.peekForwardTarget(FrmFlowdesk.class));
+
+        NavigationManager.onModuleOpened(FrmCustomers.class);
+        assertTrue(NavigationManager.canGoBack(FrmCustomers.class));
+        assertEquals(FrmFlowdesk.class, NavigationManager.peekBackTarget(FrmCustomers.class));
+        assertEquals(FrmCategories.class, NavigationManager.peekForwardTarget(FrmCustomers.class));
+
+        assertEquals(FrmCategories.class, NavigationManager.consumeForwardTarget(FrmCustomers.class));
+        assertEquals(FrmCustomers.class, NavigationManager.peekBackTarget(FrmCategories.class));
+
+        assertEquals(FrmCustomers.class, NavigationManager.consumeBackTarget(FrmCategories.class));
+        assertEquals(FrmCategories.class, NavigationManager.peekForwardTarget(FrmCustomers.class));
+
+        assertEquals(FrmFlowdesk.class, NavigationManager.consumeBackTarget(FrmCustomers.class));
+        assertEquals(FrmCustomers.class, NavigationManager.peekForwardTarget(FrmFlowdesk.class));
+        assertEquals(FrmCustomers.class, NavigationManager.consumeForwardTarget(FrmFlowdesk.class));
+        assertEquals(FrmCategories.class, NavigationManager.peekForwardTarget(FrmCustomers.class));
+
+        NavigationManager.reset();
+        AuthController.setCurrentUser(new User("U-002", "gerente1", "hash", "MANAGER"));
+        assertEquals(FrmQuoter.class, NavigationManager.nextWorkflowScreen(FrmFlowdesk.class));
+        assertEquals(FrmPayments.class, NavigationManager.nextWorkflowScreen(FrmQuoter.class));
+        assertEquals(null, NavigationManager.nextWorkflowScreen(FrmGenerateReport.class));
+
+        AuthController.setCurrentUser(new User("U-001", "admin", "hash", "ADMIN"));
+        assertEquals(FrmUsers.class, NavigationManager.nextWorkflowScreen(FrmGenerateReport.class));
+        assertEquals(null, NavigationManager.nextWorkflowScreen(FrmUsers.class));
+
+        NavigationManager.reset();
+        AuthController.logout();
     }
 
     private static class InMemoryDAO<T> implements IGenericDAO<T> {

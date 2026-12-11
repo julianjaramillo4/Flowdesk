@@ -8,6 +8,7 @@ import com.runtimedynamic.flowdesk.controller.OrderController;
 import com.runtimedynamic.flowdesk.model.CashMovement;
 import com.runtimedynamic.flowdesk.model.WorkOrder;
 import com.runtimedynamic.flowdesk.utils.DisplayLabels;
+import com.runtimedynamic.flowdesk.utils.NavigationManager;
 import com.runtimedynamic.flowdesk.utils.PdfReportGenerator;
 import com.runtimedynamic.flowdesk.utils.TableStyle;
 import com.runtimedynamic.flowdesk.utils.UiHelper;
@@ -38,6 +39,7 @@ public class FrmPayments extends javax.swing.JFrame {
         if (current != null) {
             lblProfileInfo.setText("Perfil activo: " + AuthController.toRoleLabel(current.getRole()) + " · " + current.getUsername());
         }
+        NavigationManager.attachModuleNavigation(this, pnlHeader, lblTitle, lblProfileInfo, btnClose);
         UiHelper.makeReadOnlyId(txtMovementId);
         UiHelper.setPlaceholder(txtAmount, "Ej: 25.50", "Monto positivo en dólares");
         UiHelper.setPlaceholder(txtReason, "Ej: Pago de orden WO-001", "Descripción breve del ingreso o egreso");
