@@ -33,32 +33,47 @@ import javax.swing.AbstractAction;
 import javax.swing.AbstractButton;
 import javax.swing.BorderFactory;
 import javax.swing.ButtonModel;
+import javax.swing.DefaultListCellRenderer;
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JDialog;
+import javax.swing.JEditorPane;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JList;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JPopupMenu;
+import javax.swing.JRadioButton;
 import javax.swing.JRootPane;
 import javax.swing.JScrollPane;
 import javax.swing.JSeparator;
+import javax.swing.JSpinner;
+import javax.swing.JTabbedPane;
 import javax.swing.JTable;
+import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.JViewport;
 import javax.swing.KeyStroke;
+import javax.swing.ListCellRenderer;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
+import javax.swing.border.Border;
+import javax.swing.border.CompoundBorder;
+import javax.swing.border.LineBorder;
+import javax.swing.border.TitledBorder;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.plaf.basic.BasicButtonUI;
+import javax.swing.text.JTextComponent;
 
 public class UiHelper {
 
@@ -86,15 +101,53 @@ public class UiHelper {
     private static final String NAV_DROPDOWN_KEY = "flowdesk.nav.dropdown";
     private static final String LIGHT_BG_KEY = "flowdesk.theme.lightBg";
     private static final String LIGHT_FG_KEY = "flowdesk.theme.lightFg";
+    private static final String LIGHT_BORDER_KEY = "flowdesk.theme.lightBorder";
+    private static final String STATUS_KIND_KEY = "flowdesk.status.kind";
+    private static final String ACTION_ICON_KIND_KEY = "flowdesk.action.iconKind";
+    private static final String COMBO_THEME_RENDERER_KEY = "flowdesk.combo.themeRenderer";
+    private static final String PASSWORD_TOGGLE_BTN_KEY = "flowdesk.password.toggleBtn";
     private static final String PREF_DARK_MODE = "flowdesk.darkMode";
     private static final Color DARK_BG = new Color(15, 23, 42);
     private static final Color DARK_SURFACE = new Color(30, 41, 59);
     private static final Color DARK_INPUT = new Color(15, 23, 42);
     private static final Color DARK_READONLY = new Color(51, 65, 85);
+    private static final Color DARK_BORDER = new Color(71, 85, 105);
     private static final Color DARK_TEXT = new Color(241, 245, 249);
-    private static final Color DARK_MUTED = new Color(148, 163, 184);
+    private static final Color DARK_MUTED = new Color(182, 194, 210);
     private static final Color DARK_ACCENT = new Color(125, 211, 252);
+    private static final Color DARK_SUCCESS = new Color(134, 239, 172);
+    private static final Color DARK_SUCCESS_BG = new Color(20, 52, 42);
+    private static final Color DARK_DANGER = new Color(252, 165, 165);
+    private static final Color DARK_DANGER_BG = new Color(68, 25, 34);
+    private static final Color DARK_WARNING = new Color(253, 224, 71);
+    private static final Color DARK_WARNING_BG = new Color(66, 47, 16);
+    private static final Color DARK_MAGENTA = new Color(244, 114, 182);
+    private static final Color DARK_CYAN = new Color(56, 189, 248);
     private static boolean darkMode = Preferences.userNodeForPackage(UiHelper.class).getBoolean(PREF_DARK_MODE, false);
+
+    public static Color themeTextColor() {
+        return darkMode ? DARK_TEXT : TEXT;
+    }
+
+    public static Color themePlaceholderColor() {
+        return darkMode ? DARK_MUTED : PLACEHOLDER;
+    }
+
+    public static Color themeReadOnlyBg() {
+        return darkMode ? DARK_READONLY : READONLY_BG;
+    }
+
+    public static Color themeReadOnlyFg() {
+        return darkMode ? DARK_ACCENT : PRIMARY_DARK;
+    }
+
+    public static Color themeInputBg() {
+        return darkMode ? DARK_INPUT : Color.WHITE;
+    }
+
+    public static Color themeAccentColor() {
+        return darkMode ? DARK_ACCENT : PRIMARY;
+    }
 
     public static void setLogo(JLabel label, int width, int height) {
         URL url = UiHelper.class.getResource("/images/logo_imprenta.png");
@@ -177,6 +230,7 @@ public class UiHelper {
             Preferences.userNodeForPackage(UiHelper.class).putBoolean(PREF_DARK_MODE, enabled);
         } catch (RuntimeException ignored) {
         }
+        applyGlobalUiDefaults(enabled);
         for (Window w : Window.getWindows()) {
             if (w != null && w.isDisplayable()) {
                 applyTheme(w);
@@ -184,10 +238,24 @@ public class UiHelper {
         }
     }
 
+    private static void applyGlobalUiDefaults(boolean dark) {
+        UIManager.put("ToolTip.background", dark ? DARK_SURFACE : new Color(255, 255, 235));
+        UIManager.put("ToolTip.foreground", dark ? DARK_TEXT : TEXT);
+        UIManager.put("ComboBox.background", dark ? DARK_INPUT : Color.WHITE);
+        UIManager.put("ComboBox.foreground", dark ? DARK_TEXT : TEXT);
+        UIManager.put("ComboBox.selectionBackground", dark ? TableStyle.SELECTED_BLUE_DARK : TableStyle.SELECTED_BLUE);
+        UIManager.put("ComboBox.selectionForeground", Color.WHITE);
+        UIManager.put("List.background", dark ? DARK_INPUT : Color.WHITE);
+        UIManager.put("List.foreground", dark ? DARK_TEXT : TEXT);
+        UIManager.put("List.selectionBackground", dark ? TableStyle.SELECTED_BLUE_DARK : TableStyle.SELECTED_BLUE);
+        UIManager.put("List.selectionForeground", Color.WHITE);
+    }
+
     public static void applyTheme(Window window) {
         if (window == null) {
             return;
         }
+        applyGlobalUiDefaults(darkMode);
         applyThemeRecursive(window, darkMode);
         window.repaint();
     }
@@ -196,52 +264,92 @@ public class UiHelper {
         if (component == null) {
             return;
         }
+        applyGlobalUiDefaults(darkMode);
         applyThemeRecursive(component, darkMode);
         component.repaint();
     }
 
+    private static void captureLightProperties(JComponent jc) {
+        if (jc.getClientProperty(LIGHT_BG_KEY) == null && jc.getBackground() != null) {
+            jc.putClientProperty(LIGHT_BG_KEY, jc.getBackground());
+        }
+        if (jc.getClientProperty(LIGHT_FG_KEY) == null && jc.getForeground() != null) {
+            jc.putClientProperty(LIGHT_FG_KEY, jc.getForeground());
+        }
+        if (jc.getClientProperty(LIGHT_BORDER_KEY) == null && jc.getBorder() != null) {
+            jc.putClientProperty(LIGHT_BORDER_KEY, jc.getBorder());
+        }
+    }
+
     private static void applyThemeRecursive(Component comp, boolean dark) {
         if (comp instanceof JComponent jc) {
-            if (jc.getClientProperty(LIGHT_BG_KEY) == null && jc.getBackground() != null) {
-                jc.putClientProperty(LIGHT_BG_KEY, jc.getBackground());
-            }
-            if (jc.getClientProperty(LIGHT_FG_KEY) == null && jc.getForeground() != null) {
-                jc.putClientProperty(LIGHT_FG_KEY, jc.getForeground());
-            }
+            captureLightProperties(jc);
             Color origBg = (Color) jc.getClientProperty(LIGHT_BG_KEY);
             Color origFg = (Color) jc.getClientProperty(LIGHT_FG_KEY);
+            Border origBorder = (Border) jc.getClientProperty(LIGHT_BORDER_KEY);
 
-            if (comp instanceof JPanel) {
-                if (origBg != null) {
+            if (comp instanceof JEditorPane) {
+                // Keep white-paper HTML preview readable regardless of app theme.
+                jc.setBackground(Color.WHITE);
+                jc.setForeground(TEXT);
+            } else if (comp instanceof JPanel) {
+                if (origBg != null && !isBrandSurface(origBg)) {
                     if (isWhiteLike(origBg)) {
                         jc.setBackground(dark ? DARK_SURFACE : origBg);
-                    } else if (isSoftLightBg(origBg)) {
+                    } else if (isLightSurface(origBg)) {
                         jc.setBackground(dark ? DARK_BG : origBg);
                     }
+                }
+                if (origBorder != null && hasAdaptableBorder(origBorder)) {
+                    jc.setBorder(dark ? adaptBorder(origBorder, true) : origBorder);
                 }
             } else if (comp instanceof JViewport) {
                 jc.setBackground(dark ? DARK_SURFACE : Color.WHITE);
             } else if (comp instanceof JScrollPane) {
                 jc.setBackground(dark ? DARK_SURFACE : (origBg != null ? origBg : Color.WHITE));
-            } else if (comp instanceof JTextField tf) {
-                boolean readOnly = !tf.isEditable();
-                if (dark) {
-                    tf.setBackground(readOnly ? DARK_READONLY : DARK_INPUT);
-                    tf.setForeground(isShowingPlaceholder(tf) ? DARK_MUTED : (readOnly ? DARK_ACCENT : DARK_TEXT));
-                    tf.setCaretColor(DARK_ACCENT);
-                } else {
-                    tf.setBackground(readOnly ? READONLY_BG : Color.WHITE);
-                    tf.setForeground(isShowingPlaceholder(tf) ? PLACEHOLDER : (readOnly ? PRIMARY_DARK : TEXT));
-                    tf.setCaretColor(TEXT);
+                if (origBorder != null && hasAdaptableBorder(origBorder)) {
+                    jc.setBorder(dark ? adaptBorder(origBorder, true) : origBorder);
                 }
-            } else if (comp instanceof JComboBox<?>) {
-                jc.setBackground(dark ? DARK_INPUT : Color.WHITE);
-                jc.setForeground(dark ? DARK_TEXT : TEXT);
+            } else if (comp instanceof JTextComponent tc) {
+                boolean readOnly = !tc.isEditable();
+                boolean placeholder = tc instanceof JTextField tf && isShowingPlaceholder(tf);
+                if (dark) {
+                    tc.setBackground(readOnly ? DARK_READONLY : DARK_INPUT);
+                    tc.setForeground(placeholder ? DARK_MUTED : (readOnly ? DARK_ACCENT : DARK_TEXT));
+                    tc.setCaretColor(DARK_ACCENT);
+                } else {
+                    tc.setBackground(readOnly ? READONLY_BG : Color.WHITE);
+                    tc.setForeground(placeholder ? PLACEHOLDER : (readOnly ? PRIMARY_DARK : TEXT));
+                    tc.setCaretColor(TEXT);
+                }
+                if (origBorder != null && hasAdaptableBorder(origBorder)) {
+                    jc.setBorder(dark ? adaptBorder(origBorder, true) : origBorder);
+                }
+                if (tc instanceof JPasswordField pf && pf.getClientProperty(PASSWORD_TOGGLE_BTN_KEY) instanceof JButton eyeBtn) {
+                    boolean hidden = pf.getEchoChar() != (char) 0;
+                    Color eyeColor = hidden ? (dark ? DARK_ACCENT : PRIMARY) : (dark ? DARK_CYAN : CYAN);
+                    eyeBtn.setIcon(createActionIcon(hidden ? "preview" : "preview-off", eyeColor));
+                }
+            } else if (comp instanceof JComboBox<?> combo) {
+                combo.setBackground(dark ? DARK_INPUT : Color.WHITE);
+                combo.setForeground(dark ? DARK_TEXT : TEXT);
+                installThemedComboRenderer(combo);
+            } else if (comp instanceof JList<?> list) {
+                list.setBackground(dark ? DARK_INPUT : Color.WHITE);
+                list.setForeground(dark ? DARK_TEXT : TEXT);
+                list.setSelectionBackground(dark ? TableStyle.SELECTED_BLUE_DARK : TableStyle.SELECTED_BLUE);
+                list.setSelectionForeground(Color.WHITE);
+            } else if (comp instanceof JSpinner spinner) {
+                spinner.setBackground(dark ? DARK_INPUT : Color.WHITE);
+                spinner.setForeground(dark ? DARK_TEXT : TEXT);
+            } else if (comp instanceof JTabbedPane tabs) {
+                tabs.setBackground(dark ? DARK_SURFACE : Color.WHITE);
+                tabs.setForeground(dark ? DARK_TEXT : TEXT);
             } else if (comp instanceof JTable table) {
                 if (dark) {
                     table.setBackground(DARK_BG);
                     table.setForeground(DARK_TEXT);
-                    table.setGridColor(new Color(51, 65, 85));
+                    table.setGridColor(DARK_READONLY);
                     table.setSelectionBackground(TableStyle.SELECTED_BLUE_DARK);
                     table.setSelectionForeground(Color.WHITE);
                 } else {
@@ -251,28 +359,41 @@ public class UiHelper {
                     table.setSelectionBackground(TableStyle.SELECTED_BLUE);
                     table.setSelectionForeground(Color.WHITE);
                 }
-            } else if (comp instanceof JLabel && origFg != null) {
-                Container parent = comp.getParent();
-                boolean onDarkBrandHeader = parent != null && parent.getBackground() != null && isBrandDark(parent.getBackground());
-                if (!onDarkBrandHeader) {
-                    if (isDarkInk(origFg)) {
-                        jc.setForeground(dark ? DARK_TEXT : origFg);
-                    } else if (isMutedInk(origFg)) {
-                        jc.setForeground(dark ? DARK_MUTED : origFg);
-                    } else if (origFg.equals(PRIMARY)) {
-                        jc.setForeground(dark ? DARK_ACCENT : origFg);
-                    }
+                if (table.getTableHeader() != null) {
+                    table.getTableHeader().repaint();
                 }
-            } else if (comp instanceof JButton && origBg != null && (isSoftLightBg(origBg) || isWhiteLike(origBg))) {
-                jc.setBackground(dark ? DARK_READONLY : origBg);
-                if (origFg != null && (isDarkInk(origFg) || origFg.equals(PRIMARY))) {
-                    jc.setForeground(dark ? DARK_TEXT : origFg);
+                table.repaint();
+            } else if (comp instanceof JCheckBox || comp instanceof JRadioButton) {
+                jc.setOpaque(false);
+                if (!isOnDarkBrandSurface(comp)) {
+                    Color baseFg = origFg != null ? origFg : TEXT;
+                    jc.setForeground(resolveForegroundForSurface(baseFg, dark));
+                }
+            } else if (comp instanceof JLabel label) {
+                Object statusKind = label.getClientProperty(STATUS_KIND_KEY);
+                if (statusKind instanceof String kind) {
+                    applyStatusLabelTheme(label, kind, dark);
+                } else if (origFg != null && !isOnDarkBrandSurface(label)) {
+                    label.setForeground(resolveForegroundForSurface(origFg, dark));
+                }
+            } else if (comp instanceof JButton btn) {
+                if (btn.getClientProperty(NAV_SELECTED_KEY) == null) {
+                    if (origBg != null && (isLightSurface(origBg) || isWhiteLike(origBg))) {
+                        boolean successButton = SUCCESS.equals(origFg);
+                        btn.setBackground(dark ? (successButton ? DARK_SUCCESS_BG : DARK_READONLY) : origBg);
+                        Color baseFg = origFg != null ? origFg : TEXT;
+                        btn.setForeground(resolveForegroundForSurface(baseFg, dark));
+                    }
+                    if (btn.getClientProperty(ACTION_ICON_KIND_KEY) instanceof String iconKind) {
+                        Color iconColor = btn.getForeground() != null ? btn.getForeground() : themeTextColor();
+                        btn.setIcon(createActionIcon(iconKind, iconColor));
+                    }
                 }
             } else if (comp instanceof JMenuBar menuBar) {
                 menuBar.setOpaque(true);
                 menuBar.setBackground(dark ? DARK_SURFACE : new Color(248, 250, 252));
                 menuBar.setBorder(BorderFactory.createMatteBorder(
-                        0, 0, 1, 0, dark ? new Color(51, 65, 85) : new Color(213, 223, 232)));
+                        0, 0, 1, 0, dark ? DARK_READONLY : new Color(213, 223, 232)));
             } else if (comp instanceof JMenu menu) {
                 menu.setBackground(dark ? DARK_SURFACE : new Color(248, 250, 252));
                 menu.setForeground(dark ? DARK_TEXT : TEXT);
@@ -280,7 +401,7 @@ public class UiHelper {
             } else if (comp instanceof JPopupMenu popup) {
                 popup.setBackground(dark ? DARK_SURFACE : Color.WHITE);
                 popup.setBorder(BorderFactory.createCompoundBorder(
-                        BorderFactory.createLineBorder(dark ? new Color(51, 65, 85) : new Color(213, 223, 232), 1),
+                        BorderFactory.createLineBorder(dark ? DARK_READONLY : new Color(213, 223, 232), 1),
                         BorderFactory.createEmptyBorder(4, 0, 4, 0)));
             } else if (comp instanceof JMenuItem item) {
                 item.setOpaque(true);
@@ -291,7 +412,7 @@ public class UiHelper {
                     item.setForeground(dark ? DARK_TEXT : TEXT);
                 }
             } else if (comp instanceof JSeparator sep && comp.getParent() instanceof JPopupMenu) {
-                sep.setForeground(dark ? new Color(51, 65, 85) : new Color(226, 232, 240));
+                sep.setForeground(dark ? DARK_READONLY : new Color(226, 232, 240));
                 sep.setBackground(dark ? DARK_SURFACE : Color.WHITE);
             }
         }
@@ -302,24 +423,176 @@ public class UiHelper {
         }
     }
 
+    @SuppressWarnings("unchecked")
+    private static void installThemedComboRenderer(JComboBox<?> combo) {
+        if (Boolean.TRUE.equals(combo.getClientProperty(COMBO_THEME_RENDERER_KEY))) {
+            return;
+        }
+        ListCellRenderer<Object> delegate = (ListCellRenderer<Object>) combo.getRenderer();
+        ListCellRenderer<Object> themedRenderer = (list, value, index, isSelected, cellHasFocus) -> {
+            boolean dark = darkMode;
+            Component c = delegate != null
+                    ? delegate.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus)
+                    : new DefaultListCellRenderer().getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+            if (isSelected) {
+                c.setBackground(dark ? TableStyle.SELECTED_BLUE_DARK : TableStyle.SELECTED_BLUE);
+                c.setForeground(Color.WHITE);
+            } else {
+                c.setBackground(dark ? DARK_INPUT : Color.WHITE);
+                c.setForeground(dark ? DARK_TEXT : TEXT);
+            }
+            if (c instanceof JComponent jc) {
+                jc.setOpaque(true);
+            }
+            return c;
+        };
+        ((JComboBox<Object>) combo).setRenderer(themedRenderer);
+        combo.putClientProperty(COMBO_THEME_RENDERER_KEY, Boolean.TRUE);
+    }
+
+    private static Color resolveForegroundForSurface(Color origFg, boolean dark) {
+        if (origFg == null) {
+            return dark ? DARK_TEXT : TEXT;
+        }
+        if (!dark) {
+            return origFg;
+        }
+        if (origFg.equals(PRIMARY) || origFg.equals(PRIMARY_DARK) || isBrandNavyInk(origFg)) {
+            return DARK_ACCENT;
+        }
+        if (origFg.equals(SUCCESS)) {
+            return DARK_SUCCESS;
+        }
+        if (origFg.equals(DANGER)) {
+            return DARK_DANGER;
+        }
+        if (origFg.equals(WARNING)) {
+            return DARK_WARNING;
+        }
+        if (origFg.equals(MAGENTA)) {
+            return DARK_MAGENTA;
+        }
+        if (origFg.equals(CYAN)) {
+            return DARK_CYAN;
+        }
+        if (isMutedInk(origFg)) {
+            return DARK_MUTED;
+        }
+        if (isDarkInk(origFg) || luminance(origFg) < 120) {
+            return DARK_TEXT;
+        }
+        if (luminance(origFg) < 175) {
+            return DARK_MUTED;
+        }
+        return origFg;
+    }
+
+    private static boolean hasAdaptableBorder(Border border) {
+        if (border instanceof TitledBorder) {
+            return true;
+        }
+        if (border instanceof LineBorder) {
+            return true;
+        }
+        if (border instanceof CompoundBorder cb) {
+            return hasAdaptableBorder(cb.getOutsideBorder()) || hasAdaptableBorder(cb.getInsideBorder());
+        }
+        return false;
+    }
+
+    private static Border adaptBorder(Border border, boolean dark) {
+        if (border instanceof CompoundBorder cb) {
+            return BorderFactory.createCompoundBorder(
+                    adaptBorder(cb.getOutsideBorder(), dark),
+                    adaptBorder(cb.getInsideBorder(), dark));
+        }
+        if (border instanceof TitledBorder tb) {
+            Border inner = tb.getBorder() != null ? adaptBorder(tb.getBorder(), dark) : BorderFactory.createLineBorder(dark ? DARK_BORDER : new Color(203, 213, 225), 1);
+            Color titleColor = resolveForegroundForSurface(tb.getTitleColor(), dark);
+            return BorderFactory.createTitledBorder(
+                    inner,
+                    tb.getTitle(),
+                    tb.getTitleJustification(),
+                    tb.getTitlePosition(),
+                    tb.getTitleFont(),
+                    titleColor);
+        }
+        if (border instanceof LineBorder lb) {
+            if (!dark) {
+                return lb;
+            }
+            Color line = lb.getLineColor();
+            Color adapted = DARK_BORDER;
+            if (line != null) {
+                if (line.equals(SUCCESS)) {
+                    adapted = DARK_SUCCESS;
+                } else if (line.equals(DANGER)) {
+                    adapted = DARK_DANGER;
+                } else if (line.equals(WARNING_BORDER) || line.equals(WARNING)) {
+                    adapted = DARK_WARNING;
+                }
+            }
+            return BorderFactory.createLineBorder(adapted, lb.getThickness(), lb.getRoundedCorners());
+        }
+        return border;
+    }
+
+    private static int luminance(Color c) {
+        return (c.getRed() * 299 + c.getGreen() * 587 + c.getBlue() * 114) / 1000;
+    }
+
     private static boolean isWhiteLike(Color c) {
         return c.getRed() >= 248 && c.getGreen() >= 248 && c.getBlue() >= 248;
     }
 
-    private static boolean isSoftLightBg(Color c) {
-        return c.getRed() >= 225 && c.getGreen() >= 230 && c.getBlue() >= 235 && !isWhiteLike(c);
+    private static boolean isLightSurface(Color c) {
+        return !isWhiteLike(c) && luminance(c) >= 205;
+    }
+
+    private static boolean isBrandSurface(Color c) {
+        return isBrandDark(c)
+                || c.equals(CYAN)
+                || c.equals(MAGENTA)
+                || c.equals(YELLOW)
+                || (c.getRed() <= 45 && c.getGreen() <= 45 && c.getBlue() <= 45);
     }
 
     private static boolean isBrandDark(Color c) {
-        return c.getRed() < 40 && c.getGreen() < 90 && c.getBlue() > 80 && c.getBlue() < 140;
+        return c.getRed() < 40 && c.getGreen() < 95 && c.getBlue() > 80 && c.getBlue() < 150;
+    }
+
+    private static boolean isBrandNavyInk(Color c) {
+        return c.getBlue() > c.getRed() + 30 && luminance(c) < 105;
+    }
+
+    private static boolean isOnDarkBrandSurface(Component comp) {
+        Container cur = comp.getParent();
+        int depth = 0;
+        while (cur != null && depth < 4) {
+            if (cur instanceof JComponent jc && jc.isOpaque()) {
+                Color lightBg = (Color) jc.getClientProperty(LIGHT_BG_KEY);
+                Color bg = lightBg != null ? lightBg : jc.getBackground();
+                if (bg != null) {
+                    if (isBrandSurface(bg)) {
+                        return true;
+                    }
+                    if (isWhiteLike(bg) || isLightSurface(bg)) {
+                        return false;
+                    }
+                }
+            }
+            cur = cur.getParent();
+            depth++;
+        }
+        return false;
     }
 
     private static boolean isDarkInk(Color c) {
-        return c.getRed() < 60 && c.getGreen() < 60 && c.getBlue() < 70;
+        return c.getRed() < 80 && c.getGreen() < 85 && c.getBlue() < 95;
     }
 
     private static boolean isMutedInk(Color c) {
-        return c.getRed() >= 70 && c.getRed() <= 130 && c.getGreen() >= 90 && c.getGreen() <= 140 && c.getBlue() >= 100 && c.getBlue() <= 155;
+        return c.getRed() >= 70 && c.getRed() <= 135 && c.getGreen() >= 85 && c.getGreen() <= 145 && c.getBlue() >= 100 && c.getBlue() <= 160;
     }
 
     public static void configurePasswordDots(JPasswordField... fields) {
@@ -349,22 +622,26 @@ public class UiHelper {
         btnTogglePassword.setFocusPainted(false);
         btnTogglePassword.setFocusable(false);
         btnTogglePassword.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        btnTogglePassword.setIcon(createActionIcon("preview", PRIMARY));
+        btnTogglePassword.setIcon(createActionIcon("preview", darkMode ? DARK_ACCENT : PRIMARY));
         btnTogglePassword.setToolTipText("Mostrar contraseña");
         btnTogglePassword.addActionListener(e -> {
             boolean hidden = field.getEchoChar() != (char) 0;
             field.setEchoChar(hidden ? (char) 0 : PASSWORD_DOT);
-            btnTogglePassword.setIcon(createActionIcon(hidden ? "preview-off" : "preview", hidden ? CYAN : PRIMARY));
+            Color iconColor = hidden
+                    ? (darkMode ? DARK_CYAN : CYAN)
+                    : (darkMode ? DARK_ACCENT : PRIMARY);
+            btnTogglePassword.setIcon(createActionIcon(hidden ? "preview-off" : "preview", iconColor));
             btnTogglePassword.setToolTipText(hidden ? "Ocultar contraseña" : "Mostrar contraseña");
         });
+        field.putClientProperty(PASSWORD_TOGGLE_BTN_KEY, btnTogglePassword);
         field.add(btnTogglePassword, BorderLayout.EAST);
     }
 
     public static void makeReadOnlyId(JTextField field) {
         field.setEditable(false);
         field.setFocusable(false);
-        field.setBackground(READONLY_BG);
-        field.setForeground(PRIMARY_DARK);
+        field.setBackground(themeReadOnlyBg());
+        field.setForeground(themeReadOnlyFg());
         field.setToolTipText("Código generado automáticamente por el sistema");
     }
 
@@ -378,7 +655,7 @@ public class UiHelper {
                 if (isShowingPlaceholder(field)) {
                     field.putClientProperty(ACTIVE_KEY, Boolean.FALSE);
                     field.setText("");
-                    field.setForeground(TEXT);
+                    field.setForeground(field.isEditable() ? themeTextColor() : themeReadOnlyFg());
                 }
             }
 
@@ -394,7 +671,7 @@ public class UiHelper {
             showPlaceholderIfEmpty(field);
         } else {
             field.putClientProperty(ACTIVE_KEY, Boolean.FALSE);
-            field.setForeground(TEXT);
+            field.setForeground(field.isEditable() ? themeTextColor() : themeReadOnlyFg());
             field.setText(value);
         }
     }
@@ -422,7 +699,7 @@ public class UiHelper {
         String hint = (String) field.getClientProperty(HINT_KEY);
         if (hint != null && (field.getText() == null || field.getText().isEmpty())) {
             field.putClientProperty(ACTIVE_KEY, Boolean.TRUE);
-            field.setForeground(PLACEHOLDER);
+            field.setForeground(themePlaceholderColor());
             field.setText(hint);
         }
     }
@@ -471,23 +748,49 @@ public class UiHelper {
         }
     }
 
+    private static void applyStatusLabelTheme(JLabel statusLabel, String kind, boolean dark) {
+        switch (kind) {
+            case "success" -> {
+                statusLabel.setOpaque(true);
+                statusLabel.setBackground(dark ? DARK_SUCCESS_BG : SUCCESS_BG);
+                statusLabel.setForeground(dark ? DARK_SUCCESS : SUCCESS);
+                statusLabel.setBorder(BorderFactory.createCompoundBorder(
+                        BorderFactory.createLineBorder(dark ? DARK_SUCCESS : SUCCESS, 1),
+                        BorderFactory.createEmptyBorder(4, 10, 4, 10)));
+            }
+            case "error" -> {
+                statusLabel.setOpaque(true);
+                statusLabel.setBackground(dark ? DARK_DANGER_BG : DANGER_BG);
+                statusLabel.setForeground(dark ? DARK_DANGER : DANGER);
+                statusLabel.setBorder(BorderFactory.createCompoundBorder(
+                        BorderFactory.createLineBorder(dark ? DARK_DANGER : DANGER, 1),
+                        BorderFactory.createEmptyBorder(4, 10, 4, 10)));
+            }
+            case "warning" -> {
+                statusLabel.setOpaque(true);
+                statusLabel.setBackground(dark ? DARK_WARNING_BG : WARNING_BG);
+                statusLabel.setForeground(dark ? DARK_WARNING : WARNING);
+                statusLabel.setBorder(BorderFactory.createCompoundBorder(
+                        BorderFactory.createLineBorder(dark ? DARK_WARNING : WARNING_BORDER, 1),
+                        BorderFactory.createEmptyBorder(4, 10, 4, 10)));
+            }
+            default -> {
+                statusLabel.setOpaque(false);
+                statusLabel.setBorder(BorderFactory.createEmptyBorder(4, 6, 4, 6));
+                statusLabel.setForeground(dark ? DARK_ACCENT : PRIMARY);
+            }
+        }
+    }
+
     public static void showSuccess(JLabel statusLabel, String message) {
-        statusLabel.setOpaque(true);
-        statusLabel.setBackground(SUCCESS_BG);
-        statusLabel.setForeground(SUCCESS);
-        statusLabel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(SUCCESS, 1),
-                BorderFactory.createEmptyBorder(4, 10, 4, 10)));
+        statusLabel.putClientProperty(STATUS_KIND_KEY, "success");
+        applyStatusLabelTheme(statusLabel, "success", darkMode);
         statusLabel.setText("Listo: " + message);
     }
 
     public static void showError(Component parent, JLabel statusLabel, String message) {
-        statusLabel.setOpaque(true);
-        statusLabel.setBackground(DANGER_BG);
-        statusLabel.setForeground(DANGER);
-        statusLabel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(DANGER, 1),
-                BorderFactory.createEmptyBorder(4, 10, 4, 10)));
+        statusLabel.putClientProperty(STATUS_KIND_KEY, "error");
+        applyStatusLabelTheme(statusLabel, "error", darkMode);
         statusLabel.setText("Error: " + message);
         FrmAlertDialog.showAlert(parent, "Revise los datos ingresados", message, FrmAlertDialog.TYPE_ERROR);
     }
@@ -561,19 +864,14 @@ public class UiHelper {
     }
 
     public static void showWarning(JLabel statusLabel, String message) {
-        statusLabel.setOpaque(true);
-        statusLabel.setBackground(WARNING_BG);
-        statusLabel.setForeground(WARNING);
-        statusLabel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(WARNING_BORDER, 1),
-                BorderFactory.createEmptyBorder(4, 10, 4, 10)));
+        statusLabel.putClientProperty(STATUS_KIND_KEY, "warning");
+        applyStatusLabelTheme(statusLabel, "warning", darkMode);
         statusLabel.setText("Advertencia: " + message);
     }
 
     public static void showInfoStatus(JLabel statusLabel, String message) {
-        statusLabel.setOpaque(false);
-        statusLabel.setBorder(BorderFactory.createEmptyBorder(4, 6, 4, 6));
-        statusLabel.setForeground(PRIMARY);
+        statusLabel.putClientProperty(STATUS_KIND_KEY, "info");
+        applyStatusLabelTheme(statusLabel, "info", darkMode);
         statusLabel.setText("Ayuda: " + message);
     }
 
@@ -589,7 +887,8 @@ public class UiHelper {
             if (btn.getIcon() == null) {
                 String iconKind = inferActionIconKind(btn.getText());
                 if (iconKind != null) {
-                    Color iconColor = btn.getForeground() != null ? btn.getForeground() : TEXT;
+                    btn.putClientProperty(ACTION_ICON_KIND_KEY, iconKind);
+                    Color iconColor = btn.getForeground() != null ? btn.getForeground() : themeTextColor();
                     btn.setIcon(createActionIcon(iconKind, iconColor));
                     btn.setIconTextGap(7);
                 }

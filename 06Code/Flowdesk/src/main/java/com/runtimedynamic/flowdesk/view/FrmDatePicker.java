@@ -21,15 +21,15 @@ public class FrmDatePicker extends javax.swing.JDialog {
     public FrmDatePicker(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
-        UiHelper.setWindowIcon(this);
         configureCalendar(LocalDate.now());
+        UiHelper.setWindowIcon(this);
     }
 
     private FrmDatePicker(Component parent, LocalDate initialDate) {
         super(SwingUtilities.getWindowAncestor(parent), "Seleccionar Fecha - FlowDesk", ModalityType.APPLICATION_MODAL);
         initComponents();
-        UiHelper.setWindowIcon(this);
         configureCalendar(initialDate);
+        UiHelper.setWindowIcon(this);
         setLocationRelativeTo(parent);
     }
 
@@ -64,13 +64,17 @@ public class FrmDatePicker extends javax.swing.JDialog {
             int chosenDay = day;
             JButton btnDay = new JButton(String.valueOf(day));
             btnDay.setBackground(Color.WHITE);
+            btnDay.setForeground(UiHelper.TEXT);
             btnDay.setFocusPainted(false);
+            UiHelper.styleActionButtons(btnDay);
+            btnDay.setMargin(new java.awt.Insets(2, 4, 2, 4));
             btnDay.addActionListener(e -> {
                 selectedDate = LocalDate.of(year, month, chosenDay).toString();
                 dispose();
             });
             pnlDays.add(btnDay);
         }
+        UiHelper.applyTheme(pnlDays);
         pnlDays.revalidate();
         pnlDays.repaint();
     }

@@ -820,6 +820,7 @@ public class FrmQuoter extends javax.swing.JFrame {
             int rows = Math.min(currentCustomerSuggestions.size(), 6);
             int width = Math.max(txtCustomerSearch.getWidth(), 340);
             customerSuggestionsPopup.setPopupSize(width, rows * 28 + 6);
+            UiHelper.applyTheme(customerSuggestionsPopup);
             customerSuggestionsPopup.show(txtCustomerSearch, 0, txtCustomerSearch.getHeight());
             SwingUtilities.invokeLater(txtCustomerSearch::requestFocusInWindow);
         }
@@ -1066,6 +1067,7 @@ public class FrmQuoter extends javax.swing.JFrame {
             int rows = Math.min(currentItemSuggestions.size(), 6);
             int width = Math.max(txtItemSearch.getWidth(), 380);
             itemSuggestionsPopup.setPopupSize(width, rows * 28 + 6);
+            UiHelper.applyTheme(itemSuggestionsPopup);
             itemSuggestionsPopup.show(txtItemSearch, 0, txtItemSearch.getHeight());
             SwingUtilities.invokeLater(txtItemSearch::requestFocusInWindow);
         }

@@ -1198,6 +1198,7 @@ public class FrmOrders extends javax.swing.JFrame {
             int rows = Math.min(currentCustomerSuggestions.size(), 6);
             int width = Math.max(txtCustomerSearch.getWidth(), 340);
             customerSuggestionsPopup.setPopupSize(width, rows * 28 + 6);
+            UiHelper.applyTheme(customerSuggestionsPopup);
             customerSuggestionsPopup.show(txtCustomerSearch, 0, txtCustomerSearch.getHeight());
             SwingUtilities.invokeLater(txtCustomerSearch::requestFocusInWindow);
         }
@@ -1317,6 +1318,7 @@ public class FrmOrders extends javax.swing.JFrame {
         pnlRoot.add(scroll, BorderLayout.CENTER);
         pnlRoot.add(pnlBottom, BorderLayout.SOUTH);
         picker.setContentPane(pnlRoot);
+        UiHelper.applyTheme(picker);
         picker.setVisible(true);
     }
 
@@ -1442,6 +1444,7 @@ public class FrmOrders extends javax.swing.JFrame {
             int rows = Math.min(currentSuggestions.size(), 6);
             int width = Math.max(txtItemFilter.getWidth(), 380);
             itemSuggestionsPopup.setPopupSize(width, rows * 28 + 6);
+            UiHelper.applyTheme(itemSuggestionsPopup);
             itemSuggestionsPopup.show(txtItemFilter, 0, txtItemFilter.getHeight());
             SwingUtilities.invokeLater(txtItemFilter::requestFocusInWindow);
         }
@@ -1575,6 +1578,7 @@ public class FrmOrders extends javax.swing.JFrame {
         pnlRoot.add(scroll, BorderLayout.CENTER);
         pnlRoot.add(pnlBottom, BorderLayout.SOUTH);
         picker.setContentPane(pnlRoot);
+        UiHelper.applyTheme(picker);
         picker.setVisible(true);
     }
 

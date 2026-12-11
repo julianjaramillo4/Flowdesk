@@ -810,7 +810,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
             KeyStroke accelerator,
             String tooltip,
             Runnable action) {
-        return configureMenuItem(label, UiHelper.createNavIcon(iconKind, UiHelper.PRIMARY), accelerator, tooltip, action);
+        return configureMenuItem(label, UiHelper.createNavIcon(iconKind, UiHelper.themeAccentColor()), accelerator, tooltip, action);
     }
 
     private JMenuItem createConfigMenuItem(String label, String iconKind, Runnable action) {
@@ -823,7 +823,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
             KeyStroke accelerator,
             String tooltip,
             Runnable action) {
-        return configureMenuItem(label, UiHelper.createActionIcon(iconKind, UiHelper.PRIMARY), accelerator, tooltip, action);
+        return configureMenuItem(label, UiHelper.createActionIcon(iconKind, UiHelper.themeAccentColor()), accelerator, tooltip, action);
     }
 
     private JMenuItem configureMenuItem(
