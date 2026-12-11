@@ -1,0 +1,203 @@
+@startuml
+' ============================================================
+' FlowDesk - Diagrama de Casos de Uso
+' Sistema de Gestión de Órdenes de Trabajo y Caja
+' Imprenta Tumbaco
+' ============================================================
+
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam ArrowColor #0B4A6F
+
+skinparam usecase {
+  BackgroundColor #F7FBFF
+  BorderColor #0B4A6F
+  FontColor #1A2530
+}
+
+skinparam actor {
+  BackgroundColor #E6F2F8
+  BorderColor #0B4A6F
+  FontColor #0B4A6F
+}
+
+title
+  **FlowDesk** - Diagrama de Casos de Uso
+  Sistema de Gestión de Órdenes de Trabajo y Caja - Imprenta Tumbaco
+end title
+
+' ------------------------------------------------------------
+' Actores
+' ------------------------------------------------------------
+actor "Usuario del sistema" as Usuario
+actor "Administrador" as Admin
+actor "Gerente" as Gerente
+actor "Cajero" as Cajero
+actor "Empleado" as Empleado
+
+Empleado --|> Usuario
+Cajero --|> Usuario
+Gerente --|> Usuario
+
+' El Administrador hereda las capacidades de los demás perfiles
+Admin --|> Empleado
+Admin --|> Cajero
+Admin --|> Gerente
+
+' ------------------------------------------------------------
+' Frontera del sistema
+' ------------------------------------------------------------
+rectangle "FlowDesk" {
+
+  package "Acceso y seguridad" {
+    usecase "Iniciar sesión" as A01
+    usecase "Cerrar sesión" as A02
+    usecase "Gestionar usuarios y roles\n(registrar, actualizar, eliminar)" as A03
+    usecase "Registrar nuevo usuario\n(con autorización de administrador)" as A04
+  }
+
+  package "Panel de control" {
+    usecase "Visualizar panel de control\ne indicadores" as D01
+    usecase "Filtrar y consultar órdenes por estado" as D02
+  }
+
+  package "Clientes" {
+    usecase "Gestionar clientes\n(registrar, buscar, actualizar, eliminar)" as C01
+    usecase "Registrar consumidor final" as C02
+    usecase "Exportar directorio de clientes a PDF" as C03
+  }
+
+  package "Catálogo" {
+    usecase "Gestionar categorías\n(registrar, buscar, actualizar, eliminar)" as K01
+    usecase "Gestionar productos y servicios\n(registrar, buscar, actualizar, eliminar)" as K02
+    usecase "Exportar catálogo a PDF" as K03
+  }
+
+  package "Órdenes de trabajo" {
+    usecase "Crear orden de trabajo\n(con múltiples detalles y abono inicial)" as O01
+    usecase "Consultar, actualizar y eliminar orden de trabajo" as O02
+    usecase "Cambiar estado de orden\n(Pendiente, Aprobado, En proceso, Finalizado, Entregado)" as O03
+    usecase "Registrar abono o pago de orden\n(efectivo, transferencia, tarjeta)" as O04
+    usecase "Generar comprobante de orden en PDF" as O05
+    usecase "Consultar cuentas por cobrar" as O06
+    usecase "Exportar listado de órdenes a PDF" as O07
+  }
+
+  package "Cotizador" {
+    usecase "Elaborar cotización/proforma\n(descuento por volumen e IVA)" as Q01
+    usecase "Exportar proforma a PDF" as Q02
+    usecase "Convertir cotización en orden de trabajo" as Q03
+  }
+
+  package "Caja y pagos" {
+    usecase "Registrar ingreso o egreso\n(efectivo, transferencia, tarjeta)" as M01
+    usecase "Consultar, actualizar y eliminar movimiento de caja" as M02
+    usecase "Generar comprobante de movimiento en PDF" as M03
+    usecase "Exportar listado de caja a PDF" as M04
+  }
+
+  package "Reportes" {
+    usecase "Generar reporte por período\n(diario, semanal, mensual, anual, rango)" as R01
+    usecase "Previsualizar, exportar e imprimir reporte\n(PDF/CSV)" as R02
+    usecase "Generar reporte combinado\nde órdenes y caja" as R03
+    usecase "Consultar reporte de caja" as R04
+    usecase "Consultar reportes de clientes y catálogo" as R05
+  }
+
+  package "Configuración" {
+    usecase "Configurar sistema\n(tema, sincronización, manual, atajos)" as S01
+    usecase "Salir del sistema" as S02
+  }
+
+}
+
+' ------------------------------------------------------------
+' Casos de uso comunes a todos los perfiles
+' ------------------------------------------------------------
+Usuario --> A01
+Usuario --> A02
+Usuario --> D01
+Usuario --> D02
+Usuario --> C03
+Usuario --> K03
+Usuario --> O05
+Usuario --> O06
+Usuario --> O07
+Usuario --> Q01
+Usuario --> Q02
+Usuario --> R01
+Usuario --> R02
+Usuario --> R05
+Usuario --> S01
+Usuario --> S02
+
+' ------------------------------------------------------------
+' Casos de uso del Empleado
+' ------------------------------------------------------------
+Empleado --> C01
+Empleado --> K01
+Empleado --> K02
+Empleado --> O01
+Empleado --> O02
+Empleado --> O03
+Empleado --> Q03
+
+' ------------------------------------------------------------
+' Casos de uso del Cajero
+' ------------------------------------------------------------
+Cajero --> C01
+Cajero --> K02
+Cajero --> O01
+Cajero --> O02
+Cajero --> O03
+Cajero --> O04
+Cajero --> Q03
+Cajero --> M01
+Cajero --> M02
+Cajero --> M03
+Cajero --> M04
+Cajero --> R03
+Cajero --> R04
+
+' ------------------------------------------------------------
+' Casos de uso del Gerente
+' ------------------------------------------------------------
+Gerente --> O04
+Gerente --> M01
+Gerente --> M02
+Gerente --> M03
+Gerente --> M04
+Gerente --> R03
+Gerente --> R04
+
+' ------------------------------------------------------------
+' Casos de uso exclusivos del Administrador
+' ------------------------------------------------------------
+Admin --> A03
+Admin --> A04
+
+' ------------------------------------------------------------
+' Relaciones entre casos de uso
+' ------------------------------------------------------------
+C02 .> C01 : <<extend>>
+Q03 .> O01 : <<include>>
+R02 .> R01 : <<include>>
+
+' ------------------------------------------------------------
+' Reglas de negocio relevantes
+' ------------------------------------------------------------
+legend right
+  **Estados de una orden:** Pendiente, Aprobado, En proceso, Finalizado, Entregado
+  **Métodos de pago:** Efectivo, Transferencia, Tarjeta
+  **Reglas destacadas:**
+  - Una orden con saldo pendiente no puede marcarse como Entregada
+    salvo autorización de crédito.
+  - Un pago genera automáticamente un ingreso en caja y no puede duplicarse.
+  - No se puede eliminar un cliente con órdenes pendientes de pago.
+  - No se puede eliminar una categoría con productos o servicios asociados.
+  - Solo el Administrador puede gestionar usuarios y roles.
+end legend
+
+@enduml

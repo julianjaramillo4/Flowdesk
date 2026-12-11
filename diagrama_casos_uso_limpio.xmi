@@ -1,0 +1,2085 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xmi:XMI xmi:version="2.1" xmlns:uml="http://schema.omg.org/spec/UML/2.1" xmlns:xmi="http://schema.omg.org/spec/XMI/2.1">
+	<xmi:Documentation exporter="Visual Paradigm" exporterVersion="17.0">
+		<xmi:Extension extender="Visual Paradigm">
+			<nickname exportedFromDifferentName="false"/>
+		</xmi:Extension>
+	</xmi:Documentation>
+	<xmi:Extension extender="Visual Paradigm">
+		<projectProperties>
+			<projectProperty name="author" value="FlowDesk - Imprenta Tumbaco"/>
+		</projectProperties>
+	</xmi:Extension>
+	<uml:Model name="FlowDesk - Modelo de Casos de Uso Simplificado" xmi:id="FlowDesk_Model">
+		<xmi:Extension extender="Visual Paradigm">
+			<qualityScore value="-1"/>
+		</xmi:Extension>
+		<ownedMember isAbstract="false" isLeaf="false" name="Administrador" visibility="public" xmi:id="Actor_Admin" xmi:type="uml:Actor">
+			<xmi:Extension extender="Visual Paradigm">
+				<isRoot xmi:value="false"/>
+				<businessModel xmi:value="false"/>
+				<actorId xmi:value="AC01"/>
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+		</ownedMember>
+		<ownedMember isAbstract="false" isLeaf="false" name="Gerente" visibility="public" xmi:id="Actor_Gerente" xmi:type="uml:Actor">
+			<xmi:Extension extender="Visual Paradigm">
+				<isRoot xmi:value="false"/>
+				<businessModel xmi:value="false"/>
+				<actorId xmi:value="AC02"/>
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+		</ownedMember>
+		<ownedMember isAbstract="false" isLeaf="false" name="Cajero" visibility="public" xmi:id="Actor_Cajero" xmi:type="uml:Actor">
+			<xmi:Extension extender="Visual Paradigm">
+				<isRoot xmi:value="false"/>
+				<businessModel xmi:value="false"/>
+				<actorId xmi:value="AC03"/>
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+		</ownedMember>
+		<ownedMember isAbstract="false" isLeaf="false" name="Empleado" visibility="public" xmi:id="Actor_Empleado" xmi:type="uml:Actor">
+			<xmi:Extension extender="Visual Paradigm">
+				<isRoot xmi:value="false"/>
+				<businessModel xmi:value="false"/>
+				<actorId xmi:value="AC04"/>
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+		</ownedMember>
+		<ownedMember name="FlowDesk" xmi:id="FlowDesk_System" xmi:type="uml:Model">
+			<xmi:Extension extender="Visual Paradigm">
+				<system/>
+				<isRoot xmi:value="false"/>
+				<qualityScore value="-1"/>
+				<subdiagram xmi:value="FlowDesk_UseCaseDiagram_Clean"/>
+			</xmi:Extension>
+			<ownedMember isAbstract="false" isLeaf="false" name="Iniciar sesión" xmi:id="UC01" xmi:type="uml:UseCase">
+				<xmi:Extension extender="Visual Paradigm">
+					<isRoot xmi:value="false"/>
+					<ucRank value="0"/>
+					<justification xmi:value=""/>
+					<businessModel xmi:value="false"/>
+					<useCaseId xmi:value="UC01"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedMember>
+			<ownedMember isAbstract="false" isLeaf="false" name="Gestionar clientes" xmi:id="UC02" xmi:type="uml:UseCase">
+				<xmi:Extension extender="Visual Paradigm">
+					<isRoot xmi:value="false"/>
+					<ucRank value="0"/>
+					<justification xmi:value=""/>
+					<businessModel xmi:value="false"/>
+					<useCaseId xmi:value="UC02"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedMember>
+			<ownedMember isAbstract="false" isLeaf="false" name="Gestionar productos" xmi:id="UC03" xmi:type="uml:UseCase">
+				<xmi:Extension extender="Visual Paradigm">
+					<isRoot xmi:value="false"/>
+					<ucRank value="0"/>
+					<justification xmi:value=""/>
+					<businessModel xmi:value="false"/>
+					<useCaseId xmi:value="UC03"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedMember>
+			<ownedMember isAbstract="false" isLeaf="false" name="Crear orden de trabajo" xmi:id="UC04" xmi:type="uml:UseCase">
+				<xmi:Extension extender="Visual Paradigm">
+					<isRoot xmi:value="false"/>
+					<ucRank value="0"/>
+					<justification xmi:value=""/>
+					<businessModel xmi:value="false"/>
+					<useCaseId xmi:value="UC04"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedMember>
+			<ownedMember isAbstract="false" isLeaf="false" name="Cambiar estado de orden" xmi:id="UC05" xmi:type="uml:UseCase">
+				<xmi:Extension extender="Visual Paradigm">
+					<isRoot xmi:value="false"/>
+					<ucRank value="0"/>
+					<justification xmi:value=""/>
+					<businessModel xmi:value="false"/>
+					<useCaseId xmi:value="UC05"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedMember>
+			<ownedMember isAbstract="false" isLeaf="false" name="Registrar pago" xmi:id="UC06" xmi:type="uml:UseCase">
+				<xmi:Extension extender="Visual Paradigm">
+					<isRoot xmi:value="false"/>
+					<ucRank value="0"/>
+					<justification xmi:value=""/>
+					<businessModel xmi:value="false"/>
+					<useCaseId xmi:value="UC06"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedMember>
+			<ownedMember isAbstract="false" isLeaf="false" name="Registrar movimiento de caja" xmi:id="UC07" xmi:type="uml:UseCase">
+				<xmi:Extension extender="Visual Paradigm">
+					<isRoot xmi:value="false"/>
+					<ucRank value="0"/>
+					<justification xmi:value=""/>
+					<businessModel xmi:value="false"/>
+					<useCaseId xmi:value="UC07"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedMember>
+			<ownedMember isAbstract="false" isLeaf="false" name="Generar cotización" xmi:id="UC08" xmi:type="uml:UseCase">
+				<xmi:Extension extender="Visual Paradigm">
+					<isRoot xmi:value="false"/>
+					<ucRank value="0"/>
+					<justification xmi:value=""/>
+					<businessModel xmi:value="false"/>
+					<useCaseId xmi:value="UC08"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedMember>
+			<ownedMember isAbstract="false" isLeaf="false" name="Generar reportes" xmi:id="UC09" xmi:type="uml:UseCase">
+				<xmi:Extension extender="Visual Paradigm">
+					<isRoot xmi:value="false"/>
+					<ucRank value="0"/>
+					<justification xmi:value=""/>
+					<businessModel xmi:value="false"/>
+					<useCaseId xmi:value="UC09"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedMember>
+			<ownedMember isAbstract="false" isLeaf="false" name="Gestionar usuarios" xmi:id="UC10" xmi:type="uml:UseCase">
+				<xmi:Extension extender="Visual Paradigm">
+					<isRoot xmi:value="false"/>
+					<ucRank value="0"/>
+					<justification xmi:value=""/>
+					<businessModel xmi:value="false"/>
+					<useCaseId xmi:value="UC10"/>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedMember>
+		</ownedMember>
+		<ownedMember isAbstract="false" isDerived="false" isLeaf="false" xmi:id="Assoc_Admin_UC10" xmi:type="uml:Association">
+			<memberEnd xmi:idref="End_Assoc_Admin_UC10_Actor"/>
+			<ownedEnd aggregation="none" association="Assoc_Admin_UC10" isDerived="false" isDerivedUnion="false" isLeaf="false" isNavigable="true" isReadOnly="false" isStatic="false" type="Actor_Admin" xmi:id="End_Assoc_Admin_UC10_Actor" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm">
+					<associationEnd/>
+					<qualifier name="" xmi:id="Q_Assoc_Admin_UC10_Actor" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<memberEnd xmi:idref="End_Assoc_Admin_UC10_UC"/>
+			<ownedEnd aggregation="none" association="Assoc_Admin_UC10" isDerived="false" isDerivedUnion="false" isLeaf="false" isNavigable="true" isReadOnly="false" isStatic="false" type="UC10" xmi:id="End_Assoc_Admin_UC10_UC" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm">
+					<associationEnd/>
+					<qualifier name="" xmi:id="Q_Assoc_Admin_UC10_UC" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<xmi:Extension extender="Visual Paradigm">
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+		</ownedMember>
+		<ownedMember isAbstract="false" isDerived="false" isLeaf="false" xmi:id="Assoc_Gerente_UC01" xmi:type="uml:Association">
+			<memberEnd xmi:idref="End_Assoc_Gerente_UC01_Actor"/>
+			<ownedEnd aggregation="none" association="Assoc_Gerente_UC01" isDerived="false" isDerivedUnion="false" isLeaf="false" isNavigable="true" isReadOnly="false" isStatic="false" type="Actor_Gerente" xmi:id="End_Assoc_Gerente_UC01_Actor" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm">
+					<associationEnd/>
+					<qualifier name="" xmi:id="Q_Assoc_Gerente_UC01_Actor" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<memberEnd xmi:idref="End_Assoc_Gerente_UC01_UC"/>
+			<ownedEnd aggregation="none" association="Assoc_Gerente_UC01" isDerived="false" isDerivedUnion="false" isLeaf="false" isNavigable="true" isReadOnly="false" isStatic="false" type="UC01" xmi:id="End_Assoc_Gerente_UC01_UC" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm">
+					<associationEnd/>
+					<qualifier name="" xmi:id="Q_Assoc_Gerente_UC01_UC" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<xmi:Extension extender="Visual Paradigm">
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+		</ownedMember>
+		<ownedMember isAbstract="false" isDerived="false" isLeaf="false" xmi:id="Assoc_Gerente_UC06" xmi:type="uml:Association">
+			<memberEnd xmi:idref="End_Assoc_Gerente_UC06_Actor"/>
+			<ownedEnd aggregation="none" association="Assoc_Gerente_UC06" isDerived="false" isDerivedUnion="false" isLeaf="false" isNavigable="true" isReadOnly="false" isStatic="false" type="Actor_Gerente" xmi:id="End_Assoc_Gerente_UC06_Actor" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm">
+					<associationEnd/>
+					<qualifier name="" xmi:id="Q_Assoc_Gerente_UC06_Actor" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<memberEnd xmi:idref="End_Assoc_Gerente_UC06_UC"/>
+			<ownedEnd aggregation="none" association="Assoc_Gerente_UC06" isDerived="false" isDerivedUnion="false" isLeaf="false" isNavigable="true" isReadOnly="false" isStatic="false" type="UC06" xmi:id="End_Assoc_Gerente_UC06_UC" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm">
+					<associationEnd/>
+					<qualifier name="" xmi:id="Q_Assoc_Gerente_UC06_UC" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<xmi:Extension extender="Visual Paradigm">
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+		</ownedMember>
+		<ownedMember isAbstract="false" isDerived="false" isLeaf="false" xmi:id="Assoc_Gerente_UC07" xmi:type="uml:Association">
+			<memberEnd xmi:idref="End_Assoc_Gerente_UC07_Actor"/>
+			<ownedEnd aggregation="none" association="Assoc_Gerente_UC07" isDerived="false" isDerivedUnion="false" isLeaf="false" isNavigable="true" isReadOnly="false" isStatic="false" type="Actor_Gerente" xmi:id="End_Assoc_Gerente_UC07_Actor" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm">
+					<associationEnd/>
+					<qualifier name="" xmi:id="Q_Assoc_Gerente_UC07_Actor" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<memberEnd xmi:idref="End_Assoc_Gerente_UC07_UC"/>
+			<ownedEnd aggregation="none" association="Assoc_Gerente_UC07" isDerived="false" isDerivedUnion="false" isLeaf="false" isNavigable="true" isReadOnly="false" isStatic="false" type="UC07" xmi:id="End_Assoc_Gerente_UC07_UC" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm">
+					<associationEnd/>
+					<qualifier name="" xmi:id="Q_Assoc_Gerente_UC07_UC" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<xmi:Extension extender="Visual Paradigm">
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+		</ownedMember>
+		<ownedMember isAbstract="false" isDerived="false" isLeaf="false" xmi:id="Assoc_Gerente_UC09" xmi:type="uml:Association">
+			<memberEnd xmi:idref="End_Assoc_Gerente_UC09_Actor"/>
+			<ownedEnd aggregation="none" association="Assoc_Gerente_UC09" isDerived="false" isDerivedUnion="false" isLeaf="false" isNavigable="true" isReadOnly="false" isStatic="false" type="Actor_Gerente" xmi:id="End_Assoc_Gerente_UC09_Actor" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm">
+					<associationEnd/>
+					<qualifier name="" xmi:id="Q_Assoc_Gerente_UC09_Actor" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<memberEnd xmi:idref="End_Assoc_Gerente_UC09_UC"/>
+			<ownedEnd aggregation="none" association="Assoc_Gerente_UC09" isDerived="false" isDerivedUnion="false" isLeaf="false" isNavigable="true" isReadOnly="false" isStatic="false" type="UC09" xmi:id="End_Assoc_Gerente_UC09_UC" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm">
+					<associationEnd/>
+					<qualifier name="" xmi:id="Q_Assoc_Gerente_UC09_UC" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<xmi:Extension extender="Visual Paradigm">
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+		</ownedMember>
+		<ownedMember isAbstract="false" isDerived="false" isLeaf="false" xmi:id="Assoc_Cajero_UC01" xmi:type="uml:Association">
+			<memberEnd xmi:idref="End_Assoc_Cajero_UC01_Actor"/>
+			<ownedEnd aggregation="none" association="Assoc_Cajero_UC01" isDerived="false" isDerivedUnion="false" isLeaf="false" isNavigable="true" isReadOnly="false" isStatic="false" type="Actor_Cajero" xmi:id="End_Assoc_Cajero_UC01_Actor" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm">
+					<associationEnd/>
+					<qualifier name="" xmi:id="Q_Assoc_Cajero_UC01_Actor" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<memberEnd xmi:idref="End_Assoc_Cajero_UC01_UC"/>
+			<ownedEnd aggregation="none" association="Assoc_Cajero_UC01" isDerived="false" isDerivedUnion="false" isLeaf="false" isNavigable="true" isReadOnly="false" isStatic="false" type="UC01" xmi:id="End_Assoc_Cajero_UC01_UC" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm">
+					<associationEnd/>
+					<qualifier name="" xmi:id="Q_Assoc_Cajero_UC01_UC" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<xmi:Extension extender="Visual Paradigm">
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+		</ownedMember>
+		<ownedMember isAbstract="false" isDerived="false" isLeaf="false" xmi:id="Assoc_Cajero_UC02" xmi:type="uml:Association">
+			<memberEnd xmi:idref="End_Assoc_Cajero_UC02_Actor"/>
+			<ownedEnd aggregation="none" association="Assoc_Cajero_UC02" isDerived="false" isDerivedUnion="false" isLeaf="false" isNavigable="true" isReadOnly="false" isStatic="false" type="Actor_Cajero" xmi:id="End_Assoc_Cajero_UC02_Actor" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm">
+					<associationEnd/>
+					<qualifier name="" xmi:id="Q_Assoc_Cajero_UC02_Actor" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<memberEnd xmi:idref="End_Assoc_Cajero_UC02_UC"/>
+			<ownedEnd aggregation="none" association="Assoc_Cajero_UC02" isDerived="false" isDerivedUnion="false" isLeaf="false" isNavigable="true" isReadOnly="false" isStatic="false" type="UC02" xmi:id="End_Assoc_Cajero_UC02_UC" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm">
+					<associationEnd/>
+					<qualifier name="" xmi:id="Q_Assoc_Cajero_UC02_UC" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<xmi:Extension extender="Visual Paradigm">
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+		</ownedMember>
+		<ownedMember isAbstract="false" isDerived="false" isLeaf="false" xmi:id="Assoc_Cajero_UC03" xmi:type="uml:Association">
+			<memberEnd xmi:idref="End_Assoc_Cajero_UC03_Actor"/>
+			<ownedEnd aggregation="none" association="Assoc_Cajero_UC03" isDerived="false" isDerivedUnion="false" isLeaf="false" isNavigable="true" isReadOnly="false" isStatic="false" type="Actor_Cajero" xmi:id="End_Assoc_Cajero_UC03_Actor" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm">
+					<associationEnd/>
+					<qualifier name="" xmi:id="Q_Assoc_Cajero_UC03_Actor" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<memberEnd xmi:idref="End_Assoc_Cajero_UC03_UC"/>
+			<ownedEnd aggregation="none" association="Assoc_Cajero_UC03" isDerived="false" isDerivedUnion="false" isLeaf="false" isNavigable="true" isReadOnly="false" isStatic="false" type="UC03" xmi:id="End_Assoc_Cajero_UC03_UC" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm">
+					<associationEnd/>
+					<qualifier name="" xmi:id="Q_Assoc_Cajero_UC03_UC" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<xmi:Extension extender="Visual Paradigm">
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+		</ownedMember>
+		<ownedMember isAbstract="false" isDerived="false" isLeaf="false" xmi:id="Assoc_Cajero_UC04" xmi:type="uml:Association">
+			<memberEnd xmi:idref="End_Assoc_Cajero_UC04_Actor"/>
+			<ownedEnd aggregation="none" association="Assoc_Cajero_UC04" isDerived="false" isDerivedUnion="false" isLeaf="false" isNavigable="true" isReadOnly="false" isStatic="false" type="Actor_Cajero" xmi:id="End_Assoc_Cajero_UC04_Actor" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm">
+					<associationEnd/>
+					<qualifier name="" xmi:id="Q_Assoc_Cajero_UC04_Actor" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<memberEnd xmi:idref="End_Assoc_Cajero_UC04_UC"/>
+			<ownedEnd aggregation="none" association="Assoc_Cajero_UC04" isDerived="false" isDerivedUnion="false" isLeaf="false" isNavigable="true" isReadOnly="false" isStatic="false" type="UC04" xmi:id="End_Assoc_Cajero_UC04_UC" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm">
+					<associationEnd/>
+					<qualifier name="" xmi:id="Q_Assoc_Cajero_UC04_UC" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<xmi:Extension extender="Visual Paradigm">
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+		</ownedMember>
+		<ownedMember isAbstract="false" isDerived="false" isLeaf="false" xmi:id="Assoc_Cajero_UC05" xmi:type="uml:Association">
+			<memberEnd xmi:idref="End_Assoc_Cajero_UC05_Actor"/>
+			<ownedEnd aggregation="none" association="Assoc_Cajero_UC05" isDerived="false" isDerivedUnion="false" isLeaf="false" isNavigable="true" isReadOnly="false" isStatic="false" type="Actor_Cajero" xmi:id="End_Assoc_Cajero_UC05_Actor" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm">
+					<associationEnd/>
+					<qualifier name="" xmi:id="Q_Assoc_Cajero_UC05_Actor" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<memberEnd xmi:idref="End_Assoc_Cajero_UC05_UC"/>
+			<ownedEnd aggregation="none" association="Assoc_Cajero_UC05" isDerived="false" isDerivedUnion="false" isLeaf="false" isNavigable="true" isReadOnly="false" isStatic="false" type="UC05" xmi:id="End_Assoc_Cajero_UC05_UC" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm">
+					<associationEnd/>
+					<qualifier name="" xmi:id="Q_Assoc_Cajero_UC05_UC" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<xmi:Extension extender="Visual Paradigm">
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+		</ownedMember>
+		<ownedMember isAbstract="false" isDerived="false" isLeaf="false" xmi:id="Assoc_Cajero_UC06" xmi:type="uml:Association">
+			<memberEnd xmi:idref="End_Assoc_Cajero_UC06_Actor"/>
+			<ownedEnd aggregation="none" association="Assoc_Cajero_UC06" isDerived="false" isDerivedUnion="false" isLeaf="false" isNavigable="true" isReadOnly="false" isStatic="false" type="Actor_Cajero" xmi:id="End_Assoc_Cajero_UC06_Actor" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm">
+					<associationEnd/>
+					<qualifier name="" xmi:id="Q_Assoc_Cajero_UC06_Actor" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<memberEnd xmi:idref="End_Assoc_Cajero_UC06_UC"/>
+			<ownedEnd aggregation="none" association="Assoc_Cajero_UC06" isDerived="false" isDerivedUnion="false" isLeaf="false" isNavigable="true" isReadOnly="false" isStatic="false" type="UC06" xmi:id="End_Assoc_Cajero_UC06_UC" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm">
+					<associationEnd/>
+					<qualifier name="" xmi:id="Q_Assoc_Cajero_UC06_UC" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<xmi:Extension extender="Visual Paradigm">
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+		</ownedMember>
+		<ownedMember isAbstract="false" isDerived="false" isLeaf="false" xmi:id="Assoc_Cajero_UC07" xmi:type="uml:Association">
+			<memberEnd xmi:idref="End_Assoc_Cajero_UC07_Actor"/>
+			<ownedEnd aggregation="none" association="Assoc_Cajero_UC07" isDerived="false" isDerivedUnion="false" isLeaf="false" isNavigable="true" isReadOnly="false" isStatic="false" type="Actor_Cajero" xmi:id="End_Assoc_Cajero_UC07_Actor" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm">
+					<associationEnd/>
+					<qualifier name="" xmi:id="Q_Assoc_Cajero_UC07_Actor" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<memberEnd xmi:idref="End_Assoc_Cajero_UC07_UC"/>
+			<ownedEnd aggregation="none" association="Assoc_Cajero_UC07" isDerived="false" isDerivedUnion="false" isLeaf="false" isNavigable="true" isReadOnly="false" isStatic="false" type="UC07" xmi:id="End_Assoc_Cajero_UC07_UC" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm">
+					<associationEnd/>
+					<qualifier name="" xmi:id="Q_Assoc_Cajero_UC07_UC" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<xmi:Extension extender="Visual Paradigm">
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+		</ownedMember>
+		<ownedMember isAbstract="false" isDerived="false" isLeaf="false" xmi:id="Assoc_Cajero_UC08" xmi:type="uml:Association">
+			<memberEnd xmi:idref="End_Assoc_Cajero_UC08_Actor"/>
+			<ownedEnd aggregation="none" association="Assoc_Cajero_UC08" isDerived="false" isDerivedUnion="false" isLeaf="false" isNavigable="true" isReadOnly="false" isStatic="false" type="Actor_Cajero" xmi:id="End_Assoc_Cajero_UC08_Actor" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm">
+					<associationEnd/>
+					<qualifier name="" xmi:id="Q_Assoc_Cajero_UC08_Actor" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<memberEnd xmi:idref="End_Assoc_Cajero_UC08_UC"/>
+			<ownedEnd aggregation="none" association="Assoc_Cajero_UC08" isDerived="false" isDerivedUnion="false" isLeaf="false" isNavigable="true" isReadOnly="false" isStatic="false" type="UC08" xmi:id="End_Assoc_Cajero_UC08_UC" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm">
+					<associationEnd/>
+					<qualifier name="" xmi:id="Q_Assoc_Cajero_UC08_UC" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<xmi:Extension extender="Visual Paradigm">
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+		</ownedMember>
+		<ownedMember isAbstract="false" isDerived="false" isLeaf="false" xmi:id="Assoc_Cajero_UC09" xmi:type="uml:Association">
+			<memberEnd xmi:idref="End_Assoc_Cajero_UC09_Actor"/>
+			<ownedEnd aggregation="none" association="Assoc_Cajero_UC09" isDerived="false" isDerivedUnion="false" isLeaf="false" isNavigable="true" isReadOnly="false" isStatic="false" type="Actor_Cajero" xmi:id="End_Assoc_Cajero_UC09_Actor" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm">
+					<associationEnd/>
+					<qualifier name="" xmi:id="Q_Assoc_Cajero_UC09_Actor" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<memberEnd xmi:idref="End_Assoc_Cajero_UC09_UC"/>
+			<ownedEnd aggregation="none" association="Assoc_Cajero_UC09" isDerived="false" isDerivedUnion="false" isLeaf="false" isNavigable="true" isReadOnly="false" isStatic="false" type="UC09" xmi:id="End_Assoc_Cajero_UC09_UC" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm">
+					<associationEnd/>
+					<qualifier name="" xmi:id="Q_Assoc_Cajero_UC09_UC" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<xmi:Extension extender="Visual Paradigm">
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+		</ownedMember>
+		<ownedMember isAbstract="false" isDerived="false" isLeaf="false" xmi:id="Assoc_Empleado_UC01" xmi:type="uml:Association">
+			<memberEnd xmi:idref="End_Assoc_Empleado_UC01_Actor"/>
+			<ownedEnd aggregation="none" association="Assoc_Empleado_UC01" isDerived="false" isDerivedUnion="false" isLeaf="false" isNavigable="true" isReadOnly="false" isStatic="false" type="Actor_Empleado" xmi:id="End_Assoc_Empleado_UC01_Actor" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm">
+					<associationEnd/>
+					<qualifier name="" xmi:id="Q_Assoc_Empleado_UC01_Actor" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<memberEnd xmi:idref="End_Assoc_Empleado_UC01_UC"/>
+			<ownedEnd aggregation="none" association="Assoc_Empleado_UC01" isDerived="false" isDerivedUnion="false" isLeaf="false" isNavigable="true" isReadOnly="false" isStatic="false" type="UC01" xmi:id="End_Assoc_Empleado_UC01_UC" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm">
+					<associationEnd/>
+					<qualifier name="" xmi:id="Q_Assoc_Empleado_UC01_UC" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<xmi:Extension extender="Visual Paradigm">
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+		</ownedMember>
+		<ownedMember isAbstract="false" isDerived="false" isLeaf="false" xmi:id="Assoc_Empleado_UC02" xmi:type="uml:Association">
+			<memberEnd xmi:idref="End_Assoc_Empleado_UC02_Actor"/>
+			<ownedEnd aggregation="none" association="Assoc_Empleado_UC02" isDerived="false" isDerivedUnion="false" isLeaf="false" isNavigable="true" isReadOnly="false" isStatic="false" type="Actor_Empleado" xmi:id="End_Assoc_Empleado_UC02_Actor" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm">
+					<associationEnd/>
+					<qualifier name="" xmi:id="Q_Assoc_Empleado_UC02_Actor" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<memberEnd xmi:idref="End_Assoc_Empleado_UC02_UC"/>
+			<ownedEnd aggregation="none" association="Assoc_Empleado_UC02" isDerived="false" isDerivedUnion="false" isLeaf="false" isNavigable="true" isReadOnly="false" isStatic="false" type="UC02" xmi:id="End_Assoc_Empleado_UC02_UC" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm">
+					<associationEnd/>
+					<qualifier name="" xmi:id="Q_Assoc_Empleado_UC02_UC" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<xmi:Extension extender="Visual Paradigm">
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+		</ownedMember>
+		<ownedMember isAbstract="false" isDerived="false" isLeaf="false" xmi:id="Assoc_Empleado_UC03" xmi:type="uml:Association">
+			<memberEnd xmi:idref="End_Assoc_Empleado_UC03_Actor"/>
+			<ownedEnd aggregation="none" association="Assoc_Empleado_UC03" isDerived="false" isDerivedUnion="false" isLeaf="false" isNavigable="true" isReadOnly="false" isStatic="false" type="Actor_Empleado" xmi:id="End_Assoc_Empleado_UC03_Actor" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm">
+					<associationEnd/>
+					<qualifier name="" xmi:id="Q_Assoc_Empleado_UC03_Actor" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<memberEnd xmi:idref="End_Assoc_Empleado_UC03_UC"/>
+			<ownedEnd aggregation="none" association="Assoc_Empleado_UC03" isDerived="false" isDerivedUnion="false" isLeaf="false" isNavigable="true" isReadOnly="false" isStatic="false" type="UC03" xmi:id="End_Assoc_Empleado_UC03_UC" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm">
+					<associationEnd/>
+					<qualifier name="" xmi:id="Q_Assoc_Empleado_UC03_UC" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<xmi:Extension extender="Visual Paradigm">
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+		</ownedMember>
+		<ownedMember isAbstract="false" isDerived="false" isLeaf="false" xmi:id="Assoc_Empleado_UC04" xmi:type="uml:Association">
+			<memberEnd xmi:idref="End_Assoc_Empleado_UC04_Actor"/>
+			<ownedEnd aggregation="none" association="Assoc_Empleado_UC04" isDerived="false" isDerivedUnion="false" isLeaf="false" isNavigable="true" isReadOnly="false" isStatic="false" type="Actor_Empleado" xmi:id="End_Assoc_Empleado_UC04_Actor" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm">
+					<associationEnd/>
+					<qualifier name="" xmi:id="Q_Assoc_Empleado_UC04_Actor" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<memberEnd xmi:idref="End_Assoc_Empleado_UC04_UC"/>
+			<ownedEnd aggregation="none" association="Assoc_Empleado_UC04" isDerived="false" isDerivedUnion="false" isLeaf="false" isNavigable="true" isReadOnly="false" isStatic="false" type="UC04" xmi:id="End_Assoc_Empleado_UC04_UC" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm">
+					<associationEnd/>
+					<qualifier name="" xmi:id="Q_Assoc_Empleado_UC04_UC" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<xmi:Extension extender="Visual Paradigm">
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+		</ownedMember>
+		<ownedMember isAbstract="false" isDerived="false" isLeaf="false" xmi:id="Assoc_Empleado_UC05" xmi:type="uml:Association">
+			<memberEnd xmi:idref="End_Assoc_Empleado_UC05_Actor"/>
+			<ownedEnd aggregation="none" association="Assoc_Empleado_UC05" isDerived="false" isDerivedUnion="false" isLeaf="false" isNavigable="true" isReadOnly="false" isStatic="false" type="Actor_Empleado" xmi:id="End_Assoc_Empleado_UC05_Actor" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm">
+					<associationEnd/>
+					<qualifier name="" xmi:id="Q_Assoc_Empleado_UC05_Actor" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<memberEnd xmi:idref="End_Assoc_Empleado_UC05_UC"/>
+			<ownedEnd aggregation="none" association="Assoc_Empleado_UC05" isDerived="false" isDerivedUnion="false" isLeaf="false" isNavigable="true" isReadOnly="false" isStatic="false" type="UC05" xmi:id="End_Assoc_Empleado_UC05_UC" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm">
+					<associationEnd/>
+					<qualifier name="" xmi:id="Q_Assoc_Empleado_UC05_UC" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<xmi:Extension extender="Visual Paradigm">
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+		</ownedMember>
+		<ownedMember isAbstract="false" isDerived="false" isLeaf="false" xmi:id="Assoc_Empleado_UC08" xmi:type="uml:Association">
+			<memberEnd xmi:idref="End_Assoc_Empleado_UC08_Actor"/>
+			<ownedEnd aggregation="none" association="Assoc_Empleado_UC08" isDerived="false" isDerivedUnion="false" isLeaf="false" isNavigable="true" isReadOnly="false" isStatic="false" type="Actor_Empleado" xmi:id="End_Assoc_Empleado_UC08_Actor" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm">
+					<associationEnd/>
+					<qualifier name="" xmi:id="Q_Assoc_Empleado_UC08_Actor" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<memberEnd xmi:idref="End_Assoc_Empleado_UC08_UC"/>
+			<ownedEnd aggregation="none" association="Assoc_Empleado_UC08" isDerived="false" isDerivedUnion="false" isLeaf="false" isNavigable="true" isReadOnly="false" isStatic="false" type="UC08" xmi:id="End_Assoc_Empleado_UC08_UC" xmi:type="uml:Property">
+				<xmi:Extension extender="Visual Paradigm">
+					<associationEnd/>
+					<qualifier name="" xmi:id="Q_Assoc_Empleado_UC08_UC" xmi:type="qualifier">
+						<xmi:Extension extender="Visual Paradigm">
+							<qualityScore value="-1"/>
+						</xmi:Extension>
+					</qualifier>
+					<qualityScore value="-1"/>
+				</xmi:Extension>
+			</ownedEnd>
+			<xmi:Extension extender="Visual Paradigm">
+				<qualityScore value="-1"/>
+			</xmi:Extension>
+		</ownedMember>
+	</uml:Model>
+	<uml:Diagram diagramType="UseCaseDiagram" documentation="Diagrama simplificado de casos de uso de FlowDesk." name="FlowDesk - Casos de Uso Simplificado" toolName="Visual Paradigm" xmi:id="FlowDesk_UseCaseDiagram_Clean">
+		<xmi:Extension extender="Visual Paradigm">
+			<properties>
+				<ashowShapeStereotypeIconName value="true"/>
+				<ashowAllocatedFrom value="true"/>
+				<ashowAllocatedTo value="true"/>
+				<apmAuthor value="FlowDesk"/>
+				<apmCreateDateTime value="1733875200000"/>
+				<apmLastModified value="1733875200000"/>
+				<ashowPackageNameStyle value="0"/>
+				<ashowConnectorName value="0"/>
+				<apaintConnectorThroughLabel value="0"/>
+				<aeditable value="true"/>
+				<afollowDiagramParentElement value="true"/>
+				<aautoFitShapesSize value="false"/>
+				<ashowTaggedValues value="false"/>
+				<ahideEmptyTaggedValues value="false"/>
+				<ashowStereotypes value="true"/>
+				<ashowConstraints value="false"/>
+				<aalignToGrid value="false"/>
+				<agridVisible value="false"/>
+				<agridWidth value="10"/>
+				<agridHeight value="10"/>
+				<agridColor value="Cr:192,192,192,255"/>
+				<adiagramBackground value="Cr:255,255,255,255"/>
+				<aconnectorStyle value="1"/>
+				<aconnectorLineJumps value="0"/>
+				<aconnectorLineJumpsSize value="0"/>
+				<aconnectionPointStyle value="0"/>
+				<aconnectorLabelOrientation value="0"/>
+				<amodelElementNameAlignment value="4"/>
+				<ashapePresentationOption value="0"/>
+				<azoomRatio value="1.0"/>
+				<amaximized value="false"/>
+				<ax value="0"/>
+				<ay value="0"/>
+				<awidth value="0"/>
+				<aheight value="0"/>
+				<ashowUseCaseExtensionPoint value="false"/>
+				<ashowUseCaseId value="false"/>
+				<auseCaseDisplayOption value="0"/>
+				<a_actorDisplayOption value="0"/>
+			</properties>
+		</xmi:Extension>
+		<uml:Diagram.element>
+			<uml:DiagramElement geometry="240,50,420,850" preferredShapeType="System" subject="FlowDesk_System" xmi:id="DE_FlowDesk_System">
+				<xmi:Extension extender="Visual Paradigm">
+					<captionBounds value="0,0,420,20"/>
+					<bounds x="240" y="50" width="420" height="850"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="6"/>
+					<properties>
+						<azOrder value="0"/>
+						<abackground value="Cr:255,255,255,255"/>
+						<aforeground value="Cr:11,74,111,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<apresentationOption value="4"/>
+						<aprimitiveShapeType value="0"/>
+						<ashowStereotypeIconName value="0"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="2"/>
+						<amodelElementNameAlignment value="9"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+						<acaptionAlignment value="0"/>
+					</properties>
+				</xmi:Extension>
+				<elementFill color1="Cr:255,255,255,255" color2="" style="1" transparency="0" type="1"/>
+				<elementFont bold="false" color="Cr:11,74,111,255" italic="false" name="Segoe UI" size="11" style="0"/>
+				<elementLine color="Cr:11,74,111,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="60,120,60,100" preferredShapeType="Actor" subject="Actor_Admin" xmi:id="DE_Actor_Admin">
+				<xmi:Extension extender="Visual Paradigm">
+					<captionBounds value="30,220,120,16"/>
+					<bounds x="60" y="120" width="60" height="100"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="4"/>
+					<properties>
+						<azOrder value="3"/>
+						<abackground value="Cr:230,242,248,255"/>
+						<aforeground value="Cr:11,74,111,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<apresentationOption value="4"/>
+						<aprimitiveShapeType value="0"/>
+						<ashowStereotypeIconName value="0"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="2"/>
+						<amodelElementNameAlignment value="9"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+						<adisplayOption value="3"/>
+					</properties>
+				</xmi:Extension>
+				<elementFill color1="Cr:230,242,248,255" color2="" style="1" transparency="0" type="1"/>
+				<elementFont bold="false" color="Cr:11,74,111,255" italic="false" name="Segoe UI" size="11" style="0"/>
+				<elementLine color="Cr:11,74,111,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="60,320,60,100" preferredShapeType="Actor" subject="Actor_Gerente" xmi:id="DE_Actor_Gerente">
+				<xmi:Extension extender="Visual Paradigm">
+					<captionBounds value="30,420,120,16"/>
+					<bounds x="60" y="320" width="60" height="100"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="4"/>
+					<properties>
+						<azOrder value="3"/>
+						<abackground value="Cr:230,242,248,255"/>
+						<aforeground value="Cr:11,74,111,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<apresentationOption value="4"/>
+						<aprimitiveShapeType value="0"/>
+						<ashowStereotypeIconName value="0"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="2"/>
+						<amodelElementNameAlignment value="9"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+						<adisplayOption value="3"/>
+					</properties>
+				</xmi:Extension>
+				<elementFill color1="Cr:230,242,248,255" color2="" style="1" transparency="0" type="1"/>
+				<elementFont bold="false" color="Cr:11,74,111,255" italic="false" name="Segoe UI" size="11" style="0"/>
+				<elementLine color="Cr:11,74,111,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="60,520,60,100" preferredShapeType="Actor" subject="Actor_Cajero" xmi:id="DE_Actor_Cajero">
+				<xmi:Extension extender="Visual Paradigm">
+					<captionBounds value="30,620,120,16"/>
+					<bounds x="60" y="520" width="60" height="100"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="4"/>
+					<properties>
+						<azOrder value="3"/>
+						<abackground value="Cr:230,242,248,255"/>
+						<aforeground value="Cr:11,74,111,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<apresentationOption value="4"/>
+						<aprimitiveShapeType value="0"/>
+						<ashowStereotypeIconName value="0"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="2"/>
+						<amodelElementNameAlignment value="9"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+						<adisplayOption value="3"/>
+					</properties>
+				</xmi:Extension>
+				<elementFill color1="Cr:230,242,248,255" color2="" style="1" transparency="0" type="1"/>
+				<elementFont bold="false" color="Cr:11,74,111,255" italic="false" name="Segoe UI" size="11" style="0"/>
+				<elementLine color="Cr:11,74,111,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="60,720,60,100" preferredShapeType="Actor" subject="Actor_Empleado" xmi:id="DE_Actor_Empleado">
+				<xmi:Extension extender="Visual Paradigm">
+					<captionBounds value="30,820,120,16"/>
+					<bounds x="60" y="720" width="60" height="100"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="4"/>
+					<properties>
+						<azOrder value="3"/>
+						<abackground value="Cr:230,242,248,255"/>
+						<aforeground value="Cr:11,74,111,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<apresentationOption value="4"/>
+						<aprimitiveShapeType value="0"/>
+						<ashowStereotypeIconName value="0"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="2"/>
+						<amodelElementNameAlignment value="9"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+						<adisplayOption value="3"/>
+					</properties>
+				</xmi:Extension>
+				<elementFill color1="Cr:230,242,248,255" color2="" style="1" transparency="0" type="1"/>
+				<elementFont bold="false" color="Cr:11,74,111,255" italic="false" name="Segoe UI" size="11" style="0"/>
+				<elementLine color="Cr:11,74,111,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="340,100,220,55" preferredShapeType="UseCase" subject="UC01" xmi:id="DE_UC01">
+				<xmi:Extension extender="Visual Paradigm">
+					<captionBounds value="0,0,220,55"/>
+					<bounds x="340" y="100" width="220" height="55"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="6"/>
+					<properties>
+						<azOrder value="2"/>
+						<abackground value="Cr:247,251,255,255"/>
+						<aforeground value="Cr:26,37,48,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<apresentationOption value="4"/>
+						<aprimitiveShapeType value="0"/>
+						<ashowStereotypeIconName value="0"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="2"/>
+						<amodelElementNameAlignment value="9"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+						<adisplayOption value="3"/>
+					</properties>
+					<parentDiagramElement idref="DE_FlowDesk_System"/>
+				</xmi:Extension>
+				<elementFill color1="Cr:247,251,255,255" color2="" style="1" transparency="0" type="1"/>
+				<elementFont bold="false" color="Cr:26,37,48,255" italic="false" name="Segoe UI" size="11" style="0"/>
+				<elementLine color="Cr:11,74,111,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="340,175,220,55" preferredShapeType="UseCase" subject="UC02" xmi:id="DE_UC02">
+				<xmi:Extension extender="Visual Paradigm">
+					<captionBounds value="0,0,220,55"/>
+					<bounds x="340" y="175" width="220" height="55"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="6"/>
+					<properties>
+						<azOrder value="2"/>
+						<abackground value="Cr:247,251,255,255"/>
+						<aforeground value="Cr:26,37,48,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<apresentationOption value="4"/>
+						<aprimitiveShapeType value="0"/>
+						<ashowStereotypeIconName value="0"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="2"/>
+						<amodelElementNameAlignment value="9"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+						<adisplayOption value="3"/>
+					</properties>
+					<parentDiagramElement idref="DE_FlowDesk_System"/>
+				</xmi:Extension>
+				<elementFill color1="Cr:247,251,255,255" color2="" style="1" transparency="0" type="1"/>
+				<elementFont bold="false" color="Cr:26,37,48,255" italic="false" name="Segoe UI" size="11" style="0"/>
+				<elementLine color="Cr:11,74,111,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="340,250,220,55" preferredShapeType="UseCase" subject="UC03" xmi:id="DE_UC03">
+				<xmi:Extension extender="Visual Paradigm">
+					<captionBounds value="0,0,220,55"/>
+					<bounds x="340" y="250" width="220" height="55"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="6"/>
+					<properties>
+						<azOrder value="2"/>
+						<abackground value="Cr:247,251,255,255"/>
+						<aforeground value="Cr:26,37,48,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<apresentationOption value="4"/>
+						<aprimitiveShapeType value="0"/>
+						<ashowStereotypeIconName value="0"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="2"/>
+						<amodelElementNameAlignment value="9"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+						<adisplayOption value="3"/>
+					</properties>
+					<parentDiagramElement idref="DE_FlowDesk_System"/>
+				</xmi:Extension>
+				<elementFill color1="Cr:247,251,255,255" color2="" style="1" transparency="0" type="1"/>
+				<elementFont bold="false" color="Cr:26,37,48,255" italic="false" name="Segoe UI" size="11" style="0"/>
+				<elementLine color="Cr:11,74,111,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="340,325,220,55" preferredShapeType="UseCase" subject="UC04" xmi:id="DE_UC04">
+				<xmi:Extension extender="Visual Paradigm">
+					<captionBounds value="0,0,220,55"/>
+					<bounds x="340" y="325" width="220" height="55"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="6"/>
+					<properties>
+						<azOrder value="2"/>
+						<abackground value="Cr:247,251,255,255"/>
+						<aforeground value="Cr:26,37,48,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<apresentationOption value="4"/>
+						<aprimitiveShapeType value="0"/>
+						<ashowStereotypeIconName value="0"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="2"/>
+						<amodelElementNameAlignment value="9"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+						<adisplayOption value="3"/>
+					</properties>
+					<parentDiagramElement idref="DE_FlowDesk_System"/>
+				</xmi:Extension>
+				<elementFill color1="Cr:247,251,255,255" color2="" style="1" transparency="0" type="1"/>
+				<elementFont bold="false" color="Cr:26,37,48,255" italic="false" name="Segoe UI" size="11" style="0"/>
+				<elementLine color="Cr:11,74,111,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="340,400,220,55" preferredShapeType="UseCase" subject="UC05" xmi:id="DE_UC05">
+				<xmi:Extension extender="Visual Paradigm">
+					<captionBounds value="0,0,220,55"/>
+					<bounds x="340" y="400" width="220" height="55"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="6"/>
+					<properties>
+						<azOrder value="2"/>
+						<abackground value="Cr:247,251,255,255"/>
+						<aforeground value="Cr:26,37,48,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<apresentationOption value="4"/>
+						<aprimitiveShapeType value="0"/>
+						<ashowStereotypeIconName value="0"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="2"/>
+						<amodelElementNameAlignment value="9"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+						<adisplayOption value="3"/>
+					</properties>
+					<parentDiagramElement idref="DE_FlowDesk_System"/>
+				</xmi:Extension>
+				<elementFill color1="Cr:247,251,255,255" color2="" style="1" transparency="0" type="1"/>
+				<elementFont bold="false" color="Cr:26,37,48,255" italic="false" name="Segoe UI" size="11" style="0"/>
+				<elementLine color="Cr:11,74,111,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="340,475,220,55" preferredShapeType="UseCase" subject="UC06" xmi:id="DE_UC06">
+				<xmi:Extension extender="Visual Paradigm">
+					<captionBounds value="0,0,220,55"/>
+					<bounds x="340" y="475" width="220" height="55"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="6"/>
+					<properties>
+						<azOrder value="2"/>
+						<abackground value="Cr:247,251,255,255"/>
+						<aforeground value="Cr:26,37,48,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<apresentationOption value="4"/>
+						<aprimitiveShapeType value="0"/>
+						<ashowStereotypeIconName value="0"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="2"/>
+						<amodelElementNameAlignment value="9"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+						<adisplayOption value="3"/>
+					</properties>
+					<parentDiagramElement idref="DE_FlowDesk_System"/>
+				</xmi:Extension>
+				<elementFill color1="Cr:247,251,255,255" color2="" style="1" transparency="0" type="1"/>
+				<elementFont bold="false" color="Cr:26,37,48,255" italic="false" name="Segoe UI" size="11" style="0"/>
+				<elementLine color="Cr:11,74,111,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="340,550,220,55" preferredShapeType="UseCase" subject="UC07" xmi:id="DE_UC07">
+				<xmi:Extension extender="Visual Paradigm">
+					<captionBounds value="0,0,220,55"/>
+					<bounds x="340" y="550" width="220" height="55"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="6"/>
+					<properties>
+						<azOrder value="2"/>
+						<abackground value="Cr:247,251,255,255"/>
+						<aforeground value="Cr:26,37,48,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<apresentationOption value="4"/>
+						<aprimitiveShapeType value="0"/>
+						<ashowStereotypeIconName value="0"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="2"/>
+						<amodelElementNameAlignment value="9"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+						<adisplayOption value="3"/>
+					</properties>
+					<parentDiagramElement idref="DE_FlowDesk_System"/>
+				</xmi:Extension>
+				<elementFill color1="Cr:247,251,255,255" color2="" style="1" transparency="0" type="1"/>
+				<elementFont bold="false" color="Cr:26,37,48,255" italic="false" name="Segoe UI" size="11" style="0"/>
+				<elementLine color="Cr:11,74,111,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="340,625,220,55" preferredShapeType="UseCase" subject="UC08" xmi:id="DE_UC08">
+				<xmi:Extension extender="Visual Paradigm">
+					<captionBounds value="0,0,220,55"/>
+					<bounds x="340" y="625" width="220" height="55"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="6"/>
+					<properties>
+						<azOrder value="2"/>
+						<abackground value="Cr:247,251,255,255"/>
+						<aforeground value="Cr:26,37,48,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<apresentationOption value="4"/>
+						<aprimitiveShapeType value="0"/>
+						<ashowStereotypeIconName value="0"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="2"/>
+						<amodelElementNameAlignment value="9"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+						<adisplayOption value="3"/>
+					</properties>
+					<parentDiagramElement idref="DE_FlowDesk_System"/>
+				</xmi:Extension>
+				<elementFill color1="Cr:247,251,255,255" color2="" style="1" transparency="0" type="1"/>
+				<elementFont bold="false" color="Cr:26,37,48,255" italic="false" name="Segoe UI" size="11" style="0"/>
+				<elementLine color="Cr:11,74,111,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="340,700,220,55" preferredShapeType="UseCase" subject="UC09" xmi:id="DE_UC09">
+				<xmi:Extension extender="Visual Paradigm">
+					<captionBounds value="0,0,220,55"/>
+					<bounds x="340" y="700" width="220" height="55"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="6"/>
+					<properties>
+						<azOrder value="2"/>
+						<abackground value="Cr:247,251,255,255"/>
+						<aforeground value="Cr:26,37,48,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<apresentationOption value="4"/>
+						<aprimitiveShapeType value="0"/>
+						<ashowStereotypeIconName value="0"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="2"/>
+						<amodelElementNameAlignment value="9"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+						<adisplayOption value="3"/>
+					</properties>
+					<parentDiagramElement idref="DE_FlowDesk_System"/>
+				</xmi:Extension>
+				<elementFill color1="Cr:247,251,255,255" color2="" style="1" transparency="0" type="1"/>
+				<elementFont bold="false" color="Cr:26,37,48,255" italic="false" name="Segoe UI" size="11" style="0"/>
+				<elementLine color="Cr:11,74,111,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement geometry="340,775,220,55" preferredShapeType="UseCase" subject="UC10" xmi:id="DE_UC10">
+				<xmi:Extension extender="Visual Paradigm">
+					<captionBounds value="0,0,220,55"/>
+					<bounds x="340" y="775" width="220" height="55"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="6"/>
+					<properties>
+						<azOrder value="2"/>
+						<abackground value="Cr:247,251,255,255"/>
+						<aforeground value="Cr:26,37,48,255"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<apresentationOption value="4"/>
+						<aprimitiveShapeType value="0"/>
+						<ashowStereotypeIconName value="0"/>
+						<ashowAllocatedFrom value="0"/>
+						<ashowAllocatedTo value="0"/>
+						<aoverrideAppearanceWithStereotypeIcon value="true"/>
+						<arequestSetSizeOption value="0"/>
+						<aparentConnectorHeaderLength value="40"/>
+						<aparentConnectorLineLength value="10"/>
+						<aconnectToPoint value="true"/>
+						<aparentConnectorDTheta value="0.0"/>
+						<aconnectionPointType value="2"/>
+						<amodelElementNameAlignment value="9"/>
+						<arequestDefaultSize value="false"/>
+						<arequestFitSize value="false"/>
+						<arequestFitSizeFromCenter value="false"/>
+						<adisplayOption value="3"/>
+					</properties>
+					<parentDiagramElement idref="DE_FlowDesk_System"/>
+				</xmi:Extension>
+				<elementFill color1="Cr:247,251,255,255" color2="" style="1" transparency="0" type="1"/>
+				<elementFont bold="false" color="Cr:26,37,48,255" italic="false" name="Segoe UI" size="11" style="0"/>
+				<elementLine color="Cr:11,74,111,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement fromDiagramElement="DE_Actor_Admin" geometry="120,170;165,170;165,803;340,803;" preferredShapeType="Association" subject="Assoc_Admin_UC10" toDiagramElement="DE_UC10" xmi:id="DE_Assoc_Admin_UC10">
+				<xmi:Extension extender="Visual Paradigm">
+					<captionBounds value="0,0,20,0"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="1"/>
+					<properties>
+						<azOrder value="50"/>
+						<abackground value="Cr:255,255,255,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<acreatorDiagramType value="UseCaseDiagram"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<aconnectorStyle value="3"/>
+						<aconnectorLineJumps value="4"/>
+						<aconnectorLabelOrientation value="4"/>
+						<afromShapeXDiff value="0"/>
+						<afromShapeYDiff value="0"/>
+						<atoShapeXDiff value="0"/>
+						<atoShapeYDiff value="0"/>
+						<afromConnectType value="0"/>
+						<atoConnectType value="0"/>
+						<auseFromShapeCenter value="true"/>
+						<auseToShapeCenter value="true"/>
+						<afromPinType value="1"/>
+						<atoPinType value="1"/>
+						<arequestRebuild value="false"/>
+						<ashowConnectorName value="2"/>
+						<apaintThroughLabel value="2"/>
+					</properties>
+				</xmi:Extension>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Segoe UI" size="11" style="0"/>
+				<elementLine color="Cr:11,74,111,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement fromDiagramElement="DE_Actor_Gerente" geometry="120,370;175,370;175,128;340,128;" preferredShapeType="Association" subject="Assoc_Gerente_UC01" toDiagramElement="DE_UC01" xmi:id="DE_Assoc_Gerente_UC01">
+				<xmi:Extension extender="Visual Paradigm">
+					<captionBounds value="0,0,20,0"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="1"/>
+					<properties>
+						<azOrder value="50"/>
+						<abackground value="Cr:255,255,255,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<acreatorDiagramType value="UseCaseDiagram"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<aconnectorStyle value="3"/>
+						<aconnectorLineJumps value="4"/>
+						<aconnectorLabelOrientation value="4"/>
+						<afromShapeXDiff value="0"/>
+						<afromShapeYDiff value="0"/>
+						<atoShapeXDiff value="0"/>
+						<atoShapeYDiff value="0"/>
+						<afromConnectType value="0"/>
+						<atoConnectType value="0"/>
+						<auseFromShapeCenter value="true"/>
+						<auseToShapeCenter value="true"/>
+						<afromPinType value="1"/>
+						<atoPinType value="1"/>
+						<arequestRebuild value="false"/>
+						<ashowConnectorName value="2"/>
+						<apaintThroughLabel value="2"/>
+					</properties>
+				</xmi:Extension>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Segoe UI" size="11" style="0"/>
+				<elementLine color="Cr:11,74,111,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement fromDiagramElement="DE_Actor_Gerente" geometry="120,370;175,370;175,503;340,503;" preferredShapeType="Association" subject="Assoc_Gerente_UC06" toDiagramElement="DE_UC06" xmi:id="DE_Assoc_Gerente_UC06">
+				<xmi:Extension extender="Visual Paradigm">
+					<captionBounds value="0,0,20,0"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="1"/>
+					<properties>
+						<azOrder value="50"/>
+						<abackground value="Cr:255,255,255,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<acreatorDiagramType value="UseCaseDiagram"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<aconnectorStyle value="3"/>
+						<aconnectorLineJumps value="4"/>
+						<aconnectorLabelOrientation value="4"/>
+						<afromShapeXDiff value="0"/>
+						<afromShapeYDiff value="0"/>
+						<atoShapeXDiff value="0"/>
+						<atoShapeYDiff value="0"/>
+						<afromConnectType value="0"/>
+						<atoConnectType value="0"/>
+						<auseFromShapeCenter value="true"/>
+						<auseToShapeCenter value="true"/>
+						<afromPinType value="1"/>
+						<atoPinType value="1"/>
+						<arequestRebuild value="false"/>
+						<ashowConnectorName value="2"/>
+						<apaintThroughLabel value="2"/>
+					</properties>
+				</xmi:Extension>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Segoe UI" size="11" style="0"/>
+				<elementLine color="Cr:11,74,111,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement fromDiagramElement="DE_Actor_Gerente" geometry="120,370;175,370;175,578;340,578;" preferredShapeType="Association" subject="Assoc_Gerente_UC07" toDiagramElement="DE_UC07" xmi:id="DE_Assoc_Gerente_UC07">
+				<xmi:Extension extender="Visual Paradigm">
+					<captionBounds value="0,0,20,0"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="1"/>
+					<properties>
+						<azOrder value="50"/>
+						<abackground value="Cr:255,255,255,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<acreatorDiagramType value="UseCaseDiagram"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<aconnectorStyle value="3"/>
+						<aconnectorLineJumps value="4"/>
+						<aconnectorLabelOrientation value="4"/>
+						<afromShapeXDiff value="0"/>
+						<afromShapeYDiff value="0"/>
+						<atoShapeXDiff value="0"/>
+						<atoShapeYDiff value="0"/>
+						<afromConnectType value="0"/>
+						<atoConnectType value="0"/>
+						<auseFromShapeCenter value="true"/>
+						<auseToShapeCenter value="true"/>
+						<afromPinType value="1"/>
+						<atoPinType value="1"/>
+						<arequestRebuild value="false"/>
+						<ashowConnectorName value="2"/>
+						<apaintThroughLabel value="2"/>
+					</properties>
+				</xmi:Extension>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Segoe UI" size="11" style="0"/>
+				<elementLine color="Cr:11,74,111,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement fromDiagramElement="DE_Actor_Gerente" geometry="120,370;175,370;175,728;340,728;" preferredShapeType="Association" subject="Assoc_Gerente_UC09" toDiagramElement="DE_UC09" xmi:id="DE_Assoc_Gerente_UC09">
+				<xmi:Extension extender="Visual Paradigm">
+					<captionBounds value="0,0,20,0"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="1"/>
+					<properties>
+						<azOrder value="50"/>
+						<abackground value="Cr:255,255,255,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<acreatorDiagramType value="UseCaseDiagram"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<aconnectorStyle value="3"/>
+						<aconnectorLineJumps value="4"/>
+						<aconnectorLabelOrientation value="4"/>
+						<afromShapeXDiff value="0"/>
+						<afromShapeYDiff value="0"/>
+						<atoShapeXDiff value="0"/>
+						<atoShapeYDiff value="0"/>
+						<afromConnectType value="0"/>
+						<atoConnectType value="0"/>
+						<auseFromShapeCenter value="true"/>
+						<auseToShapeCenter value="true"/>
+						<afromPinType value="1"/>
+						<atoPinType value="1"/>
+						<arequestRebuild value="false"/>
+						<ashowConnectorName value="2"/>
+						<apaintThroughLabel value="2"/>
+					</properties>
+				</xmi:Extension>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Segoe UI" size="11" style="0"/>
+				<elementLine color="Cr:11,74,111,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement fromDiagramElement="DE_Actor_Cajero" geometry="120,570;185,570;185,128;340,128;" preferredShapeType="Association" subject="Assoc_Cajero_UC01" toDiagramElement="DE_UC01" xmi:id="DE_Assoc_Cajero_UC01">
+				<xmi:Extension extender="Visual Paradigm">
+					<captionBounds value="0,0,20,0"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="1"/>
+					<properties>
+						<azOrder value="50"/>
+						<abackground value="Cr:255,255,255,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<acreatorDiagramType value="UseCaseDiagram"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<aconnectorStyle value="3"/>
+						<aconnectorLineJumps value="4"/>
+						<aconnectorLabelOrientation value="4"/>
+						<afromShapeXDiff value="0"/>
+						<afromShapeYDiff value="0"/>
+						<atoShapeXDiff value="0"/>
+						<atoShapeYDiff value="0"/>
+						<afromConnectType value="0"/>
+						<atoConnectType value="0"/>
+						<auseFromShapeCenter value="true"/>
+						<auseToShapeCenter value="true"/>
+						<afromPinType value="1"/>
+						<atoPinType value="1"/>
+						<arequestRebuild value="false"/>
+						<ashowConnectorName value="2"/>
+						<apaintThroughLabel value="2"/>
+					</properties>
+				</xmi:Extension>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Segoe UI" size="11" style="0"/>
+				<elementLine color="Cr:11,74,111,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement fromDiagramElement="DE_Actor_Cajero" geometry="120,570;185,570;185,203;340,203;" preferredShapeType="Association" subject="Assoc_Cajero_UC02" toDiagramElement="DE_UC02" xmi:id="DE_Assoc_Cajero_UC02">
+				<xmi:Extension extender="Visual Paradigm">
+					<captionBounds value="0,0,20,0"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="1"/>
+					<properties>
+						<azOrder value="50"/>
+						<abackground value="Cr:255,255,255,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<acreatorDiagramType value="UseCaseDiagram"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<aconnectorStyle value="3"/>
+						<aconnectorLineJumps value="4"/>
+						<aconnectorLabelOrientation value="4"/>
+						<afromShapeXDiff value="0"/>
+						<afromShapeYDiff value="0"/>
+						<atoShapeXDiff value="0"/>
+						<atoShapeYDiff value="0"/>
+						<afromConnectType value="0"/>
+						<atoConnectType value="0"/>
+						<auseFromShapeCenter value="true"/>
+						<auseToShapeCenter value="true"/>
+						<afromPinType value="1"/>
+						<atoPinType value="1"/>
+						<arequestRebuild value="false"/>
+						<ashowConnectorName value="2"/>
+						<apaintThroughLabel value="2"/>
+					</properties>
+				</xmi:Extension>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Segoe UI" size="11" style="0"/>
+				<elementLine color="Cr:11,74,111,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement fromDiagramElement="DE_Actor_Cajero" geometry="120,570;185,570;185,278;340,278;" preferredShapeType="Association" subject="Assoc_Cajero_UC03" toDiagramElement="DE_UC03" xmi:id="DE_Assoc_Cajero_UC03">
+				<xmi:Extension extender="Visual Paradigm">
+					<captionBounds value="0,0,20,0"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="1"/>
+					<properties>
+						<azOrder value="50"/>
+						<abackground value="Cr:255,255,255,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<acreatorDiagramType value="UseCaseDiagram"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<aconnectorStyle value="3"/>
+						<aconnectorLineJumps value="4"/>
+						<aconnectorLabelOrientation value="4"/>
+						<afromShapeXDiff value="0"/>
+						<afromShapeYDiff value="0"/>
+						<atoShapeXDiff value="0"/>
+						<atoShapeYDiff value="0"/>
+						<afromConnectType value="0"/>
+						<atoConnectType value="0"/>
+						<auseFromShapeCenter value="true"/>
+						<auseToShapeCenter value="true"/>
+						<afromPinType value="1"/>
+						<atoPinType value="1"/>
+						<arequestRebuild value="false"/>
+						<ashowConnectorName value="2"/>
+						<apaintThroughLabel value="2"/>
+					</properties>
+				</xmi:Extension>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Segoe UI" size="11" style="0"/>
+				<elementLine color="Cr:11,74,111,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement fromDiagramElement="DE_Actor_Cajero" geometry="120,570;185,570;185,353;340,353;" preferredShapeType="Association" subject="Assoc_Cajero_UC04" toDiagramElement="DE_UC04" xmi:id="DE_Assoc_Cajero_UC04">
+				<xmi:Extension extender="Visual Paradigm">
+					<captionBounds value="0,0,20,0"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="1"/>
+					<properties>
+						<azOrder value="50"/>
+						<abackground value="Cr:255,255,255,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<acreatorDiagramType value="UseCaseDiagram"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<aconnectorStyle value="3"/>
+						<aconnectorLineJumps value="4"/>
+						<aconnectorLabelOrientation value="4"/>
+						<afromShapeXDiff value="0"/>
+						<afromShapeYDiff value="0"/>
+						<atoShapeXDiff value="0"/>
+						<atoShapeYDiff value="0"/>
+						<afromConnectType value="0"/>
+						<atoConnectType value="0"/>
+						<auseFromShapeCenter value="true"/>
+						<auseToShapeCenter value="true"/>
+						<afromPinType value="1"/>
+						<atoPinType value="1"/>
+						<arequestRebuild value="false"/>
+						<ashowConnectorName value="2"/>
+						<apaintThroughLabel value="2"/>
+					</properties>
+				</xmi:Extension>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Segoe UI" size="11" style="0"/>
+				<elementLine color="Cr:11,74,111,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement fromDiagramElement="DE_Actor_Cajero" geometry="120,570;185,570;185,428;340,428;" preferredShapeType="Association" subject="Assoc_Cajero_UC05" toDiagramElement="DE_UC05" xmi:id="DE_Assoc_Cajero_UC05">
+				<xmi:Extension extender="Visual Paradigm">
+					<captionBounds value="0,0,20,0"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="1"/>
+					<properties>
+						<azOrder value="50"/>
+						<abackground value="Cr:255,255,255,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<acreatorDiagramType value="UseCaseDiagram"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<aconnectorStyle value="3"/>
+						<aconnectorLineJumps value="4"/>
+						<aconnectorLabelOrientation value="4"/>
+						<afromShapeXDiff value="0"/>
+						<afromShapeYDiff value="0"/>
+						<atoShapeXDiff value="0"/>
+						<atoShapeYDiff value="0"/>
+						<afromConnectType value="0"/>
+						<atoConnectType value="0"/>
+						<auseFromShapeCenter value="true"/>
+						<auseToShapeCenter value="true"/>
+						<afromPinType value="1"/>
+						<atoPinType value="1"/>
+						<arequestRebuild value="false"/>
+						<ashowConnectorName value="2"/>
+						<apaintThroughLabel value="2"/>
+					</properties>
+				</xmi:Extension>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Segoe UI" size="11" style="0"/>
+				<elementLine color="Cr:11,74,111,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement fromDiagramElement="DE_Actor_Cajero" geometry="120,570;185,570;185,503;340,503;" preferredShapeType="Association" subject="Assoc_Cajero_UC06" toDiagramElement="DE_UC06" xmi:id="DE_Assoc_Cajero_UC06">
+				<xmi:Extension extender="Visual Paradigm">
+					<captionBounds value="0,0,20,0"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="1"/>
+					<properties>
+						<azOrder value="50"/>
+						<abackground value="Cr:255,255,255,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<acreatorDiagramType value="UseCaseDiagram"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<aconnectorStyle value="3"/>
+						<aconnectorLineJumps value="4"/>
+						<aconnectorLabelOrientation value="4"/>
+						<afromShapeXDiff value="0"/>
+						<afromShapeYDiff value="0"/>
+						<atoShapeXDiff value="0"/>
+						<atoShapeYDiff value="0"/>
+						<afromConnectType value="0"/>
+						<atoConnectType value="0"/>
+						<auseFromShapeCenter value="true"/>
+						<auseToShapeCenter value="true"/>
+						<afromPinType value="1"/>
+						<atoPinType value="1"/>
+						<arequestRebuild value="false"/>
+						<ashowConnectorName value="2"/>
+						<apaintThroughLabel value="2"/>
+					</properties>
+				</xmi:Extension>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Segoe UI" size="11" style="0"/>
+				<elementLine color="Cr:11,74,111,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement fromDiagramElement="DE_Actor_Cajero" geometry="120,570;185,570;185,578;340,578;" preferredShapeType="Association" subject="Assoc_Cajero_UC07" toDiagramElement="DE_UC07" xmi:id="DE_Assoc_Cajero_UC07">
+				<xmi:Extension extender="Visual Paradigm">
+					<captionBounds value="0,0,20,0"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="1"/>
+					<properties>
+						<azOrder value="50"/>
+						<abackground value="Cr:255,255,255,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<acreatorDiagramType value="UseCaseDiagram"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<aconnectorStyle value="3"/>
+						<aconnectorLineJumps value="4"/>
+						<aconnectorLabelOrientation value="4"/>
+						<afromShapeXDiff value="0"/>
+						<afromShapeYDiff value="0"/>
+						<atoShapeXDiff value="0"/>
+						<atoShapeYDiff value="0"/>
+						<afromConnectType value="0"/>
+						<atoConnectType value="0"/>
+						<auseFromShapeCenter value="true"/>
+						<auseToShapeCenter value="true"/>
+						<afromPinType value="1"/>
+						<atoPinType value="1"/>
+						<arequestRebuild value="false"/>
+						<ashowConnectorName value="2"/>
+						<apaintThroughLabel value="2"/>
+					</properties>
+				</xmi:Extension>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Segoe UI" size="11" style="0"/>
+				<elementLine color="Cr:11,74,111,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement fromDiagramElement="DE_Actor_Cajero" geometry="120,570;185,570;185,653;340,653;" preferredShapeType="Association" subject="Assoc_Cajero_UC08" toDiagramElement="DE_UC08" xmi:id="DE_Assoc_Cajero_UC08">
+				<xmi:Extension extender="Visual Paradigm">
+					<captionBounds value="0,0,20,0"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="1"/>
+					<properties>
+						<azOrder value="50"/>
+						<abackground value="Cr:255,255,255,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<acreatorDiagramType value="UseCaseDiagram"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<aconnectorStyle value="3"/>
+						<aconnectorLineJumps value="4"/>
+						<aconnectorLabelOrientation value="4"/>
+						<afromShapeXDiff value="0"/>
+						<afromShapeYDiff value="0"/>
+						<atoShapeXDiff value="0"/>
+						<atoShapeYDiff value="0"/>
+						<afromConnectType value="0"/>
+						<atoConnectType value="0"/>
+						<auseFromShapeCenter value="true"/>
+						<auseToShapeCenter value="true"/>
+						<afromPinType value="1"/>
+						<atoPinType value="1"/>
+						<arequestRebuild value="false"/>
+						<ashowConnectorName value="2"/>
+						<apaintThroughLabel value="2"/>
+					</properties>
+				</xmi:Extension>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Segoe UI" size="11" style="0"/>
+				<elementLine color="Cr:11,74,111,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement fromDiagramElement="DE_Actor_Cajero" geometry="120,570;185,570;185,728;340,728;" preferredShapeType="Association" subject="Assoc_Cajero_UC09" toDiagramElement="DE_UC09" xmi:id="DE_Assoc_Cajero_UC09">
+				<xmi:Extension extender="Visual Paradigm">
+					<captionBounds value="0,0,20,0"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="1"/>
+					<properties>
+						<azOrder value="50"/>
+						<abackground value="Cr:255,255,255,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<acreatorDiagramType value="UseCaseDiagram"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<aconnectorStyle value="3"/>
+						<aconnectorLineJumps value="4"/>
+						<aconnectorLabelOrientation value="4"/>
+						<afromShapeXDiff value="0"/>
+						<afromShapeYDiff value="0"/>
+						<atoShapeXDiff value="0"/>
+						<atoShapeYDiff value="0"/>
+						<afromConnectType value="0"/>
+						<atoConnectType value="0"/>
+						<auseFromShapeCenter value="true"/>
+						<auseToShapeCenter value="true"/>
+						<afromPinType value="1"/>
+						<atoPinType value="1"/>
+						<arequestRebuild value="false"/>
+						<ashowConnectorName value="2"/>
+						<apaintThroughLabel value="2"/>
+					</properties>
+				</xmi:Extension>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Segoe UI" size="11" style="0"/>
+				<elementLine color="Cr:11,74,111,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement fromDiagramElement="DE_Actor_Empleado" geometry="120,770;195,770;195,128;340,128;" preferredShapeType="Association" subject="Assoc_Empleado_UC01" toDiagramElement="DE_UC01" xmi:id="DE_Assoc_Empleado_UC01">
+				<xmi:Extension extender="Visual Paradigm">
+					<captionBounds value="0,0,20,0"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="1"/>
+					<properties>
+						<azOrder value="50"/>
+						<abackground value="Cr:255,255,255,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<acreatorDiagramType value="UseCaseDiagram"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<aconnectorStyle value="3"/>
+						<aconnectorLineJumps value="4"/>
+						<aconnectorLabelOrientation value="4"/>
+						<afromShapeXDiff value="0"/>
+						<afromShapeYDiff value="0"/>
+						<atoShapeXDiff value="0"/>
+						<atoShapeYDiff value="0"/>
+						<afromConnectType value="0"/>
+						<atoConnectType value="0"/>
+						<auseFromShapeCenter value="true"/>
+						<auseToShapeCenter value="true"/>
+						<afromPinType value="1"/>
+						<atoPinType value="1"/>
+						<arequestRebuild value="false"/>
+						<ashowConnectorName value="2"/>
+						<apaintThroughLabel value="2"/>
+					</properties>
+				</xmi:Extension>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Segoe UI" size="11" style="0"/>
+				<elementLine color="Cr:11,74,111,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement fromDiagramElement="DE_Actor_Empleado" geometry="120,770;195,770;195,203;340,203;" preferredShapeType="Association" subject="Assoc_Empleado_UC02" toDiagramElement="DE_UC02" xmi:id="DE_Assoc_Empleado_UC02">
+				<xmi:Extension extender="Visual Paradigm">
+					<captionBounds value="0,0,20,0"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="1"/>
+					<properties>
+						<azOrder value="50"/>
+						<abackground value="Cr:255,255,255,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<acreatorDiagramType value="UseCaseDiagram"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<aconnectorStyle value="3"/>
+						<aconnectorLineJumps value="4"/>
+						<aconnectorLabelOrientation value="4"/>
+						<afromShapeXDiff value="0"/>
+						<afromShapeYDiff value="0"/>
+						<atoShapeXDiff value="0"/>
+						<atoShapeYDiff value="0"/>
+						<afromConnectType value="0"/>
+						<atoConnectType value="0"/>
+						<auseFromShapeCenter value="true"/>
+						<auseToShapeCenter value="true"/>
+						<afromPinType value="1"/>
+						<atoPinType value="1"/>
+						<arequestRebuild value="false"/>
+						<ashowConnectorName value="2"/>
+						<apaintThroughLabel value="2"/>
+					</properties>
+				</xmi:Extension>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Segoe UI" size="11" style="0"/>
+				<elementLine color="Cr:11,74,111,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement fromDiagramElement="DE_Actor_Empleado" geometry="120,770;195,770;195,278;340,278;" preferredShapeType="Association" subject="Assoc_Empleado_UC03" toDiagramElement="DE_UC03" xmi:id="DE_Assoc_Empleado_UC03">
+				<xmi:Extension extender="Visual Paradigm">
+					<captionBounds value="0,0,20,0"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="1"/>
+					<properties>
+						<azOrder value="50"/>
+						<abackground value="Cr:255,255,255,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<acreatorDiagramType value="UseCaseDiagram"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<aconnectorStyle value="3"/>
+						<aconnectorLineJumps value="4"/>
+						<aconnectorLabelOrientation value="4"/>
+						<afromShapeXDiff value="0"/>
+						<afromShapeYDiff value="0"/>
+						<atoShapeXDiff value="0"/>
+						<atoShapeYDiff value="0"/>
+						<afromConnectType value="0"/>
+						<atoConnectType value="0"/>
+						<auseFromShapeCenter value="true"/>
+						<auseToShapeCenter value="true"/>
+						<afromPinType value="1"/>
+						<atoPinType value="1"/>
+						<arequestRebuild value="false"/>
+						<ashowConnectorName value="2"/>
+						<apaintThroughLabel value="2"/>
+					</properties>
+				</xmi:Extension>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Segoe UI" size="11" style="0"/>
+				<elementLine color="Cr:11,74,111,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement fromDiagramElement="DE_Actor_Empleado" geometry="120,770;195,770;195,353;340,353;" preferredShapeType="Association" subject="Assoc_Empleado_UC04" toDiagramElement="DE_UC04" xmi:id="DE_Assoc_Empleado_UC04">
+				<xmi:Extension extender="Visual Paradigm">
+					<captionBounds value="0,0,20,0"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="1"/>
+					<properties>
+						<azOrder value="50"/>
+						<abackground value="Cr:255,255,255,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<acreatorDiagramType value="UseCaseDiagram"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<aconnectorStyle value="3"/>
+						<aconnectorLineJumps value="4"/>
+						<aconnectorLabelOrientation value="4"/>
+						<afromShapeXDiff value="0"/>
+						<afromShapeYDiff value="0"/>
+						<atoShapeXDiff value="0"/>
+						<atoShapeYDiff value="0"/>
+						<afromConnectType value="0"/>
+						<atoConnectType value="0"/>
+						<auseFromShapeCenter value="true"/>
+						<auseToShapeCenter value="true"/>
+						<afromPinType value="1"/>
+						<atoPinType value="1"/>
+						<arequestRebuild value="false"/>
+						<ashowConnectorName value="2"/>
+						<apaintThroughLabel value="2"/>
+					</properties>
+				</xmi:Extension>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Segoe UI" size="11" style="0"/>
+				<elementLine color="Cr:11,74,111,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement fromDiagramElement="DE_Actor_Empleado" geometry="120,770;195,770;195,428;340,428;" preferredShapeType="Association" subject="Assoc_Empleado_UC05" toDiagramElement="DE_UC05" xmi:id="DE_Assoc_Empleado_UC05">
+				<xmi:Extension extender="Visual Paradigm">
+					<captionBounds value="0,0,20,0"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="1"/>
+					<properties>
+						<azOrder value="50"/>
+						<abackground value="Cr:255,255,255,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<acreatorDiagramType value="UseCaseDiagram"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<aconnectorStyle value="3"/>
+						<aconnectorLineJumps value="4"/>
+						<aconnectorLabelOrientation value="4"/>
+						<afromShapeXDiff value="0"/>
+						<afromShapeYDiff value="0"/>
+						<atoShapeXDiff value="0"/>
+						<atoShapeYDiff value="0"/>
+						<afromConnectType value="0"/>
+						<atoConnectType value="0"/>
+						<auseFromShapeCenter value="true"/>
+						<auseToShapeCenter value="true"/>
+						<afromPinType value="1"/>
+						<atoPinType value="1"/>
+						<arequestRebuild value="false"/>
+						<ashowConnectorName value="2"/>
+						<apaintThroughLabel value="2"/>
+					</properties>
+				</xmi:Extension>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Segoe UI" size="11" style="0"/>
+				<elementLine color="Cr:11,74,111,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+			<uml:DiagramElement fromDiagramElement="DE_Actor_Empleado" geometry="120,770;195,770;195,653;340,653;" preferredShapeType="Association" subject="Assoc_Empleado_UC08" toDiagramElement="DE_UC08" xmi:id="DE_Assoc_Empleado_UC08">
+				<xmi:Extension extender="Visual Paradigm">
+					<captionBounds value="0,0,20,0"/>
+					<captionInternalWidth value="-2147483648"/>
+					<captionInternalHeight value="-2147483648"/>
+					<captionVisible value="true"/>
+					<captionSide value="1"/>
+					<properties>
+						<azOrder value="50"/>
+						<abackground value="Cr:255,255,255,255"/>
+						<aforeground value="Cr:0,0,0,255"/>
+						<acreatorDiagramType value="UseCaseDiagram"/>
+						<aselectable value="true"/>
+						<arequestResetCaption value="false"/>
+						<arequestResetCaptionSize value="false"/>
+						<aconnectorStyle value="3"/>
+						<aconnectorLineJumps value="4"/>
+						<aconnectorLabelOrientation value="4"/>
+						<afromShapeXDiff value="0"/>
+						<afromShapeYDiff value="0"/>
+						<atoShapeXDiff value="0"/>
+						<atoShapeYDiff value="0"/>
+						<afromConnectType value="0"/>
+						<atoConnectType value="0"/>
+						<auseFromShapeCenter value="true"/>
+						<auseToShapeCenter value="true"/>
+						<afromPinType value="1"/>
+						<atoPinType value="1"/>
+						<arequestRebuild value="false"/>
+						<ashowConnectorName value="2"/>
+						<apaintThroughLabel value="2"/>
+					</properties>
+				</xmi:Extension>
+				<elementFont bold="false" color="Cr:0,0,0,255" italic="false" name="Segoe UI" size="11" style="0"/>
+				<elementLine color="Cr:11,74,111,255" style="1" transparency="0" weight="1.0"/>
+			</uml:DiagramElement>
+		</uml:Diagram.element>
+	</uml:Diagram>
+</xmi:XMI>
