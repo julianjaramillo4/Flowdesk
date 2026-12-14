@@ -1,8 +1,7 @@
 @startuml
 ' ============================================================
-' FlowDesk - Diagrama de Casos de Uso
-' Sistema de Gestión de Órdenes de Trabajo y Caja
-' Imprenta Tumbaco
+' FlowDesk - Use Case Diagram (English)
+' Work Order and Cash Management System - Print Shop
 ' ============================================================
 
 left to right direction
@@ -24,180 +23,182 @@ skinparam actor {
 }
 
 title
-  **FlowDesk** - Diagrama de Casos de Uso
-  Sistema de Gestión de Órdenes de Trabajo y Caja - Imprenta Tumbaco
+  **FlowDesk** - Use Case Diagram
+  Work Order and Cash Management System - Print Shop
 end title
 
 ' ------------------------------------------------------------
-' Actores
+' Actors (only four: Administrator, Manager, Cashier, Employee)
 ' ------------------------------------------------------------
-actor "Usuario del sistema" as Usuario
-actor "Administrador" as Admin
-actor "Gerente" as Gerente
-actor "Cajero" as Cajero
-actor "Empleado" as Empleado
+actor "Administrator" as Administrator
+actor "Manager" as Manager
+actor "Cashier" as Cashier
+actor "Employee" as Employee
 
-Empleado --|> Usuario
-Cajero --|> Usuario
-Gerente --|> Usuario
-
-' El Administrador hereda las capacidades de los demás perfiles
-Admin --|> Empleado
-Admin --|> Cajero
-Admin --|> Gerente
+' Administrator inherits all other profiles
+Administrator --|> Employee
+Administrator --|> Cashier
+Administrator --|> Manager
 
 ' ------------------------------------------------------------
-' Frontera del sistema
+' System Boundary
 ' ------------------------------------------------------------
 rectangle "FlowDesk" {
-
-  package "Acceso y seguridad" {
-    usecase "Iniciar sesión" as A01
-    usecase "Cerrar sesión" as A02
-    usecase "Gestionar usuarios y roles\n(registrar, actualizar, eliminar)" as A03
-    usecase "Registrar nuevo usuario\n(con autorización de administrador)" as A04
+  package "Access and Security" {
+    usecase "Log in" as UC01
+    usecase "Log out" as UC02
+    usecase "Manage users and roles\n(register, update, delete)" as UC03
+    usecase "Register new user\n(with administrator authorization)" as UC04
   }
 
-  package "Panel de control" {
-    usecase "Visualizar panel de control\ne indicadores" as D01
-    usecase "Filtrar y consultar órdenes por estado" as D02
+  package "Control Panel" {
+    usecase "View control panel\nand indicators" as DC01
+    usecase "Filter and search orders by status" as DC02
   }
 
-  package "Clientes" {
-    usecase "Gestionar clientes\n(registrar, buscar, actualizar, eliminar)" as C01
-    usecase "Registrar consumidor final" as C02
-    usecase "Exportar directorio de clientes a PDF" as C03
+  package "Clients" {
+    usecase "Manage clients\n(register, search, update, delete)" as CL01
+    usecase "Register end consumer" as CL02
+    usecase "Export client directory to PDF" as CL03
   }
 
-  package "Catálogo" {
-    usecase "Gestionar categorías\n(registrar, buscar, actualizar, eliminar)" as K01
-    usecase "Gestionar productos y servicios\n(registrar, buscar, actualizar, eliminar)" as K02
-    usecase "Exportar catálogo a PDF" as K03
+  package "Catalog" {
+    usecase "Manage categories\n(register, search, update, delete)" as CAT01
+    usecase "Manage products and services\n(register, search, update, delete)" as CAT02
+    usecase "Export catalog to PDF" as CAT03
   }
 
-  package "Órdenes de trabajo" {
-    usecase "Crear orden de trabajo\n(con múltiples detalles y abono inicial)" as O01
-    usecase "Consultar, actualizar y eliminar orden de trabajo" as O02
-    usecase "Cambiar estado de orden\n(Pendiente, Aprobado, En proceso, Finalizado, Entregado)" as O03
-    usecase "Registrar abono o pago de orden\n(efectivo, transferencia, tarjeta)" as O04
-    usecase "Generar comprobante de orden en PDF" as O05
-    usecase "Consultar cuentas por cobrar" as O06
-    usecase "Exportar listado de órdenes a PDF" as O07
+  package "Work Orders" {
+    usecase "Create work order\n(with multiple details and initial payment)" as WO01
+    usecase "View, update and delete work order" as WO02
+    usecase "Change order status\n(Pending, Approved, In progress, Delivered, Finished)" as WO03
+    usecase "Record deposit or payment for order\n(cash, transfer, card)" as WO04
+    usecase "Generate work order receipt in PDF" as WO05
+    usecase "View accounts receivable" as WO06
+    usecase "Export order list to PDF" as WO07
   }
 
-  package "Cotizador" {
-    usecase "Elaborar cotización/proforma\n(descuento por volumen e IVA)" as Q01
-    usecase "Exportar proforma a PDF" as Q02
-    usecase "Convertir cotización en orden de trabajo" as Q03
+  package "Quoter" {
+    usecase "Prepare quotation/proforma\n(volume discount and IVA)" as QUO01
+    usecase "Export quotation to PDF" as QUO02
+    usecase "Convert quotation to work order" as QUO03
   }
 
-  package "Caja y pagos" {
-    usecase "Registrar ingreso o egreso\n(efectivo, transferencia, tarjeta)" as M01
-    usecase "Consultar, actualizar y eliminar movimiento de caja" as M02
-    usecase "Generar comprobante de movimiento en PDF" as M03
-    usecase "Exportar listado de caja a PDF" as M04
+  package "Cash and Payments" {
+    usecase "Record income or expense\n(cash, transfer, card)" as CAS01
+    usecase "View, update and delete cash movement" as CAS02
+    usecase "Generate cash movement receipt in PDF" as CAS03
+    usecase "Export cash list to PDF" as CAS04
   }
 
-  package "Reportes" {
-    usecase "Generar reporte por período\n(diario, semanal, mensual, anual, rango)" as R01
-    usecase "Previsualizar, exportar e imprimir reporte\n(PDF/CSV)" as R02
-    usecase "Generar reporte combinado\nde órdenes y caja" as R03
-    usecase "Consultar reporte de caja" as R04
-    usecase "Consultar reportes de clientes y catálogo" as R05
+  package "Reports" {
+    usecase "Generate report by period\n(daily, weekly, monthly, annual, range)" as RP01
+    usecase "Preview, export and print report\n(PDF/CSV)" as RP02
+    usecase "Generate combined report\nof orders and cash" as RP03
+    usecase "View cash report" as RP04
+    usecase "View reports of clients and catalog" as RP05
   }
 
-  package "Configuración" {
-    usecase "Configurar sistema\n(tema, sincronización, manual, atajos)" as S01
-    usecase "Salir del sistema" as S02
+  package "Configuration" {
+    usecase "Configure system\n(theme, sync, manual, shortcuts)" as CFG01
+    usecase "Exit system" as CFG02
   }
-
 }
 
 ' ------------------------------------------------------------
-' Casos de uso comunes a todos los perfiles
+' Common use cases for all roles (login/logout)
 ' ------------------------------------------------------------
-Usuario --> A01
-Usuario --> A02
-Usuario --> D01
-Usuario --> D02
-Usuario --> C03
-Usuario --> K03
-Usuario --> O05
-Usuario --> O06
-Usuario --> O07
-Usuario --> Q01
-Usuario --> Q02
-Usuario --> R01
-Usuario --> R02
-Usuario --> R05
-Usuario --> S01
-Usuario --> S02
+Employee --> UC01
+Employee --> UC02
+Cashier --> UC01
+Cashier --> UC02
+Manager --> UC01
+Manager --> UC02
+Administrator --> UC01
+Administrator --> UC02
 
 ' ------------------------------------------------------------
-' Casos de uso del Empleado
+' Use cases for Employee
 ' ------------------------------------------------------------
-Empleado --> C01
-Empleado --> K01
-Empleado --> K02
-Empleado --> O01
-Empleado --> O02
-Empleado --> O03
-Empleado --> Q03
+Employee --> CL01
+Employee --> CAT01
+Employee --> CAT02
+Employee --> WO01
+Employee --> WO02
+Employee --> WO03
+Employee --> QUO03
+' Employee can view control panel indicators
+Employee --> DC01
+Employee --> DC02
 
 ' ------------------------------------------------------------
-' Casos de uso del Cajero
+' Use cases for Cashier
 ' ------------------------------------------------------------
-Cajero --> C01
-Cajero --> K02
-Cajero --> O01
-Cajero --> O02
-Cajero --> O03
-Cajero --> O04
-Cajero --> Q03
-Cajero --> M01
-Cajero --> M02
-Cajero --> M03
-Cajero --> M04
-Cajero --> R03
-Cajero --> R04
+Cashier --> CL01
+Cashier --> CAT02
+Cashier --> WO01
+Cashier --> WO02
+Cashier --> WO03
+Cashier --> WO04
+Cashier --> QUO03
+Cashier --> CAS01
+Cashier --> CAS02
+Cashier --> CAS03
+Cashier --> CAS04
+Cashier --> RP03
+Cashier --> RP04
+' Cashier can export client directory, catalog, receipts, accounts, orders, quotations, reports
+Cashier --> CL03
+Cashier --> CAT03
+Cashier --> WO05
+Cashier --> WO06
+Cashier --> WO07
+Cashier --> QUO01
+Cashier --> QUO02
+Cashier --> RP01
+Cashier --> RP02
+Cashier --> RP05
 
 ' ------------------------------------------------------------
-' Casos de uso del Gerente
+' Use cases for Manager
 ' ------------------------------------------------------------
-Gerente --> O04
-Gerente --> M01
-Gerente --> M02
-Gerente --> M03
-Gerente --> M04
-Gerente --> R03
-Gerente --> R04
+Manager --> WO04
+Manager --> CAS01
+Manager --> CAS02
+Manager --> CAS03
+Manager --> CAS04
+Manager --> RP03
+Manager --> RP04
+' Manager can configure system and exit
+Manager --> CFG01
+Manager --> CFG02
 
 ' ------------------------------------------------------------
-' Casos de uso exclusivos del Administrador
+' Exclusive use cases for Administrator
 ' ------------------------------------------------------------
-Admin --> A03
-Admin --> A04
+Administrator --> UC03
+Administrator --> UC04
 
 ' ------------------------------------------------------------
-' Relaciones entre casos de uso
+' Relationships between use cases
 ' ------------------------------------------------------------
-C02 .> C01 : <<extend>>
-Q03 .> O01 : <<include>>
-R02 .> R01 : <<include>>
+CL02 .> CL01 : <<extend>>
+QUO03 .> WO01 : <<include>>
+RP02 .> RP01 : <<include>'
 
 ' ------------------------------------------------------------
-' Reglas de negocio relevantes
+' Business rules legend
 ' ------------------------------------------------------------
 legend right
-  **Estados de una orden:** Pendiente, Aprobado, En proceso, Finalizado, Entregado
-  **Métodos de pago:** Efectivo, Transferencia, Tarjeta
-  **Reglas destacadas:**
-  - Una orden con saldo pendiente no puede marcarse como Entregada
-    salvo autorización de crédito.
-  - Un pago genera automáticamente un ingreso en caja y no puede duplicarse.
-  - No se puede eliminar un cliente con órdenes pendientes de pago.
-  - No se puede eliminar una categoría con productos o servicios asociados.
-  - Solo el Administrador puede gestionar usuarios y roles.
+  **Order states:** Pending, Approved, In progress, Delivered, Finished
+  **Payment methods:** Cash, Transfer, Card
+  **Key rules:**
+  - An order with pending balance cannot be marked Delivered
+    unless credit authorization.
+  - A payment automatically generates a cash income and cannot be duplicated.
+  - A client with pending orders cannot be deleted.
+  - A category with associated products or services cannot be deleted.
+  - Only the Administrator can manage users and roles.
 end legend
 
 @enduml
