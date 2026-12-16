@@ -5,6 +5,7 @@ import com.runtimedynamic.flowdesk.view.FrmCategories;
 import com.runtimedynamic.flowdesk.view.FrmCustomers;
 import com.runtimedynamic.flowdesk.view.FrmFlowdesk;
 import com.runtimedynamic.flowdesk.view.FrmGenerateReport;
+import com.runtimedynamic.flowdesk.view.FrmLogin;
 import com.runtimedynamic.flowdesk.view.FrmOrders;
 import com.runtimedynamic.flowdesk.view.FrmPayments;
 import com.runtimedynamic.flowdesk.view.FrmProducts;
@@ -35,10 +36,12 @@ import javax.swing.JPanel;
 import javax.swing.JRootPane;
 import javax.swing.KeyStroke;
 import javax.swing.SwingConstants;
+import javax.swing.WindowConstants;
 
 /**
- * Centraliza la navegación consistente entre pantallas (Atrás/Volver,
- * Siguiente/Adelante, Cerrar y Salir con confirmación).
+ * Centraliza la navegación estilo historial del navegador entre pantallas:
+ * Atrás cierra la pantalla actual y vuelve a la anterior; Adelante vuelve a
+ * la pantalla que se había dejado atrás.
  */
 public final class NavigationManager {
 
@@ -47,6 +50,16 @@ public final class NavigationManager {
             String title,
             BooleanSupplier permission,
             Supplier<JFrame> factory) {
+    }
+
+    private static final class ScreenEntry {
+        private final Class<? extends JFrame> frameClass;
+        private final Supplier<JFrame> factory;
+
+        private ScreenEntry(Class<? extends JFrame> frameClass, Supplier<JFrame> factory) {
+            this.frameClass = frameClass;
+            this.factory = factory;
+        }
     }
 
     private static final List<ScreenSpec> WORKFLOW_MODULES = List.of(
@@ -65,10 +78,10 @@ public final class NavigationManager {
             new ScreenSpec(FrmUsers.class, "Gestión de Usuarios", AuthController::canManageUsers, FrmUsers::new)
     );
 
-    private static final Deque<Class<? extends JFrame>> backStack = new ArrayDeque<>();
-    private static final Deque<Class<? extends JFrame>> forwardStack = new ArrayDeque<>();
-    private static Class<? extends JFrame> currentModule;
-    private static boolean navigatingViaHistory = false;
+    private static final Deque<ScreenEntry> backStack = new ArrayDeque<>();
+    private static final Deque<ScreenEntry> forwardStack = new ArrayDeque<>();
+    private static ScreenEntry currentScreen;
+    private static boolean suppressAutoRecord = false;
 
     private NavigationManager() {
     }
@@ -77,54 +90,83 @@ public final class NavigationManager {
     public static synchronized void reset() {
         backStack.clear();
         forwardStack.clear();
-        currentModule = null;
-        navigatingViaHistory = false;
+        currentScreen = null;
+        suppressAutoRecord = false;
+    }
+
+    /** Registra la pantalla principal cuando se abre por primera vez. */
+    public static synchronized void onMainScreenOpened() {
+        if (currentScreen == null) {
+            currentScreen = entryForClass(FrmFlowdesk.class);
+        }
+    }
+
+    /**
+     * Abre una pantalla como nueva navegación: guarda la pantalla actual en el
+     * historial atrás, limpia el historial adelante y cierra/oculta la actual.
+     */
+    public static void openScreen(
+            JFrame sourceFrame,
+            Class<? extends JFrame> targetClass,
+            Supplier<JFrame> factory) {
+        if (sourceFrame == null || targetClass == null || factory == null) {
+            return;
+        }
+        ScreenEntry target = new ScreenEntry(targetClass, factory);
+        synchronized (NavigationManager.class) {
+            ScreenEntry source = ensureCurrentEntry(sourceFrame);
+            backStack.push(source);
+            forwardStack.clear();
+            currentScreen = target;
+        }
+        transition(sourceFrame, target);
     }
 
     /** Registra la apertura normal de un módulo fuera del flujo Atrás/Adelante. */
     public static synchronized void onModuleOpened(Class<? extends JFrame> moduleClass) {
-        if (moduleClass == null || moduleClass == FrmFlowdesk.class) {
+        if (moduleClass == null || moduleClass == FrmFlowdesk.class || suppressAutoRecord) {
             return;
         }
-        if (!navigatingViaHistory) {
-            if (currentModule != null && currentModule != moduleClass) {
-                backStack.push(currentModule);
-            }
-            forwardStack.clear();
-            currentModule = moduleClass;
+        ScreenEntry current = currentScreen != null
+                ? currentScreen
+                : entryForClass(FrmFlowdesk.class);
+        if (current.frameClass != moduleClass) {
+            backStack.push(current);
         }
+        forwardStack.clear();
+        currentScreen = entryForClass(moduleClass);
     }
 
     /** Devuelve true si existe una pantalla anterior a la que volver. */
     public static synchronized boolean canGoBack(Class<? extends JFrame> currentClass) {
-        if (currentClass == FrmFlowdesk.class) {
-            return !backStack.isEmpty();
+        if (currentClass == null || currentClass == FrmFlowdesk.class) {
+            return false;
         }
         return true;
     }
 
-    /** Devuelve true si existe una pantalla siguiente en el historial o en el flujo de módulos. */
+    /** Devuelve true si existe una pantalla siguiente en el historial. */
     public static synchronized boolean canGoForward(Class<? extends JFrame> currentClass) {
-        return peekForwardTarget(currentClass) != null;
+        return !forwardStack.isEmpty();
     }
 
-    /** Calcula la pantalla destino de Atrás/Volver sin modificar el historial. */
+    /** Calcula la pantalla destino de Atrás sin modificar el historial. */
     public static synchronized Class<? extends JFrame> peekBackTarget(Class<? extends JFrame> currentClass) {
         if (!backStack.isEmpty()) {
-            return backStack.peek();
+            return backStack.peek().frameClass;
         }
-        if (currentClass != FrmFlowdesk.class) {
+        if (currentClass != null && currentClass != FrmFlowdesk.class) {
             return FrmFlowdesk.class;
         }
         return null;
     }
 
-    /** Calcula la pantalla destino de Siguiente/Adelante sin modificar el historial. */
+    /** Calcula la pantalla destino de Adelante sin modificar el historial. */
     public static synchronized Class<? extends JFrame> peekForwardTarget(Class<? extends JFrame> currentClass) {
-        if (!forwardStack.isEmpty()) {
-            return forwardStack.peek();
+        if (forwardStack.isEmpty()) {
+            return null;
         }
-        return nextWorkflowScreen(currentClass);
+        return forwardStack.peek().frameClass;
     }
 
     /** Obtiene la siguiente pantalla permitida para el usuario en el flujo de trabajo. */
@@ -164,7 +206,7 @@ public final class NavigationManager {
     public static String getBackTooltip(Class<? extends JFrame> currentClass) {
         Class<? extends JFrame> target = peekBackTarget(currentClass);
         if (target == null) {
-            return "Ya se encuentra en la pantalla inicial";
+            return "No hay pantalla anterior";
         }
         return "Atrás: volver a " + getScreenTitle(target) + " (Alt+←)";
     }
@@ -172,117 +214,179 @@ public final class NavigationManager {
     public static String getForwardTooltip(Class<? extends JFrame> currentClass) {
         Class<? extends JFrame> target = peekForwardTarget(currentClass);
         if (target == null) {
-            return "No hay pantallas siguientes disponibles";
+            return "No hay pantalla siguiente en el historial";
         }
         return "Adelante: ir a " + getScreenTitle(target) + " (Alt+→)";
     }
 
     /**
-     * Retrocede a la pantalla anterior en el historial o vuelve al Panel Principal.
+     * Retrocede a la pantalla anterior: cierra la actual y abre la anterior.
      */
     public static void goBack(JFrame currentFrame) {
         if (currentFrame == null) {
             return;
         }
-        Class<? extends JFrame> target = consumeBackTarget(currentFrame.getClass());
-        if (target == null) {
-            return;
+        ScreenEntry target;
+        synchronized (NavigationManager.class) {
+            if (!backStack.isEmpty()) {
+                target = backStack.pop();
+            } else if (!(currentFrame instanceof FrmFlowdesk)) {
+                target = entryForClass(FrmFlowdesk.class);
+            } else {
+                return;
+            }
+            ScreenEntry current = ensureCurrentEntry(currentFrame);
+            forwardStack.push(current);
+            currentScreen = target;
         }
-        openTargetScreen(target);
-        if (!(currentFrame instanceof FrmFlowdesk)) {
-            currentFrame.dispose();
-        }
+        transition(currentFrame, target);
     }
 
     /**
-     * Avanza a la pantalla siguiente en el historial o al siguiente módulo permitido.
+     * Avanza a la pantalla siguiente del historial: cierra la actual y abre la siguiente.
      */
     public static void goForward(JFrame currentFrame) {
         if (currentFrame == null) {
             return;
         }
-        Class<? extends JFrame> target = consumeForwardTarget(currentFrame.getClass());
-        if (target == null) {
-            return;
+        ScreenEntry target;
+        synchronized (NavigationManager.class) {
+            if (forwardStack.isEmpty()) {
+                return;
+            }
+            target = forwardStack.pop();
+            ScreenEntry current = ensureCurrentEntry(currentFrame);
+            backStack.push(current);
+            currentScreen = target;
         }
-        openTargetScreen(target);
-        if (!(currentFrame instanceof FrmFlowdesk)) {
-            currentFrame.dispose();
-        }
+        transition(currentFrame, target);
     }
 
     /** Acción unificada para el botón Cerrar / Volver de los módulos. */
     public static void closeToPrevious(JFrame currentFrame) {
+        if (currentFrame == null || currentFrame instanceof FrmFlowdesk) {
+            return;
+        }
         goBack(currentFrame);
     }
 
+    /** Cierra la sesión actual desde cualquier pantalla y vuelve al inicio de sesión. */
+    public static void logout(JFrame currentFrame) {
+        reset();
+        AuthController.logout();
+        for (Frame frame : Frame.getFrames()) {
+            if (frame instanceof FrmFlowdesk || frame == currentFrame) {
+                frame.dispose();
+            }
+        }
+        new FrmLogin().setVisible(true);
+    }
+
     public static synchronized Class<? extends JFrame> consumeBackTarget(Class<? extends JFrame> currentClass) {
-        Class<? extends JFrame> target;
+        ScreenEntry target;
         if (!backStack.isEmpty()) {
             target = backStack.pop();
-        } else if (currentClass != FrmFlowdesk.class) {
-            target = FrmFlowdesk.class;
+        } else if (currentClass != null && currentClass != FrmFlowdesk.class) {
+            target = entryForClass(FrmFlowdesk.class);
         } else {
             return null;
         }
-        forwardStack.push(currentClass);
-        currentModule = (target == FrmFlowdesk.class) ? null : target;
-        return target;
+        ScreenEntry current = ensureCurrentEntry(currentClass);
+        forwardStack.push(current);
+        currentScreen = target;
+        return target.frameClass;
     }
 
     public static synchronized Class<? extends JFrame> consumeForwardTarget(Class<? extends JFrame> currentClass) {
-        Class<? extends JFrame> target = !forwardStack.isEmpty()
-                ? forwardStack.pop()
-                : nextWorkflowScreen(currentClass);
-        if (target == null) {
+        if (forwardStack.isEmpty()) {
             return null;
         }
-        if (currentClass != FrmFlowdesk.class) {
-            backStack.push(currentClass);
-        }
-        currentModule = (target == FrmFlowdesk.class) ? null : target;
-        return target;
+        ScreenEntry target = forwardStack.pop();
+        ScreenEntry current = ensureCurrentEntry(currentClass);
+        backStack.push(current);
+        currentScreen = target;
+        return target.frameClass;
     }
 
-    private static void openTargetScreen(Class<? extends JFrame> targetClass) {
-        for (Frame frame : Frame.getFrames()) {
-            if (targetClass.isInstance(frame) && frame.isDisplayable()) {
-                frame.setState(Frame.NORMAL);
-                frame.setVisible(true);
-                frame.toFront();
-                frame.requestFocus();
-                if (targetClass != FrmFlowdesk.class) {
-                    return;
-                }
-                return;
+    private static ScreenEntry ensureCurrentEntry(JFrame frame) {
+        if (currentScreen != null && currentScreen.frameClass == frame.getClass()) {
+            return currentScreen;
+        }
+        return ensureCurrentEntry(frame.getClass());
+    }
+
+    private static ScreenEntry ensureCurrentEntry(Class<? extends JFrame> frameClass) {
+        if (currentScreen != null && currentScreen.frameClass == frameClass) {
+            return currentScreen;
+        }
+        return entryForClass(frameClass);
+    }
+
+    private static ScreenEntry entryForClass(Class<? extends JFrame> frameClass) {
+        if (frameClass == FrmFlowdesk.class) {
+            return new ScreenEntry(FrmFlowdesk.class, FrmFlowdesk::new);
+        }
+        for (ScreenSpec spec : WORKFLOW_MODULES) {
+            if (spec.frameClass() == frameClass) {
+                return new ScreenEntry(frameClass, spec.factory());
             }
         }
-        if (targetClass == FrmFlowdesk.class) {
-            new FrmFlowdesk().setVisible(true);
+        return new ScreenEntry(frameClass, null);
+    }
+
+    private static void transition(JFrame sourceFrame, ScreenEntry targetEntry) {
+        JFrame targetFrame = null;
+        if (targetEntry.frameClass == FrmFlowdesk.class) {
+            targetFrame = findDisplayableFrame(FrmFlowdesk.class);
+        }
+        if (targetFrame == null) {
+            if (targetEntry.factory == null) {
+                return;
+            }
+            synchronized (NavigationManager.class) {
+                suppressAutoRecord = true;
+            }
+            try {
+                targetFrame = targetEntry.factory.get();
+            } finally {
+                synchronized (NavigationManager.class) {
+                    suppressAutoRecord = false;
+                }
+            }
+        }
+        if (targetFrame == null) {
             return;
         }
-
-        for (ScreenSpec spec : WORKFLOW_MODULES) {
-            if (spec.frameClass() == targetClass) {
-                synchronized (NavigationManager.class) {
-                    navigatingViaHistory = true;
-                }
-                try {
-                    JFrame next = spec.factory().get();
-                    next.setVisible(true);
-                } finally {
-                    synchronized (NavigationManager.class) {
-                        navigatingViaHistory = false;
-                    }
-                }
-                return;
+        if (sourceFrame != null && sourceFrame != targetFrame) {
+            if (sourceFrame instanceof FrmFlowdesk) {
+                sourceFrame.setVisible(false);
+            } else {
+                sourceFrame.dispose();
             }
         }
+        if ((targetFrame.getExtendedState() & Frame.ICONIFIED) != 0) {
+            targetFrame.setState(targetFrame.getExtendedState() & ~Frame.ICONIFIED);
+        }
+        targetFrame.setVisible(true);
+        targetFrame.toFront();
+        targetFrame.requestFocus();
+        if (targetFrame instanceof FrmFlowdesk desk) {
+            desk.refreshNavigationState();
+        }
+    }
+
+    private static JFrame findDisplayableFrame(Class<? extends JFrame> frameClass) {
+        for (Frame frame : Frame.getFrames()) {
+            if (frameClass.isInstance(frame) && frame.isDisplayable()) {
+                return (JFrame) frame;
+            }
+        }
+        return null;
     }
 
     /**
-     * Integra botones consistentes de Atrás/Volver, Siguiente/Adelante y Salir en el encabezado
-     * de cada pantalla de módulo, y unifica el botón Cerrar y Escape.
+     * Integra el botón Atrás y Salir en el encabezado de cada módulo,
+     * y unifica el botón Cerrar y Escape.
      */
     public static void attachModuleNavigation(
             JFrame frame,
@@ -298,15 +402,15 @@ public final class NavigationManager {
         JButton btnBack = createHeaderNavButton("Atrás", "back", false);
         btnBack.addActionListener(e -> goBack(frame));
 
-        JButton btnForward = createHeaderNavButton("Adelante", "forward", false);
-        btnForward.addActionListener(e -> goForward(frame));
+        JButton btnLogout = createHeaderNavButton("Cerrar sesión", "logout", true);
+        btnLogout.setToolTipText("Cerrar la sesión actual y volver al inicio de sesión");
+        btnLogout.addActionListener(e -> logout(frame));
 
         JButton btnExit = createHeaderNavButton("Salir", "logout", true);
         btnExit.setToolTipText("Salir del sistema (con confirmación)");
         btnExit.addActionListener(e -> UiHelper.confirmAndExit(frame));
 
         updateNavButtonState(btnBack, "back", canGoBack(frame.getClass()), getBackTooltip(frame.getClass()));
-        updateNavButtonState(btnForward, "forward", canGoForward(frame.getClass()), getForwardTooltip(frame.getClass()));
 
         if (pnlHeader != null && lblTitle != null && lblProfileInfo != null) {
             pnlHeader.removeAll();
@@ -319,7 +423,7 @@ public final class NavigationManager {
             lblProfileInfo.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 10));
             pnlRight.add(lblProfileInfo);
             pnlRight.add(btnBack);
-            pnlRight.add(btnForward);
+            pnlRight.add(btnLogout);
             pnlRight.add(btnExit);
 
             pnlHeader.add(pnlRight, BorderLayout.EAST);
@@ -345,14 +449,11 @@ public final class NavigationManager {
             }
         });
 
+        frame.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
         frame.addWindowListener(new WindowAdapter() {
             @Override
-            public void windowClosed(WindowEvent e) {
-                synchronized (NavigationManager.class) {
-                    if (!navigatingViaHistory && currentModule == frame.getClass()) {
-                        currentModule = null;
-                    }
-                }
+            public void windowClosing(WindowEvent e) {
+                closeToPrevious(frame);
             }
         });
     }

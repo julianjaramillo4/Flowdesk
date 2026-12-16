@@ -83,7 +83,7 @@ public class FrmQuoter extends javax.swing.JFrame {
         UiHelper.setPlaceholder(txtNotes, "Ej: Papel couché 300g, tiro y retiro, entrega en 48h", "Especificaciones técnicas para la proforma");
         UiHelper.styleActionButtons(btnAddItem, btnRemoveItem, btnPreviewProforma, btnExportPdf, btnConvertOrder, btnClearQuote, btnClose);
         btnPreviewProforma.setToolTipText("Ver proforma completa antes de imprimir o descargar");
-        btnExportPdf.setToolTipText("Generar y guardar proforma PDF automáticamente en Descargas");
+        btnExportPdf.setToolTipText("Generar y guardar proforma PDF en la ubicación que elija");
         btnConvertOrder.setToolTipText("Crear una Orden de Trabajo real en MongoDB con estos mismos ítems");
         btnClose.setToolTipText("Cerrar ventana (Esc)");
 
@@ -529,6 +529,9 @@ public class FrmQuoter extends javax.swing.JFrame {
 
     private void btnRemoveItemActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRemoveItemActionPerformed
         int row = tblQuoteItems.getSelectedRow();
+        if (row >= 0) {
+            row = tblQuoteItems.convertRowIndexToModel(row);
+        }
         if (row < 0 || row >= quoteDetails.size()) {
             UiHelper.showWarning(lblStatus, "Seleccione un ítem en la tabla para quitarlo de la cotización.");
             return;

@@ -428,24 +428,40 @@ public class FlowdeskMvcTest {
         AuthController.setCurrentUser(new User("U-001", "admin", "hash", "ADMIN"));
 
         assertFalse(NavigationManager.canGoBack(FrmFlowdesk.class));
-        assertTrue(NavigationManager.canGoForward(FrmFlowdesk.class));
-        assertEquals(FrmCustomers.class, NavigationManager.peekForwardTarget(FrmFlowdesk.class));
+        assertFalse(NavigationManager.canGoForward(FrmFlowdesk.class));
+        assertEquals(null, NavigationManager.peekForwardTarget(FrmFlowdesk.class));
 
         NavigationManager.onModuleOpened(FrmCustomers.class);
         assertTrue(NavigationManager.canGoBack(FrmCustomers.class));
         assertEquals(FrmFlowdesk.class, NavigationManager.peekBackTarget(FrmCustomers.class));
-        assertEquals(FrmCategories.class, NavigationManager.peekForwardTarget(FrmCustomers.class));
+        assertFalse(NavigationManager.canGoForward(FrmCustomers.class));
+        assertEquals(null, NavigationManager.peekForwardTarget(FrmCustomers.class));
 
-        assertEquals(FrmCategories.class, NavigationManager.consumeForwardTarget(FrmCustomers.class));
+        assertEquals(FrmFlowdesk.class, NavigationManager.consumeBackTarget(FrmCustomers.class));
+        assertFalse(NavigationManager.canGoBack(FrmFlowdesk.class));
+        assertTrue(NavigationManager.canGoForward(FrmFlowdesk.class));
+        assertEquals(FrmCustomers.class, NavigationManager.peekForwardTarget(FrmFlowdesk.class));
+
+        assertEquals(FrmCustomers.class, NavigationManager.consumeForwardTarget(FrmFlowdesk.class));
+        assertTrue(NavigationManager.canGoBack(FrmCustomers.class));
+        assertEquals(FrmFlowdesk.class, NavigationManager.peekBackTarget(FrmCustomers.class));
+        assertFalse(NavigationManager.canGoForward(FrmCustomers.class));
+
+        NavigationManager.onModuleOpened(FrmCategories.class);
+        assertTrue(NavigationManager.canGoBack(FrmCategories.class));
         assertEquals(FrmCustomers.class, NavigationManager.peekBackTarget(FrmCategories.class));
+        assertFalse(NavigationManager.canGoForward(FrmCategories.class));
 
         assertEquals(FrmCustomers.class, NavigationManager.consumeBackTarget(FrmCategories.class));
         assertEquals(FrmCategories.class, NavigationManager.peekForwardTarget(FrmCustomers.class));
+        assertEquals(FrmFlowdesk.class, NavigationManager.peekBackTarget(FrmCustomers.class));
 
         assertEquals(FrmFlowdesk.class, NavigationManager.consumeBackTarget(FrmCustomers.class));
         assertEquals(FrmCustomers.class, NavigationManager.peekForwardTarget(FrmFlowdesk.class));
         assertEquals(FrmCustomers.class, NavigationManager.consumeForwardTarget(FrmFlowdesk.class));
         assertEquals(FrmCategories.class, NavigationManager.peekForwardTarget(FrmCustomers.class));
+        assertEquals(FrmCategories.class, NavigationManager.consumeForwardTarget(FrmCustomers.class));
+        assertFalse(NavigationManager.canGoForward(FrmCategories.class));
 
         NavigationManager.reset();
         AuthController.setCurrentUser(new User("U-002", "gerente1", "hash", "MANAGER"));

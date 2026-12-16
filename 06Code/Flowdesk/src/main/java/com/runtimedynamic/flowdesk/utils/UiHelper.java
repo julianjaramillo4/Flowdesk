@@ -22,12 +22,14 @@ import java.awt.event.ActionEvent;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 import java.awt.event.KeyEvent;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.Locale;
 import java.util.prefs.Preferences;
 import javax.swing.AbstractAction;
 import javax.swing.AbstractButton;
@@ -42,6 +44,7 @@ import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.JEditorPane;
+import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JList;
@@ -72,6 +75,7 @@ import javax.swing.border.LineBorder;
 import javax.swing.border.TitledBorder;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
+import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.plaf.basic.BasicButtonUI;
 import javax.swing.text.JTextComponent;
 
@@ -107,6 +111,7 @@ public class UiHelper {
     private static final String COMBO_THEME_RENDERER_KEY = "flowdesk.combo.themeRenderer";
     private static final String PASSWORD_TOGGLE_BTN_KEY = "flowdesk.password.toggleBtn";
     private static final String PREF_DARK_MODE = "flowdesk.darkMode";
+    private static final String PREF_LAST_SAVE_DIR = "flowdesk.lastSaveDirectory";
     private static final Color DARK_BG = new Color(15, 23, 42);
     private static final Color DARK_SURFACE = new Color(30, 41, 59);
     private static final Color DARK_INPUT = new Color(15, 23, 42);
@@ -197,6 +202,76 @@ public class UiHelper {
             return downloads;
         } catch (Exception ex) {
             return Path.of(home);
+        }
+    }
+
+    public static Path resolveLastSaveDirectory() {
+        String saved = Preferences.userNodeForPackage(UiHelper.class).get(PREF_LAST_SAVE_DIR, "");
+        if (!saved.isBlank()) {
+            try {
+                Path dir = Path.of(saved);
+                if (Files.isDirectory(dir)) {
+                    return dir;
+                }
+            } catch (RuntimeException ignored) {
+            }
+        }
+        return resolveDownloadsDirectory();
+    }
+
+    /**
+     * Muestra un diálogo para que el usuario elija la carpeta y el nombre del archivo.
+     * Devuelve la ruta elegida o {@code null} si el usuario cancela.
+     */
+    public static Path chooseSaveFile(
+            Component parent,
+            String suggestedFileName,
+            String extension,
+            String filterDescription) {
+        String cleanExt = extension.startsWith(".") ? extension : "." + extension;
+        String baseName = (suggestedFileName == null || suggestedFileName.isBlank())
+                ? "reporte_flowdesk" + cleanExt
+                : suggestedFileName.trim();
+        if (!baseName.toLowerCase(Locale.ROOT).endsWith(cleanExt.toLowerCase(Locale.ROOT))) {
+            baseName += cleanExt;
+        }
+        Path initialDir = resolveLastSaveDirectory();
+        JFileChooser chooser = new JFileChooser(initialDir.toFile());
+        chooser.setDialogTitle("Guardar " + filterDescription);
+        chooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
+        chooser.setAcceptAllFileFilterUsed(false);
+        String extNoDot = cleanExt.substring(1);
+        chooser.setFileFilter(new FileNameExtensionFilter(filterDescription + " (*" + cleanExt + ")", extNoDot));
+        chooser.setSelectedFile(new File(initialDir.toFile(), baseName));
+        while (true) {
+            int result = chooser.showSaveDialog(parent);
+            if (result != JFileChooser.APPROVE_OPTION) {
+                return null;
+            }
+            File selected = chooser.getSelectedFile();
+            if (selected == null) {
+                return null;
+            }
+            Path target = selected.toPath();
+            String fileName = target.getFileName().toString();
+            if (!fileName.toLowerCase(Locale.ROOT).endsWith(cleanExt.toLowerCase(Locale.ROOT))) {
+                target = target.resolveSibling(fileName + cleanExt);
+            }
+            if (Files.exists(target)) {
+                boolean overwrite = confirmAction(
+                        parent,
+                        "Reemplazar archivo existente",
+                        "El archivo ya existe:\n" + target.toAbsolutePath() + "\n\n¿Desea reemplazarlo?",
+                        "Reemplazar");
+                if (!overwrite) {
+                    continue;
+                }
+            }
+            Path parentDir = target.toAbsolutePath().getParent();
+            if (parentDir != null) {
+                Preferences.userNodeForPackage(UiHelper.class).put(PREF_LAST_SAVE_DIR, parentDir.toString());
+            }
+            return target;
         }
     }
 

@@ -41,6 +41,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Supplier;
 import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
@@ -49,6 +50,7 @@ import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JDialog;
+import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JMenuItem;
 import javax.swing.JPanel;
@@ -69,7 +71,6 @@ public class FrmFlowdesk extends javax.swing.JFrame {
     private volatile boolean refreshing = false;
     private JButton btnMenuLogout;
     private JButton btnMenuExit;
-    private JButton btnNavBack;
     private JButton btnNavForward;
     private JPanel pnlOrderActions;
     private JLabel lblSelectedOrder;
@@ -84,6 +85,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
 
     public FrmFlowdesk() {
         initComponents();
+        NavigationManager.onMainScreenOpened();
         applyDashboardStyle();
         loadSession();
         UiHelper.setWindowIcon(this);
@@ -92,11 +94,19 @@ public class FrmFlowdesk extends javax.swing.JFrame {
         addWindowFocusListener(new WindowAdapter() {
             @Override
             public void windowGainedFocus(WindowEvent e) {
-                setActiveNav(btnMenuHome);
                 refreshDashboardNavButtons();
                 refreshDashboardAsync();
             }
         });
+    }
+
+    /** Actualiza el estado de la flecha Adelante cuando el historial cambia. */
+    public void refreshNavigationState() {
+        refreshDashboardNavButtons();
+    }
+
+    private void openModule(Class<? extends JFrame> frameClass, Supplier<JFrame> factory) {
+        NavigationManager.openScreen(this, frameClass, factory);
     }
 
     @SuppressWarnings("unchecked")
@@ -107,7 +117,6 @@ public class FrmFlowdesk extends javax.swing.JFrame {
         lblBrand = new javax.swing.JLabel();
         lblBrandSub = new javax.swing.JLabel();
         pnlNavBar = new javax.swing.JPanel();
-        btnMenuHome = new javax.swing.JButton();
         btnMenuOperations = new javax.swing.JButton();
         btnMenuCatalog = new javax.swing.JButton();
         btnMenuReports = new javax.swing.JButton();
@@ -177,14 +186,6 @@ public class FrmFlowdesk extends javax.swing.JFrame {
 
         pnlNavBar.setBackground(new java.awt.Color(15, 74, 108));
         pnlNavBar.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 8, 2));
-
-        btnMenuHome.setText("Inicio");
-        btnMenuHome.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnMenuHomeActionPerformed(evt);
-            }
-        });
-        pnlNavBar.add(btnMenuHome);
 
         btnMenuOperations.setText("Operaciones");
         btnMenuOperations.addActionListener(new java.awt.event.ActionListener() {
@@ -746,11 +747,6 @@ public class FrmFlowdesk extends javax.swing.JFrame {
         setLocationRelativeTo(null);
     }//GEN-END:initComponents
 
-    private void btnMenuHomeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMenuHomeActionPerformed
-        setActiveNav(btnMenuHome);
-        refreshDashboardAsync();
-    }//GEN-LAST:event_btnMenuHomeActionPerformed
-
     private void btnMenuOperationsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMenuOperationsActionPerformed
         openOperationsMenu();
     }//GEN-LAST:event_btnMenuOperationsActionPerformed
@@ -773,27 +769,27 @@ public class FrmFlowdesk extends javax.swing.JFrame {
     }//GEN-LAST:event_btnRefreshActionPerformed
 
     private void btnQuickQuoterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnQuickQuoterActionPerformed
-        new FrmQuoter().setVisible(true);
+        openModule(FrmQuoter.class, FrmQuoter::new);
     }//GEN-LAST:event_btnQuickQuoterActionPerformed
 
     private void btnQuickOrderActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnQuickOrderActionPerformed
-        new FrmOrders().setVisible(true);
+        openModule(FrmOrders.class, FrmOrders::new);
     }//GEN-LAST:event_btnQuickOrderActionPerformed
 
     private void btnOpenOrdersActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnOpenOrdersActionPerformed
-        new FrmOrders().setVisible(true);
+        openModule(FrmOrders.class, FrmOrders::new);
     }//GEN-LAST:event_btnOpenOrdersActionPerformed
 
     private void btnQuickCustomerActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnQuickCustomerActionPerformed
-        new FrmCustomers().setVisible(true);
+        openModule(FrmCustomers.class, FrmCustomers::new);
     }//GEN-LAST:event_btnQuickCustomerActionPerformed
 
     private void btnQuickPaymentActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnQuickPaymentActionPerformed
-        new FrmPayments().setVisible(true);
+        openModule(FrmPayments.class, FrmPayments::new);
     }//GEN-LAST:event_btnQuickPaymentActionPerformed
 
     private void btnQuickReportActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnQuickReportActionPerformed
-        new FrmReports().setVisible(true);
+        openModule(FrmReports.class, FrmReports::new);
     }//GEN-LAST:event_btnQuickReportActionPerformed
 
     private void cmbStatusFilterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbStatusFilterActionPerformed
@@ -855,7 +851,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
                     "Registrar, editar y consultar clientes",
                     () -> {
                         setActiveNav(btnMenuOperations);
-                        new FrmCustomers().setVisible(true);
+                        openModule(FrmCustomers.class, FrmCustomers::new);
                     }));
         }
         if (AuthController.canAccessOrders()) {
@@ -866,7 +862,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
                     "Crear y administrar órdenes de trabajo",
                     () -> {
                         setActiveNav(btnMenuOperations);
-                        new FrmOrders().setVisible(true);
+                        openModule(FrmOrders.class, FrmOrders::new);
                     }));
         }
         menu.add(createStyledMenuItem(
@@ -876,7 +872,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
                 "Calcular presupuestos y generar proformas PDF",
                 () -> {
                     setActiveNav(btnMenuOperations);
-                    new FrmQuoter().setVisible(true);
+                    openModule(FrmQuoter.class, FrmQuoter::new);
                 }));
         if (AuthController.canAccessCash()) {
             menu.add(createStyledMenuItem(
@@ -886,7 +882,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
                     "Registrar y consultar movimientos de caja",
                     () -> {
                         setActiveNav(btnMenuOperations);
-                        new FrmPayments().setVisible(true);
+                        openModule(FrmPayments.class, FrmPayments::new);
                     }));
         }
 
@@ -938,7 +934,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
                     "Administrar productos, servicios y precios",
                     () -> {
                         setActiveNav(btnMenuCatalog);
-                        new FrmProducts().setVisible(true);
+                        openModule(FrmProducts.class, FrmProducts::new);
                     }));
         }
         if (AuthController.canAccessCategories()) {
@@ -949,7 +945,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
                     "Organizar categorías del catálogo",
                     () -> {
                         setActiveNav(btnMenuCatalog);
-                        new FrmCategories().setVisible(true);
+                        openModule(FrmCategories.class, FrmCategories::new);
                     }));
         }
         if (AuthController.canAccessReports() || AuthController.canAccessGenerateReports()) {
@@ -963,7 +959,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
                     "Exportar o previsualizar el catálogo actual",
                     () -> {
                         setActiveNav(btnMenuCatalog);
-                        new FrmReports(FrmReports.REPORT_CATALOG).setVisible(true);
+                        openModule(FrmReports.class, () -> new FrmReports(FrmReports.REPORT_CATALOG));
                     }));
         }
         if (menu.getComponentCount() > 0) {
@@ -981,7 +977,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
                 "Abrir centro de reportes unificado",
                 () -> {
                     setActiveNav(btnMenuReports);
-                    new FrmReports().setVisible(true);
+                    openModule(FrmReports.class, FrmReports::new);
                 }));
         menu.add(createConfigMenuItem(
                 "Generador de Reportes por Período",
@@ -990,7 +986,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
                 "Generar reportes filtrados por rango de fechas o frecuencia",
                 () -> {
                     setActiveNav(btnMenuReports);
-                    new FrmGenerateReport().setVisible(true);
+                    openModule(FrmGenerateReport.class, FrmGenerateReport::new);
                 }));
         if (AuthController.canAccessCash()) {
             menu.add(createConfigMenuItem(
@@ -1000,7 +996,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
                     "Generar reporte combinado de órdenes y movimientos de caja",
                     () -> {
                         setActiveNav(btnMenuReports);
-                        new FrmGenerateReport(FrmGenerateReport.TYPE_COMBINED).setVisible(true);
+                        openModule(FrmGenerateReport.class, () -> new FrmGenerateReport(FrmGenerateReport.TYPE_COMBINED));
                     }));
         }
         menu.addSeparator();
@@ -1011,7 +1007,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
                 "Ver reporte de órdenes de trabajo",
                 () -> {
                     setActiveNav(btnMenuReports);
-                    new FrmReports(FrmReports.REPORT_ORDERS).setVisible(true);
+                    openModule(FrmReports.class, () -> new FrmReports(FrmReports.REPORT_ORDERS));
                 }));
         menu.add(createStyledMenuItem(
                 "Cuentas por Cobrar",
@@ -1020,7 +1016,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
                 "Revisar saldos pendientes de órdenes",
                 () -> {
                     setActiveNav(btnMenuReports);
-                    new FrmReports(FrmReports.REPORT_RECEIVABLES).setVisible(true);
+                    openModule(FrmReports.class, () -> new FrmReports(FrmReports.REPORT_RECEIVABLES));
                 }));
         if (AuthController.canAccessCash()) {
             menu.add(createStyledMenuItem(
@@ -1030,7 +1026,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
                     "Consultar movimientos de caja en el centro de reportes",
                     () -> {
                         setActiveNav(btnMenuReports);
-                        new FrmReports(FrmReports.REPORT_CASH).setVisible(true);
+                        openModule(FrmReports.class, () -> new FrmReports(FrmReports.REPORT_CASH));
                     }));
         }
         menu.add(createStyledMenuItem(
@@ -1040,7 +1036,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
                 "Abrir el directorio de clientes en el centro de reportes",
                 () -> {
                     setActiveNav(btnMenuReports);
-                    new FrmReports(FrmReports.REPORT_CUSTOMERS).setVisible(true);
+                    openModule(FrmReports.class, () -> new FrmReports(FrmReports.REPORT_CUSTOMERS));
                 }));
         menu.add(createStyledMenuItem(
                 "Catálogo de Productos y Servicios",
@@ -1049,7 +1045,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
                 "Abrir el catálogo de productos y servicios en el centro de reportes",
                 () -> {
                     setActiveNav(btnMenuReports);
-                    new FrmReports(FrmReports.REPORT_CATALOG).setVisible(true);
+                    openModule(FrmReports.class, () -> new FrmReports(FrmReports.REPORT_CATALOG));
                 }));
         UiHelper.applyTheme(menu);
         menu.show(btnMenuReports, 0, btnMenuReports.getHeight() + 4);
@@ -1065,7 +1061,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
                     "Administrar cuentas de usuario y perfiles de acceso",
                     () -> {
                         setActiveNav(btnMenuConfig);
-                        new FrmUsers().setVisible(true);
+                        openModule(FrmUsers.class, FrmUsers::new);
                     }));
             menu.add(createConfigMenuItem(
                     "Registrar Nuevo Usuario",
@@ -1154,10 +1150,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
     }
 
     private void doLogout() {
-        NavigationManager.reset();
-        AuthController.logout();
-        new FrmLogin().setVisible(true);
-        dispose();
+        NavigationManager.logout(this);
     }
 
     private void loadSession() {
@@ -1196,7 +1189,6 @@ public class FrmFlowdesk extends javax.swing.JFrame {
         if (btnOrderStatus != null) {
             btnOrderStatus.setVisible(canOrders);
         }
-        refreshDashboardNavButtons();
         updateSelectedOrderActions();
     }
 
@@ -1245,7 +1237,6 @@ public class FrmFlowdesk extends javax.swing.JFrame {
 
         UiHelper.setLogo(lblBrandLogo, 48, 42);
 
-        UiHelper.styleTopNavButton(btnMenuHome, "dashboard", true, false, false);
         UiHelper.styleTopNavButton(btnMenuOperations, "orders", false, false, true);
         UiHelper.styleTopNavButton(btnMenuCatalog, "products", false, false, true);
         UiHelper.styleTopNavButton(btnMenuReports, "reports", false, false, true);
@@ -1263,7 +1254,6 @@ public class FrmFlowdesk extends javax.swing.JFrame {
         pnlNavBar.add(btnMenuExit);
         pnlNavBar.revalidate();
 
-        btnMenuHome.setToolTipText("Volver y actualizar el resumen general");
         btnMenuOperations.setToolTipText("Desplegar Clientes, Órdenes de Trabajo y Caja");
         btnMenuCatalog.setToolTipText("Desplegar Productos, Servicios y Categorías");
         btnMenuReports.setToolTipText("Desplegar reportes y exportación PDF");
@@ -1277,18 +1267,18 @@ public class FrmFlowdesk extends javax.swing.JFrame {
         styleKpiCard(pnlKpiCash, new Color(27, 115, 64), border);
         makeInteractiveWidget(pnlKpiCustomers, "Clic para abrir módulo de Clientes", () -> {
             if (AuthController.canAccessCustomers()) {
-                new FrmCustomers().setVisible(true);
+                openModule(FrmCustomers.class, FrmCustomers::new);
             }
         });
         makeInteractiveWidget(pnlKpiOrders, "Clic para abrir Órdenes de Trabajo", () -> {
             if (AuthController.canAccessOrders()) {
-                new FrmOrders().setVisible(true);
+                openModule(FrmOrders.class, FrmOrders::new);
             }
         });
-        makeInteractiveWidget(pnlKpiBilled, "Clic para ver Cuentas por Cobrar y Facturación", () -> new FrmReports(FrmReports.REPORT_RECEIVABLES).setVisible(true));
+        makeInteractiveWidget(pnlKpiBilled, "Clic para ver Cuentas por Cobrar y Facturación", () -> openModule(FrmReports.class, () -> new FrmReports(FrmReports.REPORT_RECEIVABLES)));
         makeInteractiveWidget(pnlKpiCash, "Clic para abrir Caja y Pagos", () -> {
             if (AuthController.canAccessCash()) {
-                new FrmPayments().setVisible(true);
+                openModule(FrmPayments.class, FrmPayments::new);
             }
         });
         installSummaryChartWidget();
@@ -1322,13 +1312,6 @@ public class FrmFlowdesk extends javax.swing.JFrame {
     }
 
     private void installTopBarNavigation() {
-        btnNavBack = new JButton("Atrás", UiHelper.createNavIcon("back", UiHelper.PRIMARY));
-        btnNavBack.setBackground(new Color(238, 242, 246));
-        btnNavBack.setForeground(UiHelper.PRIMARY);
-        btnNavBack.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        btnNavBack.setPreferredSize(new Dimension(92, 34));
-        btnNavBack.addActionListener(e -> NavigationManager.goBack(this));
-
         btnNavForward = new JButton("Adelante", UiHelper.createNavIcon("forward", UiHelper.PRIMARY));
         btnNavForward.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
         btnNavForward.setBackground(new Color(238, 242, 246));
@@ -1336,8 +1319,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
         btnNavForward.setFont(new Font("Segoe UI", Font.BOLD, 12));
         btnNavForward.setPreferredSize(new Dimension(112, 34));
         btnNavForward.addActionListener(e -> NavigationManager.goForward(this));
-
-        UiHelper.styleActionButtons(btnNavBack, btnNavForward);
+        UiHelper.styleActionButtons(btnNavForward);
 
         btnRefresh.setPreferredSize(new Dimension(112, 34));
         btnQuickQuoter.setPreferredSize(new Dimension(150, 34));
@@ -1357,7 +1339,6 @@ public class FrmFlowdesk extends javax.swing.JFrame {
 
         JPanel pnlTopActions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 2));
         pnlTopActions.setOpaque(false);
-        pnlTopActions.add(btnNavBack);
         pnlTopActions.add(btnNavForward);
         pnlTopActions.add(btnRefresh);
         pnlTopActions.add(btnQuickQuoter);
@@ -1371,16 +1352,17 @@ public class FrmFlowdesk extends javax.swing.JFrame {
     }
 
     private void refreshDashboardNavButtons() {
-        if (btnNavBack == null || btnNavForward == null) {
+        if (btnNavForward == null) {
             return;
         }
-        boolean canBack = NavigationManager.canGoBack(FrmFlowdesk.class);
-        btnNavBack.setEnabled(canBack);
-        btnNavBack.setToolTipText(NavigationManager.getBackTooltip(FrmFlowdesk.class));
-
         boolean canForward = NavigationManager.canGoForward(FrmFlowdesk.class);
+        btnNavForward.setVisible(canForward);
         btnNavForward.setEnabled(canForward);
         btnNavForward.setToolTipText(NavigationManager.getForwardTooltip(FrmFlowdesk.class));
+        if (pnlTopBar != null) {
+            pnlTopBar.revalidate();
+            pnlTopBar.repaint();
+        }
     }
 
     private void previewSelectedOrder() {
@@ -1510,48 +1492,48 @@ public class FrmFlowdesk extends javax.swing.JFrame {
         registerShortcut("flowdesk.exit", KeyStroke.getKeyStroke(KeyEvent.VK_Q, InputEvent.CTRL_DOWN_MASK), this::confirmAndExit);
         registerShortcut("flowdesk.customers", KeyStroke.getKeyStroke(KeyEvent.VK_1, InputEvent.CTRL_DOWN_MASK), () -> {
             if (AuthController.canAccessCustomers()) {
-                new FrmCustomers().setVisible(true);
+                openModule(FrmCustomers.class, FrmCustomers::new);
             }
         });
         registerShortcut("flowdesk.orders", KeyStroke.getKeyStroke(KeyEvent.VK_2, InputEvent.CTRL_DOWN_MASK), () -> {
             if (AuthController.canAccessOrders()) {
-                new FrmOrders().setVisible(true);
+                openModule(FrmOrders.class, FrmOrders::new);
             }
         });
-        registerShortcut("flowdesk.quoter", KeyStroke.getKeyStroke(KeyEvent.VK_K, InputEvent.CTRL_DOWN_MASK), () -> new FrmQuoter().setVisible(true));
+        registerShortcut("flowdesk.quoter", KeyStroke.getKeyStroke(KeyEvent.VK_K, InputEvent.CTRL_DOWN_MASK), () -> openModule(FrmQuoter.class, FrmQuoter::new));
         registerShortcut("flowdesk.cash", KeyStroke.getKeyStroke(KeyEvent.VK_3, InputEvent.CTRL_DOWN_MASK), () -> {
             if (AuthController.canAccessCash()) {
-                new FrmPayments().setVisible(true);
+                openModule(FrmPayments.class, FrmPayments::new);
             }
         });
         registerShortcut("flowdesk.products", KeyStroke.getKeyStroke(KeyEvent.VK_4, InputEvent.CTRL_DOWN_MASK), () -> {
             if (AuthController.canAccessProducts()) {
-                new FrmProducts().setVisible(true);
+                openModule(FrmProducts.class, FrmProducts::new);
             }
         });
         registerShortcut("flowdesk.categories", KeyStroke.getKeyStroke(KeyEvent.VK_5, InputEvent.CTRL_DOWN_MASK), () -> {
             if (AuthController.canAccessCategories()) {
-                new FrmCategories().setVisible(true);
+                openModule(FrmCategories.class, FrmCategories::new);
             }
         });
         registerShortcut("flowdesk.reports", KeyStroke.getKeyStroke(KeyEvent.VK_6, InputEvent.CTRL_DOWN_MASK), () -> {
             if (AuthController.canAccessReports() || AuthController.canAccessGenerateReports()) {
-                new FrmReports().setVisible(true);
+                openModule(FrmReports.class, FrmReports::new);
             }
         });
         registerShortcut("flowdesk.reports.gen", KeyStroke.getKeyStroke(KeyEvent.VK_G, InputEvent.CTRL_DOWN_MASK), () -> {
             if (AuthController.canAccessReports() || AuthController.canAccessGenerateReports()) {
-                new FrmGenerateReport().setVisible(true);
+                openModule(FrmGenerateReport.class, FrmGenerateReport::new);
             }
         });
         registerShortcut("flowdesk.reports.customers", KeyStroke.getKeyStroke(KeyEvent.VK_C, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK), () -> {
             if (AuthController.canAccessReports() || AuthController.canAccessGenerateReports()) {
-                new FrmReports(FrmReports.REPORT_CUSTOMERS).setVisible(true);
+                openModule(FrmReports.class, () -> new FrmReports(FrmReports.REPORT_CUSTOMERS));
             }
         });
         registerShortcut("flowdesk.users", KeyStroke.getKeyStroke(KeyEvent.VK_U, InputEvent.CTRL_DOWN_MASK), () -> {
             if (AuthController.canManageUsers()) {
-                new FrmUsers().setVisible(true);
+                openModule(FrmUsers.class, FrmUsers::new);
             }
         });
         registerShortcut("flowdesk.manual", KeyStroke.getKeyStroke(KeyEvent.VK_F1, 0), () -> UiHelper.openUserManual(this));
@@ -1619,7 +1601,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
                 "FlowDesk · Sistema de Gestión para Imprenta Tumbaco\n"
                         + "Perfil activo: " + userInfo + "\n"
                         + "Tema activo: " + (UiHelper.isDarkMode() ? "Modo Oscuro" : "Modo Claro") + "\n"
-                        + "Carpeta de descargas: " + UiHelper.resolveDownloadsDirectory().toAbsolutePath());
+                        + "Carpeta predeterminada de descargas: " + UiHelper.resolveDownloadsDirectory().toAbsolutePath());
     }
 
     private void showOrderContextMenu(MouseEvent e) {
@@ -1733,114 +1715,31 @@ public class FrmFlowdesk extends javax.swing.JFrame {
             return;
         }
 
-        JPanel body = new JPanel(new GridBagLayout());
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(5, 4, 5, 6);
-        gbc.anchor = GridBagConstraints.WEST;
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-
-        JPanel summaryCard = createOrderSummaryCard(String.format(
-                Locale.US,
-                "<html><b>Orden %s</b> · %s<br>Total: $%.2f &nbsp;|&nbsp; Pagado: $%.2f &nbsp;|&nbsp; <font color='#C62828'><b>Saldo pendiente: $%.2f</b></font></html>",
-                order.getOrderId(), order.getCustomerName(), order.getTotal(), order.getPaidAmount(), order.getBalance()));
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-        gbc.gridwidth = 3;
-        gbc.insets = new Insets(0, 0, 12, 0);
-        body.add(summaryCard, gbc);
-
-        gbc.gridwidth = 1;
-        gbc.insets = new Insets(5, 4, 5, 8);
-        gbc.gridy = 1;
-        gbc.gridx = 0;
-        body.add(createFormLabel("Monto a pagar ($):"), gbc);
-
-        JTextField txtAmount = new JTextField(String.format(Locale.US, "%.2f", order.getBalance()), 16);
-        txtAmount.setPreferredSize(new Dimension(210, 28));
-        txtAmount.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        gbc.gridx = 1;
-        gbc.gridwidth = 2;
-        body.add(txtAmount, gbc);
-
-        gbc.gridwidth = 1;
-        gbc.gridy = 2;
-        gbc.gridx = 0;
-        body.add(createFormLabel("Método de pago:"), gbc);
-
-        JComboBox<String> cmbMethod = new JComboBox<>(new String[]{"Efectivo", "Transferencia", "Tarjeta", "Depósito"});
-        cmbMethod.setPreferredSize(new Dimension(210, 28));
-        cmbMethod.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        gbc.gridx = 1;
-        gbc.gridwidth = 2;
-        body.add(cmbMethod, gbc);
-
-        gbc.gridwidth = 1;
-        gbc.gridy = 3;
-        gbc.gridx = 0;
-        body.add(createFormLabel("Fecha:"), gbc);
-
-        JTextField txtDate = new JTextField(LocalDate.now().toString(), 10);
-        txtDate.setPreferredSize(new Dimension(112, 28));
-        txtDate.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        gbc.gridx = 1;
-        body.add(txtDate, gbc);
-
-        JButton btnPickDate = new JButton("Calendario");
-        btnPickDate.setBackground(UiHelper.CYAN);
-        btnPickDate.setForeground(Color.WHITE);
-        btnPickDate.setFont(new Font("Segoe UI", Font.BOLD, 11));
-        btnPickDate.setPreferredSize(new Dimension(104, 28));
-        gbc.gridx = 2;
-        body.add(btnPickDate, gbc);
-
-        JButton btnCancel = new JButton("Cancelar");
-        btnCancel.setBackground(new Color(230, 236, 242));
-        btnCancel.setForeground(UiHelper.TEXT);
-        btnCancel.setFont(new Font("Segoe UI", Font.BOLD, 12));
-
-        JButton btnConfirm = new JButton("Confirmar pago");
-        btnConfirm.setBackground(UiHelper.SUCCESS);
-        btnConfirm.setForeground(Color.WHITE);
-        btnConfirm.setFont(new Font("Segoe UI", Font.BOLD, 12));
-
-        UiHelper.styleActionButtons(btnPickDate, btnCancel, btnConfirm);
-
-        final boolean[] confirmed = {false};
-        JDialog dialog = createBrandedDialog("Añadir Pago - Orden " + order.getOrderId(), body, btnCancel, btnConfirm);
-        dialog.getRootPane().setDefaultButton(btnConfirm);
-
-        btnPickDate.addActionListener(ev -> {
-            String picked = FrmDatePicker.pickDate(dialog, txtDate.getText());
-            if (picked != null) {
-                txtDate.setText(picked);
-            }
-        });
-        btnCancel.addActionListener(ev -> dialog.dispose());
-        btnConfirm.addActionListener(ev -> {
-            confirmed[0] = true;
-            dialog.dispose();
-        });
-
-        dialog.setVisible(true);
-        if (!confirmed[0]) {
+        FrmAddPaymentDialog.PaymentResult payment = FrmAddPaymentDialog.show(
+                this,
+                List.of(order),
+                order,
+                "Efectivo",
+                LocalDate.now().toString());
+        if (payment == null) {
             return;
         }
 
         try {
             orderController.registerPayment(
-                    order.getOrderId(),
-                    txtAmount.getText(),
-                    String.valueOf(cmbMethod.getSelectedItem()),
-                    txtDate.getText());
+                    payment.order().getOrderId(),
+                    payment.amount(),
+                    payment.method(),
+                    payment.date());
             MongoConnection.invalidateAllCaches();
             refreshDashboardAsync();
-            WorkOrder updated = orderController.findById(order.getOrderId());
+            WorkOrder updated = orderController.findById(payment.order().getOrderId());
             double remaining = updated == null ? 0.0 : updated.getBalance();
             FrmAlertDialog.showAlert(
                     this,
                     "Pago Registrado",
                     String.format(Locale.US, "Se registró el pago en la orden %s.\nNuevo saldo pendiente: $%.2f",
-                            order.getOrderId(), remaining),
+                            payment.order().getOrderId(), remaining),
                     FrmAlertDialog.TYPE_SUCCESS);
         } catch (IllegalArgumentException ex) {
             FrmAlertDialog.showAlert(this, "No se pudo registrar el pago", ex.getMessage(), FrmAlertDialog.TYPE_ERROR);
@@ -1958,7 +1857,6 @@ public class FrmFlowdesk extends javax.swing.JFrame {
     }
 
     private void setActiveNav(JButton active) {
-        UiHelper.setTopNavSelected(btnMenuHome, "dashboard", active == btnMenuHome);
         UiHelper.setTopNavSelected(btnMenuOperations, "orders", active == btnMenuOperations);
         UiHelper.setTopNavSelected(btnMenuCatalog, "products", active == btnMenuCatalog);
         UiHelper.setTopNavSelected(btnMenuReports, "reports", active == btnMenuReports);
@@ -2148,7 +2046,6 @@ public class FrmFlowdesk extends javax.swing.JFrame {
     //GEN-BEGIN:variables
     private javax.swing.JButton btnMenuCatalog;
     private javax.swing.JButton btnMenuConfig;
-    private javax.swing.JButton btnMenuHome;
     private javax.swing.JButton btnMenuOperations;
     private javax.swing.JButton btnMenuReports;
     private javax.swing.JButton btnOpenOrders;

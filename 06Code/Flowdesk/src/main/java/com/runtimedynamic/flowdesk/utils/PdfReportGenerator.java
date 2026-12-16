@@ -35,10 +35,13 @@ import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import javax.swing.JLabel;
 import javax.swing.JTable;
 
@@ -99,17 +102,22 @@ public final class PdfReportGenerator {
         if (!cleanName.toLowerCase(Locale.ROOT).endsWith(".pdf")) {
             cleanName += ".pdf";
         }
-        Path downloadsDir = UiHelper.resolveDownloadsDirectory();
-        Path target = UiHelper.resolveUniqueFile(downloadsDir, cleanName);
+        Path target = UiHelper.chooseSaveFile(parent, cleanName, ".pdf", "Documento PDF");
+        if (target == null) {
+            if (statusLabel != null) {
+                UiHelper.showInfoStatus(statusLabel, "Guardado cancelado.");
+            }
+            return;
+        }
         try {
             task.generate(target);
             if (statusLabel != null) {
-                UiHelper.showSuccess(statusLabel, "PDF guardado en Descargas: " + target.getFileName());
+                UiHelper.showSuccess(statusLabel, "PDF guardado: " + target.getFileName());
             }
             boolean openNow = FrmAlertDialog.showConfirm(
                     parent,
-                    "Reporte PDF guardado en Descargas",
-                    "El archivo se guardó automáticamente en su carpeta de Descargas:\n"
+                    "Reporte PDF guardado",
+                    "El archivo se guardó en:\n"
                             + target.toAbsolutePath() + "\n\n¿Desea abrir el documento PDF ahora?",
                     FrmAlertDialog.TYPE_SUCCESS,
                     "Abrir PDF");
@@ -628,10 +636,47 @@ public final class PdfReportGenerator {
             sb.append("<div style='margin:8px 0; padding:6px 10px; background:#F4F6F9; border:1px solid #D5DFE8; font-size:10px; color:#0B4A6F;'><b>")
                     .append(escapeHtml(subtitle)).append("</b></div>");
         }
+        sb.append(PREVIEW_DATA_TABLE_START);
+        appendDataTable(sb, headers, rows, -1, true);
+        sb.append(PREVIEW_DATA_TABLE_END);
+        if (summaryRows != null && !summaryRows.isEmpty()) {
+            sb.append("<table width='100%' cellpadding='5' cellspacing='0' style='margin-top:10px; border:1px solid #D5DFE8; background:#F4F6F9; font-size:10px;'>");
+            for (String[] pair : summaryRows) {
+                sb.append("<tr><td style='border-bottom:1px solid #E2E8F0;'><b>").append(escapeHtml(pair[0])).append("</b></td>")
+                        .append("<td align='right' style='border-bottom:1px solid #E2E8F0; color:#0B4A6F;'><b>").append(escapeHtml(pair[1])).append("</b></td></tr>");
+            }
+            sb.append("</table>");
+        }
+        sb.append("</body></html>");
+        return sb.toString();
+    }
+
+    private static final String PREVIEW_DATA_TABLE_START = "<!--FLOWDESK-DATA-TABLE-START-->";
+    private static final String PREVIEW_DATA_TABLE_END = "<!--FLOWDESK-DATA-TABLE-END-->";
+    private static final Pattern PREVIEW_ROW_PATTERN = Pattern.compile("<tr[^>]*>(.*?)</tr>", Pattern.DOTALL | Pattern.CASE_INSENSITIVE);
+    private static final Pattern PREVIEW_CELL_PATTERN = Pattern.compile("<t([hd])([^>]*)>(.*?)</t\\1>", Pattern.DOTALL | Pattern.CASE_INSENSITIVE);
+
+    private record PreviewTableData(List<String> headers, List<List<String>> rows) {
+    }
+
+    private static void appendDataTable(
+            StringBuilder sb,
+            List<String> headers,
+            List<List<String>> rows,
+            int sortColumn,
+            boolean ascending) {
         sb.append("<table width='100%' cellpadding='5' cellspacing='0' style='border-collapse:collapse; font-size:10px; margin-top:6px;'>");
         sb.append("<tr bgcolor='#0B4A6F' style='color:#FFFFFF;'>");
-        for (String h : headers) {
-            sb.append("<th align='left' style='border:1px solid #D5DFE8; padding:5px; color:#FFFFFF;'>").append(escapeHtml(h)).append("</th>");
+        for (int i = 0; i < headers.size(); i++) {
+            String display = escapeHtml(headers.get(i));
+            if (i == sortColumn) {
+                display += ascending ? " ▲" : " ▼";
+            }
+            sb.append("<th align='left' style='border:1px solid #D5DFE8; padding:5px; color:#FFFFFF;'>")
+                    .append("<a href='http://flowdesk.local/sort/").append(i)
+                    .append("' style='color:#FFFFFF; text-decoration:none;'>")
+                    .append(display)
+                    .append("</a></th>");
         }
         sb.append("</tr>");
         if (rows.isEmpty()) {
@@ -650,16 +695,84 @@ public final class PdfReportGenerator {
             }
         }
         sb.append("</table>");
-        if (summaryRows != null && !summaryRows.isEmpty()) {
-            sb.append("<table width='100%' cellpadding='5' cellspacing='0' style='margin-top:10px; border:1px solid #D5DFE8; background:#F4F6F9; font-size:10px;'>");
-            for (String[] pair : summaryRows) {
-                sb.append("<tr><td style='border-bottom:1px solid #E2E8F0;'><b>").append(escapeHtml(pair[0])).append("</b></td>")
-                        .append("<td align='right' style='border-bottom:1px solid #E2E8F0; color:#0B4A6F;'><b>").append(escapeHtml(pair[1])).append("</b></td></tr>");
-            }
-            sb.append("</table>");
+    }
+
+    /** Reordena la tabla de datos de una vista previa HTML y marca la columna ordenada. */
+    public static String sortTablePreviewHtml(String html, int column, boolean ascending) {
+        if (html == null || column < 0) {
+            return html;
         }
-        sb.append("</body></html>");
+        int start = html.indexOf(PREVIEW_DATA_TABLE_START);
+        int end = html.indexOf(PREVIEW_DATA_TABLE_END, start + PREVIEW_DATA_TABLE_START.length());
+        if (start < 0 || end < 0) {
+            return html;
+        }
+        String tableHtml = html.substring(start + PREVIEW_DATA_TABLE_START.length(), end);
+        PreviewTableData data = parsePreviewTable(tableHtml);
+        if (column >= data.headers().size()) {
+            return html;
+        }
+        List<List<String>> sortedRows = new ArrayList<>(data.rows());
+        Comparator<List<String>> comparator = (rowA, rowB) -> {
+            String a = column < rowA.size() ? rowA.get(column) : "";
+            String b = column < rowB.size() ? rowB.get(column) : "";
+            return TableStyle.compareCellValues(a, b);
+        };
+        if (!ascending) {
+            comparator = comparator.reversed();
+        }
+        sortedRows.sort(comparator);
+
+        StringBuilder sb = new StringBuilder();
+        sb.append(html, 0, start + PREVIEW_DATA_TABLE_START.length());
+        appendDataTable(sb, data.headers(), sortedRows, column, ascending);
+        sb.append(html, end, html.length());
         return sb.toString();
+    }
+
+    private static PreviewTableData parsePreviewTable(String tableHtml) {
+        List<String> headers = new ArrayList<>();
+        List<List<String>> rows = new ArrayList<>();
+        Matcher rowMatcher = PREVIEW_ROW_PATTERN.matcher(tableHtml);
+        int rowIndex = 0;
+        while (rowMatcher.find()) {
+            Matcher cellMatcher = PREVIEW_CELL_PATTERN.matcher(rowMatcher.group(1));
+            if (rowIndex == 0) {
+                while (cellMatcher.find()) {
+                    String text = htmlToPlainText(cellMatcher.group(3)).replaceAll("\\s*[\\u25B2\\u25BC]$", "");
+                    headers.add(text);
+                }
+            } else {
+                List<String> row = new ArrayList<>();
+                boolean skipRow = false;
+                while (cellMatcher.find()) {
+                    if (cellMatcher.group(2).toLowerCase(Locale.ROOT).contains("colspan")) {
+                        skipRow = true;
+                        continue;
+                    }
+                    row.add(htmlToPlainText(cellMatcher.group(3)));
+                }
+                if (!skipRow && !row.isEmpty()) {
+                    rows.add(row);
+                }
+            }
+            rowIndex++;
+        }
+        return new PreviewTableData(headers, rows);
+    }
+
+    private static String htmlToPlainText(String html) {
+        if (html == null) {
+            return "";
+        }
+        String plain = html.replaceAll("<[^>]+>", "");
+        return plain.replace("&lt;", "<")
+                .replace("&gt;", ">")
+                .replace("&quot;", "\"")
+                .replace("&#39;", "'")
+                .replace("&nbsp;", " ")
+                .replace("&amp;", "&")
+                .trim();
     }
 
     private static String escapeHtml(String value) {

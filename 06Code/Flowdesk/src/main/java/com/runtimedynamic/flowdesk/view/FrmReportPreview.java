@@ -1,5 +1,6 @@
 package com.runtimedynamic.flowdesk.view;
 
+import com.runtimedynamic.flowdesk.utils.PdfReportGenerator;
 import com.runtimedynamic.flowdesk.utils.UiHelper;
 import java.awt.Dimension;
 import java.awt.GraphicsEnvironment;
@@ -10,10 +11,14 @@ import java.util.function.Consumer;
 import javax.swing.JEditorPane;
 import javax.swing.JLabel;
 import javax.swing.ScrollPaneConstants;
+import javax.swing.event.HyperlinkEvent;
 
 public class FrmReportPreview extends javax.swing.JDialog {
 
     private final Consumer<JLabel> pdfExporter;
+    private String currentHtml;
+    private int sortColumn = -1;
+    private boolean sortAscending = true;
 
     public FrmReportPreview(Window owner, String titleText, String htmlContent, Consumer<JLabel> pdfExporter) {
         super(owner, titleText == null || titleText.isBlank() ? "Vista Previa del Reporte - FlowDesk" : titleText, ModalityType.APPLICATION_MODAL);
@@ -32,15 +37,64 @@ public class FrmReportPreview extends javax.swing.JDialog {
         UiHelper.setWindowIcon(this);
         UiHelper.enableEscapeToClose(this);
         UiHelper.styleActionButtons(btnDownloadPdf, btnPrint, btnClose);
-        btnDownloadPdf.setToolTipText("Guardar este documento PDF directamente en su carpeta de Descargas");
+        btnDownloadPdf.setToolTipText("Elegir ubicación y guardar este documento PDF");
         btnPrint.setToolTipText("Enviar este documento a la impresora");
         btnClose.setToolTipText("Cerrar vista previa y volver (Esc)");
         if (titleText != null && !titleText.isBlank()) {
             lblTitle.setText(titleText);
         }
-        jepPreview.setText(htmlContent == null ? "" : htmlContent);
+        currentHtml = htmlContent == null ? "" : htmlContent;
+        jepPreview.setText(currentHtml);
         jepPreview.setCaretPosition(0);
+        jepPreview.addHyperlinkListener(e -> {
+            if (e.getEventType() == HyperlinkEvent.EventType.ACTIVATED) {
+                String link = e.getURL() != null ? e.getURL().toString() : e.getDescription();
+                handleSortLink(link);
+            }
+        });
         btnDownloadPdf.setVisible(pdfExporter != null);
+    }
+
+    private void handleSortLink(String link) {
+        if (link == null) {
+            return;
+        }
+        int marker = link.indexOf("/sort/");
+        if (marker < 0) {
+            return;
+        }
+        String value = link.substring(marker + "/sort/".length());
+        int end = value.length();
+        for (int i = 0; i < value.length(); i++) {
+            if (!Character.isDigit(value.charAt(i))) {
+                end = i;
+                break;
+            }
+        }
+        if (end == 0) {
+            return;
+        }
+        int column;
+        try {
+            column = Integer.parseInt(value.substring(0, end));
+        } catch (NumberFormatException ex) {
+            return;
+        }
+        if (column == sortColumn) {
+            sortAscending = !sortAscending;
+        } else {
+            sortColumn = column;
+            sortAscending = true;
+        }
+        String sortedHtml = PdfReportGenerator.sortTablePreviewHtml(currentHtml, sortColumn, sortAscending);
+        if (sortedHtml == null || sortedHtml.equals(currentHtml)) {
+            return;
+        }
+        currentHtml = sortedHtml;
+        jepPreview.setText(currentHtml);
+        jepPreview.setCaretPosition(0);
+        lblStatus.setText("Tabla ordenada por la columna " + (sortColumn + 1)
+                + (sortAscending ? " (ascendente)." : " (descendente)."));
     }
 
     public static void showPreview(Window owner, String titleText, String htmlContent, Consumer<JLabel> pdfExporter) {

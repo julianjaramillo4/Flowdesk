@@ -16,7 +16,6 @@ import com.runtimedynamic.flowdesk.utils.UiHelper;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
-import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 
 public class FrmPayments extends javax.swing.JFrame {
@@ -539,56 +538,29 @@ public class FrmPayments extends javax.swing.JFrame {
             UiHelper.showInfoStatus(lblStatus, "No existen órdenes con saldo pendiente por cobrar.");
             return;
         }
-        String[] options = new String[pending.size()];
-        for (int i = 0; i < pending.size(); i++) {
-            WorkOrder o = pending.get(i);
-            options[i] = String.format(Locale.US, "%s · %s (Saldo: $%.2f)", o.getOrderId(), o.getCustomerName(), o.getBalance());
-        }
-        Object chosen = JOptionPane.showInputDialog(
+        String currentMethod = String.valueOf(cmbMethod.getSelectedItem());
+        String currentDate = UiHelper.getFieldValue(txtMovementDate);
+        FrmAddPaymentDialog.PaymentResult payment = FrmAddPaymentDialog.show(
                 this,
-                "Seleccione la orden a la que desea registrar un abono o pago total:",
-                "Abonar a Orden de Trabajo",
-                JOptionPane.QUESTION_MESSAGE,
-                null,
-                options,
-                options[0]);
-        if (chosen == null) {
-            return;
-        }
-        int selectedIndex = -1;
-        for (int i = 0; i < options.length; i++) {
-            if (options[i].equals(chosen)) {
-                selectedIndex = i;
-                break;
-            }
-        }
-        if (selectedIndex < 0) {
-            return;
-        }
-        WorkOrder target = pending.get(selectedIndex);
-        String defaultAmount = UiHelper.getFieldValue(txtAmount).isEmpty()
-                ? String.format(Locale.US, "%.2f", target.getBalance())
-                : UiHelper.getFieldValue(txtAmount);
-        String amountInput = JOptionPane.showInputDialog(
-                this,
-                String.format(Locale.US, "Orden %s (%s)\nTotal: $%.2f · Saldo pendiente: $%.2f\nMétodo seleccionado: %s\n\nIngrese el monto a abonar ($):",
-                        target.getOrderId(), target.getCustomerName(), target.getTotal(), target.getBalance(), cmbMethod.getSelectedItem()),
-                defaultAmount);
-        if (amountInput == null) {
+                pending,
+                pending.get(0),
+                currentMethod,
+                currentDate);
+        if (payment == null) {
             return;
         }
         try {
             orderController.registerPayment(
-                    target.getOrderId(),
-                    amountInput,
-                    String.valueOf(cmbMethod.getSelectedItem()),
-                    UiHelper.getFieldValue(txtMovementDate));
+                    payment.order().getOrderId(),
+                    payment.amount(),
+                    payment.method(),
+                    payment.date());
             clearForm();
             loadTable();
-            WorkOrder refreshed = orderController.findById(target.getOrderId());
+            WorkOrder refreshed = orderController.findById(payment.order().getOrderId());
             double remaining = refreshed == null ? 0.0 : refreshed.getBalance();
             UiHelper.showSuccess(lblStatus, String.format(Locale.US, "Abono registrado a %s. Nuevo saldo orden: $%.2f · Caja: $%.2f",
-                    target.getOrderId(), remaining, controller.getCashBalance()));
+                    payment.order().getOrderId(), remaining, controller.getCashBalance()));
         } catch (IllegalArgumentException ex) {
             UiHelper.showError(this, lblStatus, ex.getMessage());
         }

@@ -74,7 +74,7 @@ public class FrmReports extends javax.swing.JFrame {
         btnRefresh.setToolTipText("Sincronizar nuevamente los datos desde MongoDB");
         btnPdf.setToolTipText("Ver vista previa y descargar en PDF el reporte completo");
         btnItemPreview.setToolTipText("Abrir vista previa individual del registro seleccionado");
-        btnItemPdf.setToolTipText("Descargar PDF individual del registro seleccionado en Descargas");
+        btnItemPdf.setToolTipText("Descargar PDF individual del registro seleccionado en la ubicación que elija");
         btnClose.setToolTipText("Cerrar ventana (Esc)");
         User current = AuthController.getCurrentUser();
         if (current != null) {
@@ -829,15 +829,18 @@ public class FrmReports extends javax.swing.JFrame {
 
     private void exportCsv() {
         String title = sanitizeFilePart(String.valueOf(cmbReportType.getSelectedItem()));
-        Path downloadsDir = UiHelper.resolveDownloadsDirectory();
-        Path file = UiHelper.resolveUniqueFile(downloadsDir, "reporte_" + title + ".csv");
+        Path file = UiHelper.chooseSaveFile(this, "reporte_" + title + ".csv", ".csv", "Archivo CSV");
+        if (file == null) {
+            UiHelper.showInfoStatus(lblStatus, "Exportación cancelada.");
+            return;
+        }
         try {
             PdfReportGenerator.exportJTableCsv(tblData, file);
-            UiHelper.showSuccess(lblStatus, "CSV guardado en Descargas: " + file.getFileName());
+            UiHelper.showSuccess(lblStatus, "CSV guardado: " + file.getFileName());
             UiHelper.showInfoDialog(
                     this,
-                    "Archivo CSV guardado en Descargas",
-                    "El archivo se guardó automáticamente en su carpeta de Descargas:\n" + file.toAbsolutePath());
+                    "Archivo CSV guardado",
+                    "El archivo se guardó en:\n" + file.toAbsolutePath());
         } catch (IllegalArgumentException ex) {
             UiHelper.showError(this, lblStatus, ex.getMessage());
         } catch (IOException ex) {

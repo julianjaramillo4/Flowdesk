@@ -147,6 +147,30 @@ public class UseCasesAndReportsTest {
     }
 
     @Test
+    @DisplayName("US006: La tabla de la vista previa se ordena por la columna seleccionada")
+    void previewTableSortsByClickedColumn() {
+        String html = PdfReportGenerator.buildTablePreviewHtml(
+                "Reporte Ordenable",
+                "Prueba de ordenamiento",
+                List.of("ID", "Total", "Fecha"),
+                List.of(
+                        List.of("B", "$20.00", "02/12/2026"),
+                        List.of("A", "$3.00", "01/12/2026")),
+                List.of());
+
+        String byTotal = PdfReportGenerator.sortTablePreviewHtml(html, 1, true);
+        assertTrue(byTotal.indexOf("$3.00") < byTotal.indexOf("$20.00"));
+
+        String byTotalDesc = PdfReportGenerator.sortTablePreviewHtml(byTotal, 1, false);
+        assertTrue(byTotalDesc.indexOf("$20.00") < byTotalDesc.indexOf("$3.00"));
+
+        String byDate = PdfReportGenerator.sortTablePreviewHtml(byTotalDesc, 2, true);
+        assertTrue(byDate.indexOf("01/12/2026") < byDate.indexOf("02/12/2026"));
+        assertTrue(byDate.contains("Fecha ▲"));
+        assertFalse(byDate.contains("Total ▼"));
+    }
+
+    @Test
     @DisplayName("Validación de negocio: Generación PDF, HTML y CSV excluye columna de acciones")
     void pdfAndCsvGenerationExcludeActionColumns(@TempDir Path tempDir) throws Exception {
         DefaultTableModel modelWithActions = new DefaultTableModel(

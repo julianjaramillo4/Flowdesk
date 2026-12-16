@@ -13,13 +13,28 @@ import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
+import java.beans.PropertyChangeListener;
+import java.math.BigDecimal;
+import java.text.Collator;
+import java.text.ParsePosition;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 import javax.swing.BorderFactory;
 import javax.swing.JLabel;
 import javax.swing.JTable;
+import javax.swing.RowSorter;
+import javax.swing.SortOrder;
 import javax.swing.SwingConstants;
+import javax.swing.event.RowSorterEvent;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.JTableHeader;
+import javax.swing.table.TableModel;
+import javax.swing.table.TableRowSorter;
 
 public class TableStyle {
 
@@ -31,6 +46,14 @@ public class TableStyle {
     public static final Color MAGENTA_ACCENT = new Color(200, 30, 120);
 
     private static final String HOVER_ROW_KEY = "flowdesk.table.hoverRow";
+    private static final String SORT_LISTENER_KEY = "flowdesk.table.sortListener";
+
+    private static final String[] DATE_PATTERNS = {
+        "dd/MM/yyyy HH:mm:ss", "dd/MM/yyyy HH:mm", "dd/MM/yyyy",
+        "d/M/yyyy HH:mm:ss", "d/M/yyyy HH:mm", "d/M/yyyy",
+        "yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd HH:mm", "yyyy-MM-dd",
+        "yyyy/MM/dd HH:mm:ss", "yyyy/MM/dd HH:mm", "yyyy/MM/dd"
+    };
 
     public static void apply(JTable table) {
         table.setRowHeight(44);
@@ -41,6 +64,7 @@ public class TableStyle {
         table.setFillsViewportHeight(true);
         table.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         table.putClientProperty(HOVER_ROW_KEY, -1);
+        installSorting(table);
 
         table.addMouseMotionListener(new MouseMotionAdapter() {
             @Override
@@ -63,6 +87,7 @@ public class TableStyle {
 
         JTableHeader header = table.getTableHeader();
         header.setReorderingAllowed(false);
+        header.setToolTipText("Haga clic en un título de columna para ordenar");
         header.setPreferredSize(new Dimension(header.getPreferredSize().width, 40));
         header.setDefaultRenderer(new DefaultTableCellRenderer() {
             @Override
@@ -76,7 +101,19 @@ public class TableStyle {
                 label.setFont(new Font("Segoe UI", Font.BOLD, 11));
                 label.setOpaque(true);
                 String colTitle = value == null ? "" : value.toString();
-                label.setText(colTitle.toUpperCase(Locale.ROOT));
+                StringBuilder headerText = new StringBuilder(colTitle.toUpperCase(Locale.ROOT));
+                RowSorter<?> sorter = tbl.getRowSorter();
+                if (sorter != null && tbl.getColumnModel() != null) {
+                    int modelColumn = tbl.convertColumnIndexToModel(column);
+                    List<? extends RowSorter.SortKey> sortKeys = sorter.getSortKeys();
+                    for (RowSorter.SortKey key : sortKeys) {
+                        if (key.getColumn() == modelColumn && key.getSortOrder() != SortOrder.UNSORTED) {
+                            headerText.append(key.getSortOrder() == SortOrder.ASCENDING ? "  ▲" : "  ▼");
+                            break;
+                        }
+                    }
+                }
+                label.setText(headerText.toString());
                 if (isMoneyHeader(colTitle) || "Cant.".equalsIgnoreCase(colTitle)) {
                     label.setHorizontalAlignment(SwingConstants.RIGHT);
                 } else if (isBadgeHeader(colTitle)) {
@@ -92,6 +129,124 @@ public class TableStyle {
         });
 
         table.setDefaultRenderer(Object.class, new ModernCellRenderer());
+    }
+
+    /**
+     * Activa el ordenamiento por clic en los encabezados de columna y lo vuelve
+     * a instalar cada vez que la tabla cambia de modelo de datos.
+     */
+    private static void installSorting(JTable table) {
+        if (table == null) {
+            return;
+        }
+        configureRowSorter(table);
+        if (table.getClientProperty(SORT_LISTENER_KEY) == null) {
+            PropertyChangeListener listener = evt -> {
+                if ("model".equals(evt.getPropertyName())) {
+                    configureRowSorter(table);
+                }
+            };
+            table.putClientProperty(SORT_LISTENER_KEY, listener);
+            table.addPropertyChangeListener("model", listener);
+        }
+    }
+
+    private static void configureRowSorter(JTable table) {
+        TableModel model = table.getModel();
+        if (model == null) {
+            table.setRowSorter(null);
+            return;
+        }
+        TableRowSorter<TableModel> sorter = new TableRowSorter<>(model) {
+            @Override
+            public void toggleSortOrder(int column) {
+                List<SortKey> keys = new ArrayList<>(getSortKeys());
+                SortOrder nextOrder = SortOrder.ASCENDING;
+                if (keys.size() == 1
+                        && keys.get(0).getColumn() == column
+                        && keys.get(0).getSortOrder() == SortOrder.ASCENDING) {
+                    nextOrder = SortOrder.DESCENDING;
+                }
+                setSortKeys(Collections.singletonList(new SortKey(column, nextOrder)));
+            }
+        };
+        Comparator<Object> valueComparator = TableStyle::compareCellValues;
+        for (int col = 0; col < model.getColumnCount(); col++) {
+            sorter.setComparator(col, valueComparator);
+        }
+        sorter.addRowSorterListener((RowSorterEvent evt) -> {
+            JTableHeader header = table.getTableHeader();
+            if (header != null) {
+                header.repaint();
+            }
+        });
+        table.setRowSorter(sorter);
+    }
+
+    public static int compareCellValues(Object a, Object b) {
+        String sa = a == null ? "" : a.toString().trim();
+        String sb = b == null ? "" : b.toString().trim();
+        boolean emptyA = sa.isEmpty();
+        boolean emptyB = sb.isEmpty();
+        if (emptyA && emptyB) {
+            return 0;
+        }
+        if (emptyA) {
+            return 1;
+        }
+        if (emptyB) {
+            return -1;
+        }
+
+        BigDecimal na = parseNumber(sa);
+        BigDecimal nb = parseNumber(sb);
+        if (na != null && nb != null) {
+            return na.compareTo(nb);
+        }
+
+        Long da = parseDate(sa);
+        Long db = parseDate(sb);
+        if (da != null && db != null) {
+            return da.compareTo(db);
+        }
+
+        Collator collator = Collator.getInstance(new Locale("es", "EC"));
+        collator.setStrength(Collator.PRIMARY);
+        int result = collator.compare(sa, sb);
+        if (result != 0) {
+            return result;
+        }
+        return sa.compareToIgnoreCase(sb);
+    }
+
+    private static BigDecimal parseNumber(String text) {
+        String cleaned = text.replace("$", "")
+                .replace(" ", "")
+                .replace("\u00A0", "")
+                .replace(",", "")
+                .replace("+", "")
+                .replace("−", "-");
+        if (cleaned.isEmpty() || "-".equals(cleaned)) {
+            return null;
+        }
+        try {
+            return new BigDecimal(cleaned);
+        } catch (NumberFormatException ex) {
+            return null;
+        }
+    }
+
+    private static Long parseDate(String text) {
+        for (String pattern : DATE_PATTERNS) {
+            SimpleDateFormat format = new SimpleDateFormat(pattern, Locale.ROOT);
+            format.setLenient(false);
+            ParsePosition pos = new ParsePosition(0);
+            Date date = format.parse(text, pos);
+            if (date != null && pos.getIndex() == text.length()) {
+                return date.getTime();
+            }
+        }
+        return null;
     }
 
     public static boolean isActionHeader(String title) {

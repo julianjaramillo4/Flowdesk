@@ -1606,6 +1606,9 @@ public class FrmOrders extends javax.swing.JFrame {
 
     private void onDetailRowSelected() {
         int row = tblDetails.getSelectedRow();
+        if (row >= 0) {
+            row = tblDetails.convertRowIndexToModel(row);
+        }
         if (row < 0 || row >= orderDetails.size()) {
             selectedDetailIndex = -1;
             updateButtonStates();
@@ -1693,6 +1696,9 @@ public class FrmOrders extends javax.swing.JFrame {
 
     private void removeSelectedDetail() {
         int selected = tblDetails.getSelectedRow();
+        if (selected >= 0) {
+            selected = tblDetails.convertRowIndexToModel(selected);
+        }
         if (selected >= 0 && selected < orderDetails.size()) {
             orderDetails.remove(selected);
             refreshDetailsTable();

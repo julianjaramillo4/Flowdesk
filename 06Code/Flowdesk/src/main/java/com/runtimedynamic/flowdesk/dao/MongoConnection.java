@@ -166,7 +166,8 @@ public final class MongoConnection {
                     }
                     return new String[]{resolvedUri, db.isBlank() ? DEFAULT_DB : db};
                 }
-            } catch (IOException | RuntimeException ignored) {
+            } catch (IOException | RuntimeException ex) {
+                System.err.println("[MongoConnection] No se pudo leer o descifrar la configuración de MongoDB: " + ex.getMessage());
             }
         }
         return new String[]{"", DEFAULT_DB};
@@ -174,23 +175,26 @@ public final class MongoConnection {
 
     private static Path resolveMongoConfigFile() {
         List<Path> candidates = new ArrayList<>();
-        candidates.add(Path.of(System.getProperty("user.dir"), "config", "mongodb.properties"));
-        candidates.add(Path.of("config", "mongodb.properties"));
-        candidates.add(Path.of("app", "config", "mongodb.properties"));
-        candidates.add(Path.of("06Code", "Flowdesk", "config", "mongodb.properties"));
+        String userDir = System.getProperty("user.dir", ".");
+        candidates.add(Path.of(userDir, "config", "mongodb.properties"));
+        candidates.add(Path.of(userDir, "app", "config", "mongodb.properties"));
+        candidates.add(Path.of(userDir, "Flowdesk", "config", "mongodb.properties"));
+        candidates.add(Path.of(userDir, "06Code", "Flowdesk", "config", "mongodb.properties"));
+        Path baseDir = null;
         try {
             var codeSource = MongoConnection.class.getProtectionDomain().getCodeSource();
             if (codeSource != null && codeSource.getLocation() != null) {
-                Path jarPath = Path.of(codeSource.getLocation().toURI());
-                Path baseDir = Files.isRegularFile(jarPath) ? jarPath.getParent() : jarPath;
-                if (baseDir != null) {
-                    candidates.add(baseDir.resolve("config").resolve("mongodb.properties"));
-                    if (baseDir.getParent() != null) {
-                        candidates.add(baseDir.getParent().resolve("config").resolve("mongodb.properties"));
-                    }
-                }
+                Path location = Path.of(codeSource.getLocation().toURI());
+                baseDir = Files.isRegularFile(location) ? location.getParent() : location;
             }
         } catch (Exception ignored) {
+        }
+        for (Path anchor : new Path[]{Path.of(userDir).toAbsolutePath().normalize(), baseDir}) {
+            Path current = anchor;
+            for (int depth = 0; depth < 6 && current != null; depth++) {
+                candidates.add(current.resolve("config").resolve("mongodb.properties"));
+                current = current.getParent();
+            }
         }
         String localAppData = System.getenv("LOCALAPPDATA");
         if (localAppData != null && !localAppData.isBlank()) {
