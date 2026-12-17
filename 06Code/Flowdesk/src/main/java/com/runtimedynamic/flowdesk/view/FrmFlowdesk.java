@@ -1063,15 +1063,6 @@ public class FrmFlowdesk extends javax.swing.JFrame {
                         setActiveNav(btnMenuConfig);
                         openModule(FrmUsers.class, FrmUsers::new);
                     }));
-            menu.add(createConfigMenuItem(
-                    "Registrar Nuevo Usuario",
-                    "add",
-                    null,
-                    "Crear una nueva cuenta autorizada por el Administrador",
-                    () -> {
-                        setActiveNav(btnMenuConfig);
-                        new FrmRegisterUser().setVisible(true);
-                    }));
             menu.addSeparator();
         }
         menu.add(createConfigMenuItem(
@@ -1123,27 +1114,6 @@ public class FrmFlowdesk extends javax.swing.JFrame {
                 null,
                 "Ver información del sistema, perfil activo y rutas",
                 this::showAboutDialog));
-
-        menu.addSeparator();
-        JMenuItem logoutItem = configureMenuItem(
-                "Cerrar sesión",
-                UiHelper.createNavIcon("logout", UiHelper.DANGER),
-                KeyStroke.getKeyStroke(KeyEvent.VK_L, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK),
-                "Finalizar la sesión actual y volver al inicio de sesión",
-                this::doLogout);
-        logoutItem.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        logoutItem.setForeground(UiHelper.DANGER);
-        menu.add(logoutItem);
-
-        JMenuItem exitItem = configureMenuItem(
-                "Salir de FlowDesk",
-                UiHelper.createActionIcon("close", UiHelper.DANGER),
-                KeyStroke.getKeyStroke(KeyEvent.VK_Q, InputEvent.CTRL_DOWN_MASK),
-                "Cerrar la aplicación",
-                this::confirmAndExit);
-        exitItem.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        exitItem.setForeground(UiHelper.DANGER);
-        menu.add(exitItem);
 
         UiHelper.applyTheme(menu);
         menu.show(btnMenuConfig, 0, btnMenuConfig.getHeight() + 4);
@@ -1987,9 +1957,11 @@ public class FrmFlowdesk extends javax.swing.JFrame {
         lblKpiCustomersValue.setText(String.valueOf(snap.customersCount()));
         lblKpiOrdersValue.setText(String.valueOf(snap.orders().size()));
         lblKpiOrdersHint.setText(String.format(
-                "Pend: %d · Proc: %d · Ent: %d",
+                "Pend: %d · Apr: %d · Proc: %d · Fin: %d · Ent: %d",
                 snap.statusCounts().getOrDefault("WAITING", 0),
+                snap.statusCounts().getOrDefault("APPROVED", 0),
                 snap.statusCounts().getOrDefault("IN_PROGRESS", 0),
+                snap.statusCounts().getOrDefault("COMPLETED", 0),
                 snap.statusCounts().getOrDefault("DELIVERED", 0)));
         lblKpiOrdersHint.setToolTipText(String.format(
                 "Pendiente: %d | Aprobado: %d | En proceso: %d | Finalizado: %d | Entregado: %d",

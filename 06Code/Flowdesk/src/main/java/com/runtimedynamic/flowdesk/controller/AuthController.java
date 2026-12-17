@@ -1,5 +1,6 @@
 package com.runtimedynamic.flowdesk.controller;
 
+import com.runtimedynamic.flowdesk.dao.AuditLogDAO;
 import com.runtimedynamic.flowdesk.dao.UserDAO;
 import com.runtimedynamic.flowdesk.model.User;
 import com.runtimedynamic.flowdesk.utils.PasswordEncryptor;
@@ -9,6 +10,7 @@ public class AuthController {
 
     private static User currentUser;
     private final UserDAO userDAO = new UserDAO();
+    private final AuditLogDAO auditLogDAO = new AuditLogDAO();
 
     public boolean login(String username, String password) {
         return loginWithMessage(username, password) == null;
@@ -37,6 +39,10 @@ public class AuthController {
             }
         }
         currentUser = user;
+        try {
+            auditLogDAO.record(user.getUsername(), user.getRole(), "LOGIN", "Auth", "Inicio de sesión exitoso");
+        } catch (Exception ignored) {
+        }
         return null;
     }
 
@@ -83,6 +89,12 @@ public class AuthController {
         }
         String newId = "US-" + String.format("%03d", max + 1);
         userDAO.create(new User(newId, cleanUsername, cleanPassword, roleCode));
+        try {
+            String actor = currentUser != null ? currentUser.getUsername() : "ADMIN";
+            String actorRole = currentUser != null ? currentUser.getRole() : "ADMIN";
+            auditLogDAO.record(actor, actorRole, "CREATE_USER", "Users", "Usuario registrado: " + cleanUsername + " (" + roleCode + ")");
+        } catch (Exception ignored) {
+        }
     }
 
     public static boolean hasActiveSession() {
@@ -184,6 +196,12 @@ public class AuthController {
     }
 
     public static void logout() {
+        if (currentUser != null) {
+            try {
+                new AuditLogDAO().record(currentUser.getUsername(), currentUser.getRole(), "LOGOUT", "Auth", "Cierre de sesión");
+            } catch (Exception ignored) {
+            }
+        }
         currentUser = null;
     }
 }

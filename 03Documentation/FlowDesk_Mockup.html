@@ -1,0 +1,1694 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlowDesk · Mockup de Interfaz</title>
+<style>
+  :root{
+    --deep:#073450; --primary:#0B4A6F; --accent:#1BA3DC; --magenta:#C81E78;
+    --bg:#EEF3F8; --surface:#FFFFFF; --surface-2:#F6F9FC; --border:#D5DFE8;
+    --text:#0F172A; --text-2:#475569; --muted:#7A8CA0;
+    --success:#1B7340; --success-bg:#E6F5E9; --warning:#A15C00; --warning-bg:#FFF4DE;
+    --danger:#C62828; --danger-bg:#FDECEC; --info-bg:#E6F2F8; --purple:#6D28D9; --purple-bg:#F1EBFE;
+    --shadow:0 24px 60px rgba(7,52,80,.22), 0 4px 14px rgba(7,52,80,.12);
+    --radius:14px;
+  }
+  [data-theme="dark"]{
+    --bg:#0B1220; --surface:#111B2E; --surface-2:#17243A; --border:#26364F;
+    --text:#E6EEF8; --text-2:#A9BBD0; --muted:#7489A3;
+    --success-bg:#123522; --warning-bg:#3B2A0A; --danger-bg:#3B1717; --info-bg:#0F3147; --purple-bg:#2A1F4A;
+    --shadow:0 24px 60px rgba(0,0,0,.55), 0 4px 14px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:"Segoe UI", "Inter", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    background:
+      radial-gradient(1200px 600px at 85% -10%, rgba(27,163,220,.18), transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, rgba(200,30,120,.10), transparent 60%),
+      var(--bg);
+    color:var(--text); min-height:100vh;
+  }
+
+  /* ===== Gallery shell (interactive only) ===== */
+  .gallery{display:flex; min-height:100vh;}
+  .side{
+    width:248px; flex:0 0 248px; background:linear-gradient(180deg,#073450 0%,#0B4A6F 100%);
+    color:#fff; padding:22px 16px; position:sticky; top:0; height:100vh; overflow:auto;
+  }
+  .side-brand{display:flex; align-items:center; gap:12px; padding:4px 6px 18px; border-bottom:1px solid rgba(255,255,255,.12); margin-bottom:16px;}
+  .logo-badge{
+    width:42px; height:42px; border-radius:12px; flex:0 0 42px;
+    background:linear-gradient(135deg,#1BA3DC,#C81E78);
+    display:grid; place-items:center; font-weight:800; font-size:15px; letter-spacing:.5px; color:#fff;
+    box-shadow:0 6px 16px rgba(0,0,0,.25);
+  }
+  .side-brand h1{font-size:17px; font-weight:700; letter-spacing:.2px;}
+  .side-brand small{display:block; font-size:9.5px; letter-spacing:1.6px; opacity:.72; margin-top:2px;}
+  .side-title{font-size:10px; text-transform:uppercase; letter-spacing:1.5px; opacity:.55; margin:10px 8px 8px;}
+  .nav-item{
+    display:flex; align-items:center; gap:10px; width:100%; text-align:left; border:0; cursor:pointer;
+    background:transparent; color:rgba(255,255,255,.8); font:inherit; font-size:13px; font-weight:500;
+    padding:10px 12px; border-radius:10px; margin-bottom:4px; transition:.18s;
+  }
+  .nav-item:hover{background:rgba(255,255,255,.09); color:#fff;}
+  .nav-item.active{background:rgba(27,163,220,.24); color:#fff; box-shadow:inset 3px 0 0 #1BA3DC;}
+  .nav-num{margin-left:auto; font-size:10px; opacity:.55; font-weight:700;}
+  .side-footer{margin-top:22px; padding:12px; border-radius:12px; background:rgba(255,255,255,.08); font-size:11px; line-height:1.5; color:rgba(255,255,255,.78);}
+  .side-footer b{color:#fff;}
+  .stage{flex:1; min-width:0; padding:22px 28px 34px;}
+  .stage-head{display:flex; align-items:center; gap:14px; margin-bottom:16px;}
+  .stage-head h2{font-size:18px; font-weight:700; color:var(--deep);}
+  [data-theme="dark"] .stage-head h2{color:var(--text);}
+  .stage-head p{font-size:12.5px; color:var(--text-2);}
+  .stage-head .spacer{flex:1;}
+  .ghost-btn{
+    border:1px solid var(--border); background:var(--surface); color:var(--text-2); cursor:pointer;
+    border-radius:10px; padding:9px 14px; font:inherit; font-size:12px; font-weight:600; display:inline-flex; align-items:center; gap:7px;
+  }
+  .ghost-btn:hover{border-color:var(--accent); color:var(--primary);}
+  .screen-wrap{
+    max-width:1360px; margin:0 auto; border-radius:18px; overflow:hidden; box-shadow:var(--shadow);
+    background:var(--surface); border:1px solid rgba(255,255,255,.35);
+  }
+  [data-theme="dark"] .screen-wrap{border-color:rgba(255,255,255,.06);}
+
+  /* ===== Capture mode (for PDF/PNG) ===== */
+  body.capture{background:
+      radial-gradient(1100px 560px at 88% -8%, rgba(27,163,220,.20), transparent 62%),
+      radial-gradient(900px 520px at -6% 108%, rgba(200,30,120,.12), transparent 62%),
+      var(--bg);
+    padding:34px 40px; display:flex; align-items:center; justify-content:center;
+  }
+  body.capture .gallery{display:block; min-height:0; width:100%;}
+  body.capture .side, body.capture .stage-head{display:none;}
+  body.capture .stage{padding:0;}
+  body.capture .screen-wrap{width:1360px; height:832px; max-width:none; border-radius:18px;}
+  body.capture .screen{height:832px !important;}
+  body.capture .screen-inner{height:832px !important;}
+
+  /* ===== App window ===== */
+  .screen{display:none; height:832px;}
+  .screen.active{display:block;}
+  .screen-inner{display:flex; flex-direction:column; background:var(--surface); color:var(--text); height:832px; overflow:hidden;}
+
+  /* Top bar */
+  .app-top{
+    height:72px; flex:0 0 72px; display:flex; align-items:center; gap:20px; padding:0 24px;
+    background:linear-gradient(100deg,#073450 0%,#0B4A6F 58%,#0F5D86 100%);
+    color:#fff; position:relative; z-index:2;
+  }
+  .app-top::after{content:""; position:absolute; inset:auto 0 0 0; height:3px; background:linear-gradient(90deg,#1BA3DC,#C81E78);}
+  .brand{display:flex; align-items:center; gap:11px; min-width:196px;}
+  .brand .logo-badge{width:38px; height:38px; flex-basis:38px; font-size:13px; border-radius:11px;}
+  .brand b{font-size:16.5px; display:block; letter-spacing:.2px;}
+  .brand small{font-size:8.5px; letter-spacing:1.6px; opacity:.72; display:block; margin-top:1px;}
+  .top-nav{display:flex; align-items:center; gap:6px; flex:1;}
+  .top-nav button{
+    border:0; background:transparent; color:rgba(255,255,255,.82); font:inherit; font-size:12.5px; font-weight:600;
+    padding:9px 14px; border-radius:9px; cursor:pointer; display:inline-flex; gap:7px; align-items:center;
+  }
+  .top-nav button.on{background:rgba(255,255,255,.14); color:#fff; box-shadow:inset 0 -2px 0 #1BA3DC;}
+  .top-right{display:flex; align-items:center; gap:9px;}
+  .role-chip{display:flex; align-items:center; gap:8px; background:rgba(255,255,255,.12); padding:6px 11px 6px 7px; border-radius:999px; font-size:11px; font-weight:600;}
+  .avatar{width:25px; height:25px; border-radius:50%; background:linear-gradient(135deg,#1BA3DC,#C81E78); display:grid; place-items:center; font-size:10px; font-weight:800;}
+  .icon-btn{width:32px; height:32px; border-radius:9px; border:1px solid rgba(255,255,255,.22); background:rgba(255,255,255,.08); color:#fff; display:grid; place-items:center; cursor:pointer;}
+
+  /* Shared content */
+  .page{flex:1; padding:20px 24px 22px; overflow:hidden; background:var(--surface-2);}
+  .page-head{display:flex; align-items:flex-start; gap:16px; margin-bottom:14px;}
+  .page-head h2{font-size:20px; font-weight:700; letter-spacing:-.2px;}
+  .page-head p{font-size:12px; color:var(--text-2); margin-top:2px;}
+  .page-head .actions{margin-left:auto; display:flex; gap:8px; align-items:center; flex-wrap:wrap;}
+  .btn{
+    border-radius:9px; padding:9px 14px; font:inherit; font-size:11.5px; font-weight:700; cursor:pointer;
+    display:inline-flex; align-items:center; gap:6px; border:1px solid transparent; white-space:nowrap;
+  }
+  .btn-primary{background:linear-gradient(135deg,#0B4A6F,#0E5C86); color:#fff; box-shadow:0 4px 12px rgba(11,74,111,.22);}
+  .btn-accent{background:linear-gradient(135deg,#1590C6,#1BA3DC); color:#fff; box-shadow:0 4px 12px rgba(27,163,220,.25);}
+  .btn-magenta{background:linear-gradient(135deg,#B01769,#C81E78); color:#fff; box-shadow:0 4px 12px rgba(200,30,120,.22);}
+  .btn-success{background:linear-gradient(135deg,#176437,#1B7340); color:#fff;}
+  .btn-light{background:var(--surface); border-color:var(--border); color:var(--text-2);}
+  .btn-sm{padding:6px 10px; font-size:10.5px; border-radius:7px;}
+  .card{background:var(--surface); border:1px solid var(--border); border-radius:13px; box-shadow:0 2px 8px rgba(15,23,42,.04);}
+  .card-head{display:flex; align-items:center; gap:10px; padding:13px 16px 0;}
+  .card-head h3{font-size:13px; font-weight:700;}
+  .card-head .hint{font-size:10.5px; color:var(--muted); margin-left:auto;}
+  .chip{display:inline-flex; align-items:center; gap:5px; border-radius:999px; padding:4px 9px; font-size:10px; font-weight:700; white-space:nowrap;}
+  .dot{width:6px; height:6px; border-radius:50%; background:currentColor;}
+  .st-pend{background:#EEF2F7; color:#526174;}
+  .st-appr{background:var(--info-bg); color:#0B6C9E;}
+  .st-proc{background:var(--warning-bg); color:var(--warning);}
+  .st-done{background:var(--purple-bg); color:var(--purple);}
+  .st-deliv{background:var(--success-bg); color:var(--success);}
+  [data-theme="dark"] .st-pend{background:#223045; color:#B8C7DA;}
+  table{width:100%; border-collapse:collapse;}
+  th{font-size:9.5px; text-transform:uppercase; letter-spacing:.9px; color:var(--muted); text-align:left; padding:10px 12px; border-bottom:1px solid var(--border); font-weight:700;}
+  td{font-size:11.5px; padding:10px 12px; border-bottom:1px solid rgba(213,223,232,.55); color:var(--text); vertical-align:middle;}
+  [data-theme="dark"] td{border-bottom-color:rgba(38,54,79,.8);}
+  tr:last-child td{border-bottom:0;}
+  td.mono{font-family:"Cascadia Code","Consolas",monospace; font-size:10.5px; color:var(--primary); font-weight:700;}
+  [data-theme="dark"] td.mono{color:#5CC4F0;}
+  td.num, th.num{text-align:right; font-variant-numeric:tabular-nums;}
+  .muted{color:var(--muted);} .small{font-size:10.5px;} .strong{font-weight:700;}
+  .input{
+    height:36px; border-radius:9px; border:1px solid var(--border); background:var(--surface);
+    padding:0 11px; display:flex; align-items:center; gap:8px; font-size:11.5px; color:var(--text-2);
+  }
+  .input.ph{color:var(--muted);}
+  .label{font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.8px; color:var(--text-2); margin-bottom:6px; display:block;}
+  .icons{width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round;}
+
+  /* ===== Dashboard ===== */
+  .dash-kpis{display:grid; grid-template-columns:repeat(4,1fr); gap:13px; margin-bottom:14px;}
+  .kpi{padding:14px 15px; position:relative; overflow:hidden;}
+  .kpi::before{content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--accent);}
+  .kpi.k2::before{background:#C81E78;} .kpi.k3::before{background:#B46E00;} .kpi.k4::before{background:#1B7340;}
+  .kpi .top{display:flex; align-items:center; justify-content:space-between; margin-bottom:5px;}
+  .kpi .lbl{font-size:9.5px; font-weight:800; letter-spacing:1.1px; color:var(--text-2);}
+  .kpi .ic{width:28px; height:28px; border-radius:9px; background:var(--info-bg); color:#0B6C9E; display:grid; place-items:center;}
+  .kpi.k2 .ic{background:#FBE9F3; color:#B01769;} .kpi.k3 .ic{background:var(--warning-bg); color:var(--warning);} .kpi.k4 .ic{background:var(--success-bg); color:var(--success);}
+  .kpi .val{font-size:25px; font-weight:800; letter-spacing:-.6px; line-height:1.15;}
+  .kpi .hint{font-size:10.5px; color:var(--muted); margin-top:2px;}
+  .dash-grid{display:grid; grid-template-columns:1.85fr 1fr; gap:14px;}
+  .dash-right{display:flex; flex-direction:column; gap:14px;}
+  .cash-row{display:flex; justify-content:space-between; align-items:center; padding:8px 16px; font-size:11.5px;}
+  .cash-row + .cash-row{border-top:1px dashed var(--border);}
+  .cash-row b{font-variant-numeric:tabular-nums;}
+  .quick-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:12px 16px 15px;}
+  .quick{padding:9px 10px; border-radius:10px; background:var(--surface-2); border:1px solid var(--border); font-size:10.5px; font-weight:700; color:var(--text-2); display:flex; align-items:center; gap:7px;}
+  .quick svg{color:var(--accent);}
+  .total-line{display:flex; justify-content:space-between; align-items:center; padding:9px 16px; border-top:1px solid var(--border); background:var(--surface-2); font-size:11px; margin-top:6px;}
+  .total-line b{font-size:13px; color:var(--primary);}
+  [data-theme="dark"] .total-line b{color:#5CC4F0;}
+
+  /* ===== Login ===== */
+  .login-screen{display:grid; grid-template-columns:1.02fr .98fr; height:100%; background:var(--surface);}
+  .login-brand{
+    background:linear-gradient(145deg,#062C43 0%,#0B4A6F 55%,#11638F 100%);
+    color:#fff; padding:44px 46px; display:flex; flex-direction:column; justify-content:space-between; position:relative; overflow:hidden;
+  }
+  .login-brand::before{content:""; position:absolute; width:420px; height:420px; border-radius:50%; border:1px solid rgba(255,255,255,.12); right:-150px; top:-130px;}
+  .login-brand::after{content:""; position:absolute; width:560px; height:560px; border-radius:50%; border:1px solid rgba(255,255,255,.08); right:-220px; top:-200px;}
+  .login-brand-top{display:flex; align-items:center; gap:14px; position:relative; z-index:1;}
+  .login-brand-top .logo-badge{width:52px; height:52px; flex-basis:52px; font-size:18px; border-radius:15px;}
+  .login-brand-top .name{font-size:12px; letter-spacing:2.2px; font-weight:700;}
+  .login-brand-top .sri{font-size:10.5px; opacity:.7; margin-top:3px;}
+  .login-hero{position:relative; z-index:1;}
+  .login-hero h1{font-size:50px; font-weight:800; letter-spacing:-1.6px; margin-bottom:10px;}
+  .login-hero h1 span{color:#6FD0F5;}
+  .login-hero p{font-size:14px; line-height:1.6; max-width:390px; color:rgba(255,255,255,.82);}
+  .login-feats{display:flex; gap:8px; margin-top:22px; flex-wrap:wrap;}
+  .login-feats span{font-size:10px; font-weight:700; letter-spacing:.3px; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.14); padding:6px 10px; border-radius:999px;}
+  .login-contact{font-size:10.5px; line-height:1.6; color:rgba(255,255,255,.65); position:relative; z-index:1;}
+  .login-form{display:flex; align-items:center; justify-content:center; padding:40px 54px; background:var(--surface);}
+  .login-box{width:100%; max-width:350px;}
+  .login-box h2{font-size:25px; font-weight:800; letter-spacing:-.4px;}
+  .login-box > p{font-size:12px; color:var(--text-2); margin:5px 0 26px;}
+  .field{margin-bottom:14px;}
+  .field .input{height:42px; font-size:12px;}
+  .login-btn{width:100%; justify-content:center; height:42px; font-size:12.5px; margin-top:4px;}
+  .login-alt{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px;}
+  .login-alt .btn{justify-content:center; height:38px;}
+  .login-note{margin-top:26px; padding-top:15px; border-top:1px solid var(--border); font-size:10px; color:var(--muted); display:flex; gap:7px; align-items:center;}
+
+  /* ===== Orders ===== */
+  .status-strip{display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-bottom:14px;}
+  .status-card{padding:10px 12px; display:flex; align-items:center; gap:10px;}
+  .status-card .count{font-size:19px; font-weight:800; line-height:1;}
+  .status-card .name{font-size:10px; color:var(--text-2); font-weight:600; margin-top:3px;}
+  .status-card .st-dot{width:9px; height:9px; border-radius:50%; margin-left:auto;}
+  .order-toolbar{display:flex; gap:9px; align-items:center; padding:12px 15px; border-bottom:1px solid var(--border);}
+  .order-toolbar .input{width:230px;}
+  .order-toolbar .grow{flex:1;}
+  .progress{height:5px; border-radius:99px; background:var(--border); overflow:hidden; width:70px;}
+  .progress i{display:block; height:100%; background:linear-gradient(90deg,#1BA3DC,#0B4A6F); border-radius:99px;}
+  .payment-tag{font-size:9.5px; color:var(--muted); display:block; margin-top:2px;}
+
+  /* ===== Customers ===== */
+  .split{display:grid; grid-template-columns:1.7fr 1fr; gap:14px; height:calc(100% - 60px);}
+  .cust-avatar{width:28px; height:28px; border-radius:9px; display:inline-grid; place-items:center; font-size:10px; font-weight:800; background:var(--info-bg); color:#0B6C9E; margin-right:8px; vertical-align:middle;}
+  .cust-name{display:inline-block; vertical-align:middle; line-height:1.25;}
+  .cust-name b{display:block; font-size:11.5px;}
+  .cust-name small{color:var(--muted); font-size:10px;}
+  .detail-body{padding:14px 16px; overflow:hidden;}
+  .detail-hero{display:flex; gap:12px; align-items:center; padding-bottom:13px; border-bottom:1px solid var(--border); margin-bottom:12px;}
+  .detail-hero .big-av{width:42px; height:42px; border-radius:12px; background:linear-gradient(135deg,#0B4A6F,#1BA3DC); color:#fff; display:grid; place-items:center; font-weight:800; font-size:14px;}
+  .detail-hero b{font-size:13px; display:block;}
+  .detail-hero small{font-size:10.5px; color:var(--muted);}
+  .kv{display:grid; grid-template-columns:98px 1fr; gap:7px 10px; font-size:11px; margin-bottom:12px;}
+  .kv span{color:var(--muted);} .kv b{font-weight:600;}
+  .mini-stat{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:12px;}
+  .mini-stat div{background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:9px 10px;}
+  .mini-stat small{display:block; font-size:9px; color:var(--muted); text-transform:uppercase; letter-spacing:.6px; font-weight:700;}
+  .mini-stat b{font-size:14px; display:block; margin-top:2px;}
+  .rule-note{border:1px dashed var(--border); border-radius:10px; padding:9px 11px; font-size:10px; color:var(--text-2); line-height:1.5; background:var(--surface-2); display:flex; gap:8px;}
+  .rule-note svg{color:var(--accent); flex:0 0 15px; margin-top:1px;}
+
+  /* ===== Catalog ===== */
+  .tabs{display:flex; gap:6px; padding:11px 15px 0; border-bottom:1px solid var(--border);}
+  .tab{padding:8px 13px; border:0; background:transparent; font:inherit; font-size:11.5px; font-weight:700; color:var(--text-2); border-bottom:2px solid transparent; cursor:pointer;}
+  .tab.on{color:var(--primary); border-bottom-color:var(--accent);}
+  [data-theme="dark"] .tab.on{color:#5CC4F0;}
+  .tab small{font-size:9.5px; color:var(--muted); margin-left:3px;}
+  .cat-chips{display:flex; gap:7px; padding:11px 15px; flex-wrap:wrap; align-items:center;}
+  .cat-chip{font-size:10px; font-weight:700; padding:4px 9px; border-radius:999px; background:var(--surface-2); border:1px solid var(--border); color:var(--text-2);}
+  .cat-chip.on{background:var(--info-bg); color:#0B6C9E; border-color:#BFE0F0;}
+  .type-pill{font-size:9px; font-weight:800; padding:3px 7px; border-radius:6px; letter-spacing:.3px;}
+  .t-prod{background:var(--info-bg); color:#0B6C9E;} .t-serv{background:var(--purple-bg); color:var(--purple);} .t-cust{background:var(--warning-bg); color:var(--warning);}
+  .disc-pills{display:flex; gap:4px; flex-wrap:wrap;}
+  .disc{font-size:8.5px; font-weight:700; padding:2px 5px; border-radius:5px; background:var(--success-bg); color:var(--success);}
+
+  /* ===== Quoter ===== */
+  .quote-grid{display:grid; grid-template-columns:1.42fr 1fr; gap:14px; height:calc(100% - 60px);}
+  .quote-form{padding:13px 15px; display:flex; flex-direction:column; gap:10px; min-height:0;}
+  .form-row{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .form-row.three{grid-template-columns:1.2fr .55fr .7fr auto; align-items:end;}
+  .quote-items{flex:1; min-height:0; overflow:hidden;}
+  .quote-items td{padding:8px 10px; font-size:11px;}
+  .quote-summary{padding:11px 15px 14px; border-top:1px solid var(--border); background:var(--surface-2);}
+  .q-line{display:flex; justify-content:space-between; font-size:11px; color:var(--text-2); margin-bottom:5px;}
+  .q-line b{color:var(--text); font-variant-numeric:tabular-nums;}
+  .q-line.disc b{color:var(--success);}
+  .q-total{display:flex; justify-content:space-between; align-items:center; margin-top:9px; padding-top:9px; border-top:2px solid var(--primary); font-size:12px; font-weight:800;}
+  .q-total b{font-size:20px; color:var(--primary); letter-spacing:-.4px;}
+  [data-theme="dark"] .q-total b{color:#5CC4F0;}
+  .proforma{padding:16px 17px; display:flex; flex-direction:column; gap:10px; background:#fff; color:#17212e; border-radius:13px; height:fit-content;}
+  [data-theme="dark"] .proforma{background:#F8FAFC; color:#17212e;}
+  .pro-head{display:flex; justify-content:space-between; gap:10px; padding-bottom:11px; border-bottom:2px solid #0B4A6F;}
+  .pro-head h3{font-size:15px; font-weight:800; color:#0B4A6F;}
+  .pro-head small{font-size:9px; color:#64748B; display:block; margin-top:2px;}
+  .pro-code{text-align:right; font-family:"Consolas",monospace; font-size:10px; color:#0B4A6F; font-weight:700; line-height:1.5;}
+  .pro-meta{display:grid; grid-template-columns:1fr 1fr; gap:5px 12px; font-size:10px; color:#475569;}
+  .pro-meta b{color:#0F172A;}
+  .pro-table th{padding:7px 6px; font-size:8.5px; background:#F1F5F9; color:#475569; border:0;}
+  .pro-table td{padding:7px 6px; font-size:10px; border-bottom:1px solid #E2E8F0; color:#0F172A;}
+  .pro-totals{margin-left:auto; width:62%; font-size:10px;}
+  .pro-totals div{display:flex; justify-content:space-between; padding:3px 0; color:#475569;}
+  .pro-totals div b{color:#0F172A;}
+  .pro-totals .grand{border-top:2px solid #0B4A6F; margin-top:4px; padding-top:6px; font-weight:800; color:#0B4A6F; font-size:12px;}
+  .pro-totals .grand b{color:#0B4A6F; font-size:14px;}
+  .pro-foot{font-size:8.5px; color:#64748B; line-height:1.5; border-top:1px dashed #CBD5E1; padding-top:8px;}
+  .pro-actions{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:2px;}
+
+  /* ===== Cash ===== */
+  .cash-kpis{display:grid; grid-template-columns:1.15fr 1fr 1fr; gap:13px; margin-bottom:14px;}
+  .cash-kpi{padding:13px 15px;}
+  .cash-kpi small{font-size:9.5px; font-weight:800; letter-spacing:1px; color:var(--text-2);}
+  .cash-kpi b{display:block; font-size:22px; font-weight:800; letter-spacing:-.5px; margin-top:4px;}
+  .cash-kpi .sub{font-size:10px; color:var(--muted); margin-top:2px;}
+  .amt-in{color:var(--success); font-weight:700;} .amt-out{color:var(--danger); font-weight:700;}
+  .method{font-size:9.5px; font-weight:700; padding:3px 7px; border-radius:6px; background:var(--surface-2); border:1px solid var(--border); color:var(--text-2);}
+  .method.efectivo{background:var(--success-bg); color:var(--success); border-color:transparent;}
+  .method.transf{background:var(--info-bg); color:#0B6C9E; border-color:transparent;}
+  .method.tarj{background:var(--purple-bg); color:var(--purple); border-color:transparent;}
+  .method.dep{background:var(--warning-bg); color:var(--warning); border-color:transparent;}
+
+  /* ===== Reports ===== */
+  .period-bar{display:flex; align-items:center; gap:8px; padding:11px 14px; margin-bottom:14px;}
+  .period-pill{font-size:10.5px; font-weight:700; padding:6px 11px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text-2);}
+  .period-pill.on{background:var(--primary); color:#fff; border-color:var(--primary);}
+  .report-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:13px; margin-bottom:14px;}
+  .report-card{padding:14px 15px; display:flex; flex-direction:column; gap:9px;}
+  .report-card .rc-top{display:flex; align-items:center; gap:10px;}
+  .report-card .rc-ic{width:34px; height:34px; border-radius:10px; display:grid; place-items:center; background:var(--info-bg); color:#0B6C9E;}
+  .report-card:nth-child(2) .rc-ic{background:#FBE9F3; color:#B01769;}
+  .report-card:nth-child(3) .rc-ic{background:var(--success-bg); color:var(--success);}
+  .report-card:nth-child(4) .rc-ic{background:var(--purple-bg); color:var(--purple);}
+  .report-card:nth-child(5) .rc-ic{background:var(--warning-bg); color:var(--warning);}
+  .report-card h3{font-size:12.5px; font-weight:700;}
+  .report-card p{font-size:10.5px; color:var(--text-2); line-height:1.5; flex:1;}
+  .report-card .rc-actions{display:flex; gap:6px; flex-wrap:wrap;}
+  .export-row{display:flex; align-items:center; gap:10px; padding:9px 12px; font-size:10.5px;}
+  .export-row + .export-row{border-top:1px solid var(--border);}
+  .file-ico{width:26px; height:26px; border-radius:7px; background:var(--danger-bg); color:var(--danger); display:grid; place-items:center; font-size:8px; font-weight:800;}
+  .file-ico.csv{background:var(--success-bg); color:var(--success);}
+
+  /* ===== Splash ===== */
+  .splash{height:100%; position:relative; overflow:hidden; background:linear-gradient(145deg,#042438 0%,#073450 38%,#0B4A6F 72%,#0F5D86 100%); color:#fff; display:flex; align-items:center; justify-content:center;}
+  .splash::before{content:""; position:absolute; width:620px; height:620px; border-radius:50%; border:1px solid rgba(255,255,255,.10); right:-150px; top:-240px;}
+  .splash::after{content:""; position:absolute; width:820px; height:820px; border-radius:50%; border:1px solid rgba(255,255,255,.07); right:-250px; top:-340px;}
+  .cmyk-strip{position:absolute; top:0; left:0; right:0; height:6px; display:grid; grid-template-columns:repeat(4,1fr); z-index:4;}
+  .cmyk-strip i:nth-child(1){background:#1BA3DC;} .cmyk-strip i:nth-child(2){background:#C81E78;} .cmyk-strip i:nth-child(3){background:#F2D63D;} .cmyk-strip i:nth-child(4){background:#231F20;}
+  .splash-inner{position:relative; z-index:2; text-align:center; display:flex; flex-direction:column; align-items:center;}
+  .splash .s-logo{width:86px; height:86px; border-radius:24px; font-size:30px; box-shadow:0 18px 40px rgba(0,0,0,.35);}
+  .splash .s-company{font-size:12px; letter-spacing:4.5px; font-weight:700; margin-top:20px; color:#BFE6F7;}
+  .splash h1{font-size:64px; font-weight:800; letter-spacing:-2px; line-height:1.05; margin-top:6px;}
+  .splash h1 span{color:#6FD0F5;}
+  .splash .s-slogan{font-size:13.5px; color:rgba(255,255,255,.82); margin-top:8px;}
+  .splash .s-progress{width:430px; height:9px; border-radius:99px; background:rgba(255,255,255,.16); margin-top:36px; overflow:hidden;}
+  .splash .s-progress i{display:block; height:100%; width:100%; border-radius:99px; background:linear-gradient(90deg,#1BA3DC,#6FD0F5);}
+  .splash .s-loading{font-size:10.5px; color:rgba(255,255,255,.72); margin-top:11px; letter-spacing:.3px;}
+  .splash .s-status{display:flex; gap:8px; margin-top:18px;}
+  .splash .s-status span{font-size:9px; font-weight:700; letter-spacing:.4px; padding:5px 10px; border-radius:999px; background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.12); color:rgba(255,255,255,.78);}
+  .splash .s-footer{position:absolute; left:0; right:0; bottom:26px; text-align:center; font-size:9.5px; color:rgba(255,255,255,.48); z-index:2;}
+
+  /* ===== Welcome ===== */
+  .welcome{height:100%; background:var(--surface-2); display:flex; align-items:center; justify-content:center; position:relative;}
+  .welcome-card{width:620px; border-radius:20px; background:linear-gradient(150deg,#0D547B 0%,#073450 100%); color:#fff; text-align:center; padding:34px 40px 30px; position:relative; overflow:hidden; box-shadow:0 24px 55px rgba(7,52,80,.28);}
+  .welcome-card::before{content:""; position:absolute; width:300px; height:300px; border-radius:50%; border:1px solid rgba(255,255,255,.12); right:-110px; top:-120px;}
+  .welcome-card > *{position:relative; z-index:1;}
+  .welcome-card .w-avatar{width:70px; height:70px; border-radius:50%; margin:0 auto 12px; background:linear-gradient(135deg,#1BA3DC,#C81E78); display:grid; place-items:center; font-size:24px; font-weight:800; box-shadow:0 10px 24px rgba(0,0,0,.25);}
+  .welcome-card .w-company{font-size:10px; letter-spacing:3px; font-weight:700; color:#9FD4EC;}
+  .welcome-card h2{font-size:28px; font-weight:800; letter-spacing:-.5px; margin-top:8px;}
+  .welcome-card p{font-size:12.5px; color:#F2D63D; margin-top:5px; font-weight:600;}
+  .welcome-card .w-bar{width:380px; height:10px; border-radius:99px; background:rgba(255,255,255,.16); overflow:hidden; margin:24px auto 10px;}
+  .welcome-card .w-bar i{display:block; width:100%; height:100%; border-radius:99px; background:linear-gradient(90deg,#1BA3DC,#6FD0F5);}
+  .welcome-card .w-note{font-size:10.5px; color:rgba(255,255,255,.68);}
+
+  /* ===== Register ===== */
+  .register-form{padding:28px 46px;}
+  .register-box{width:100%; max-width:370px;}
+  .role-list{display:flex; flex-direction:column; gap:8px; margin-top:20px;}
+  .role-row{display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:10px; background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.11);}
+  .role-row .r-ic{width:26px; height:26px; border-radius:8px; background:rgba(255,255,255,.14); display:grid; place-items:center; flex:0 0 26px; color:#6FD0F5;}
+  .role-row b{font-size:10.5px; display:block;}
+  .role-row small{font-size:9px; color:rgba(255,255,255,.62); display:block; margin-top:1px;}
+  .col2{display:grid; grid-template-columns:1fr 1fr; gap:11px;}
+  .req-note{font-size:9.5px; color:var(--muted); line-height:1.45; margin-top:10px; display:flex; gap:7px;}
+  .req-note svg{color:var(--accent); flex:0 0 14px; margin-top:1px;}
+  .field-special .input{border-color:var(--accent); box-shadow:0 0 0 3px rgba(27,163,220,.12);}
+
+  /* ===== Add Payment dialog ===== */
+  .modal-stage{height:100%; background:
+      radial-gradient(800px 400px at 90% 10%, rgba(27,163,220,.12), transparent 60%),
+      var(--surface-2);
+    display:flex; align-items:center; justify-content:center; padding:26px;}
+  .pay-dialog{width:790px; border-radius:18px; overflow:hidden; background:var(--surface); border:1px solid var(--border); box-shadow:0 28px 70px rgba(7,52,80,.24);}
+  .pay-head{background:linear-gradient(100deg,#073450,#0B4A6F); color:#fff; padding:15px 22px; display:flex; align-items:center; gap:11px;}
+  .pay-head .logo-badge{width:33px; height:33px; flex-basis:33px; font-size:11px; border-radius:9px;}
+  .pay-head b{font-size:14.5px; display:block;}
+  .pay-head small{font-size:9px; letter-spacing:1.5px; opacity:.72; display:block; margin-top:2px;}
+  .pay-body{padding:20px 22px 16px; display:grid; grid-template-columns:1fr 1fr; gap:18px;}
+  .pay-summary{background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:12px 14px; margin-top:12px;}
+  .pay-summary h4{font-size:11px; font-weight:800; color:var(--text-2); text-transform:uppercase; letter-spacing:.8px; margin-bottom:8px;}
+  .pay-line{display:flex; justify-content:space-between; font-size:11px; color:var(--text-2); padding:4px 0;}
+  .pay-line b{color:var(--text); font-variant-numeric:tabular-nums;}
+  .pay-line.due{border-top:1px solid var(--border); margin-top:5px; padding-top:8px; font-weight:700;}
+  .pay-line.due b{color:var(--danger); font-size:13px;}
+  .pay-amount{height:46px; border-radius:11px; border:1.5px solid var(--accent); background:var(--surface); display:flex; align-items:center; padding:0 13px; font-size:23px; font-weight:800; letter-spacing:-.5px; color:var(--text); box-shadow:0 0 0 3px rgba(27,163,220,.10);}
+  .pay-amount small{font-size:12px; color:var(--muted); font-weight:600; margin-right:6px;}
+  .quick-amounts{display:flex; gap:6px; margin-top:8px;}
+  .quick-amounts span{font-size:9.5px; font-weight:700; padding:4px 8px; border-radius:7px; border:1px solid var(--border); color:var(--text-2); background:var(--surface-2);}
+  .pay-foot{background:var(--surface-2); border-top:1px solid var(--border); padding:13px 22px; display:flex; align-items:center; gap:12px;}
+  .pay-foot .note{font-size:9.5px; color:var(--muted); line-height:1.45; display:flex; gap:7px; align-items:center;}
+  .pay-foot .note svg{color:var(--success); flex:0 0 15px;}
+  .pay-foot .btns{margin-left:auto; display:flex; gap:8px;}
+
+  /* ===== Categories & Users forms ===== */
+  .side-form{padding:14px 16px;}
+  .side-form .fgrid{display:grid; grid-template-columns:100px 1fr; gap:9px 10px; align-items:center; margin-bottom:12px;}
+  .side-form .fgrid .label{margin:0;}
+  .side-form .input{height:34px; font-size:11px;}
+  .side-form .textarea{height:62px; align-items:flex-start; padding-top:8px; line-height:1.45;}
+  .btn-row{display:flex; gap:7px; flex-wrap:wrap; margin-top:12px;}
+  .btn-danger-soft{background:var(--danger-bg); color:var(--danger);}
+  .role-pill{font-size:9px; font-weight:800; padding:3px 7px; border-radius:6px; letter-spacing:.2px;}
+  .r-admin{background:var(--danger-bg); color:var(--danger);} .r-ger{background:var(--info-bg); color:#0B6C9E;} .r-caj{background:var(--success-bg); color:var(--success);} .r-emp{background:var(--purple-bg); color:var(--purple);}
+
+  /* ===== Generate Report ===== */
+  .gen-grid{display:grid; grid-template-columns:1.22fr 1fr; gap:14px; height:calc(100% - 60px);}
+  .gen-form{padding:15px 17px; display:flex; flex-direction:column; gap:12px;}
+  .choice-row{display:flex; gap:7px; flex-wrap:wrap;}
+  .choice{font-size:10.5px; font-weight:700; padding:8px 11px; border-radius:9px; border:1px solid var(--border); background:var(--surface); color:var(--text-2); display:inline-flex; gap:6px; align-items:center;}
+  .choice.on{background:var(--primary); color:#fff; border-color:var(--primary); box-shadow:0 4px 12px rgba(11,74,111,.18);}
+  .gen-summary{padding:15px 16px;}
+  .gen-summary .stat-grid{display:grid; grid-template-columns:1fr 1fr; gap:9px; margin:12px 0;}
+  .gen-summary .st{background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:9px 10px;}
+  .gen-summary .st small{display:block; font-size:8.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.6px; font-weight:700;}
+  .gen-summary .st b{display:block; font-size:15px; margin-top:2px;}
+  .gen-btns{display:flex; flex-direction:column; gap:7px; margin-top:12px;}
+  .gen-btns .btn{justify-content:center;}
+
+  /* ===== Report Preview ===== */
+  .preview-stage{background:linear-gradient(180deg,#E4EBF2,#D8E2EC); border:1px solid var(--border); border-radius:13px; padding:16px; height:calc(100% - 60px); overflow:hidden; display:flex; flex-direction:column;}
+  [data-theme="dark"] .preview-stage{background:linear-gradient(180deg,#0C1525,#0F1D31);}
+  .doc-paper{width:900px; max-width:100%; margin:0 auto; background:#fff; color:#17212e; border:1px solid #C4D0DC; box-shadow:0 14px 32px rgba(15,23,42,.18); padding:18px 26px 14px; border-radius:5px;}
+  .doc-head{display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid #0B4A6F; padding-bottom:9px; margin-bottom:9px;}
+  .doc-brand{display:flex; gap:9px; align-items:center;}
+  .doc-brand .logo-badge{width:30px; height:30px; flex-basis:30px; font-size:10px; border-radius:8px;}
+  .doc-brand b{font-size:12px; color:#0B4A6F; display:block;}
+  .doc-brand small{font-size:8px; color:#64748B; display:block; margin-top:1px;}
+  .doc-title{text-align:right;}
+  .doc-title b{font-size:12px; color:#0B4A6F; letter-spacing:.2px; display:block;}
+  .doc-title small{font-size:8px; color:#64748B; display:block; margin-top:2px;}
+  .doc-stats{display:grid; grid-template-columns:repeat(4,1fr); gap:7px; margin-bottom:9px;}
+  .doc-stats div{background:#F4F7FA; border:1px solid #E2E8F0; border-radius:6px; padding:6px 8px;}
+  .doc-stats small{font-size:7px; letter-spacing:.6px; color:#64748B; text-transform:uppercase; font-weight:700; display:block;}
+  .doc-stats b{font-size:11.5px; display:block; margin-top:1px; color:#0F172A;}
+  .doc-table th{font-size:7.5px; padding:6px 7px; background:#EEF3F8; color:#475569; border-bottom:1px solid #CBD5E1;}
+  .doc-table td{font-size:8.8px; padding:5.5px 7px; border-bottom:1px solid #E2E8F0; color:#17212e;}
+  .doc-table tr:last-child td{border-bottom:1px solid #CBD5E1;}
+  .doc-total td{font-weight:800; background:#F4F7FA; color:#0B4A6F; font-size:9px; border-bottom:0 !important;}
+  .doc-foot{display:flex; justify-content:space-between; margin-top:9px; padding-top:7px; border-top:1px dashed #CBD5E1; font-size:7.5px; color:#64748B;}
+  .preview-status{display:flex; align-items:center; gap:8px; margin-top:10px; font-size:10px; color:var(--text-2); padding:7px 11px; background:var(--surface); border:1px solid var(--border); border-radius:9px;}
+  .preview-status i{width:7px; height:7px; border-radius:50%; background:var(--success);}
+
+  /* ===== Date Picker dialog ===== */
+  .calendar-dialog{width:410px; border-radius:16px; overflow:hidden; background:var(--surface); border:1px solid var(--border); box-shadow:0 28px 70px rgba(7,52,80,.24);}
+  .cal-head{background:linear-gradient(100deg,#073450,#0B4A6F); color:#fff; padding:12px 16px; display:flex; align-items:center; gap:10px;}
+  .cal-head b{font-size:13.5px;}
+  .cal-field{display:flex; align-items:center; gap:5px; margin-left:auto; font-size:10px; font-weight:700; color:rgba(255,255,255,.8);}
+  .cal-select{height:29px; border-radius:7px; border:1px solid rgba(255,255,255,.25); background:rgba(255,255,255,.12); color:#fff; padding:0 9px; font-size:10.5px; font-weight:600; display:flex; align-items:center; gap:6px;}
+  .cal-body{padding:14px 16px 12px;}
+  .cal-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:5px;}
+  .cal-grid .dow{text-align:center; font-size:10px; font-weight:800; color:var(--primary); padding:4px 0; text-transform:uppercase; letter-spacing:.4px;}
+  [data-theme="dark"] .cal-grid .dow{color:#6FD0F5;}
+  .cal-day{height:34px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text); display:grid; place-items:center; font-size:11px; font-weight:600;}
+  .cal-day.muted{opacity:.3; border-color:transparent; background:transparent;}
+  .cal-day.today{border-color:var(--accent); color:var(--primary); font-weight:800;}
+  [data-theme="dark"] .cal-day.today{color:#6FD0F5;}
+  .cal-day.sel{background:var(--primary); color:#fff; border-color:var(--primary); box-shadow:0 4px 10px rgba(11,74,111,.28);}
+  .cal-day.sel.today{border-color:var(--accent); color:#fff;}
+  .cal-foot{background:var(--surface-2); border-top:1px solid var(--border); padding:10px 16px; display:flex; align-items:center; justify-content:flex-end; gap:8px;}
+  .cal-foot .cal-hint{margin-right:auto; font-size:9.5px; color:var(--muted);}
+
+  /* ===== System Alert dialog ===== */
+  .alert-dialog{width:480px; border-radius:14px; overflow:hidden; background:var(--surface); border:1px solid var(--border); box-shadow:0 28px 70px rgba(7,52,80,.24);}
+  .alert-head{background:#0B4A6F; color:#fff; display:flex; justify-content:space-between; align-items:center; padding:12px 18px;}
+  .alert-head b{font-size:14px;}
+  .alert-head span{font-size:11px; font-weight:800; color:#F2D63D; letter-spacing:.3px;}
+  .alert-cmyk{height:4px; display:grid; grid-template-columns:repeat(4,1fr);}
+  .alert-cmyk i:nth-child(1){background:#1BA3DC;} .alert-cmyk i:nth-child(2){background:#C81E78;} .alert-cmyk i:nth-child(3){background:#F2D63D;} .alert-cmyk i:nth-child(4){background:#231F20;}
+  .alert-body{display:flex; align-items:center; gap:15px; padding:22px 20px 20px;}
+  .alert-icon{width:44px; height:44px; flex:0 0 44px; border-radius:50%; background:var(--warning); color:#fff; display:grid; place-items:center; font-size:23px; font-weight:800; box-shadow:0 6px 14px rgba(161,92,0,.25);}
+  .alert-body p{font-size:12px; line-height:1.55; color:var(--text-2);}
+  .alert-body p b{color:var(--text);}
+  .alert-foot{background:var(--surface-2); border-top:1px solid var(--border); padding:11px 18px; display:flex; justify-content:flex-end; gap:8px;}
+  .btn-danger{background:var(--danger); color:#fff;}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3.3 8.3L12 13l8.7-4.7M12 13v9"/></symbol>
+  <symbol id="i-money" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></symbol>
+  <symbol id="i-cash" viewBox="0 0 24 24"><path d="M3 7h18v12H3z"/><path d="M3 11h18M7 15h4"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 9h18"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-pdf" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M20.6 13.4L12 22l-9-9V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 3v6h-6"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></symbol>
+</defs></svg>
+
+<div class="gallery">
+  <aside class="side">
+    <div class="side-brand">
+      <div class="logo-badge">IT</div>
+      <div><h1>FlowDesk</h1><small>IMPRENTA TUMBACO</small></div>
+    </div>
+    <div class="side-title">Mockup · 19 pantallas</div>
+    <button class="nav-item" data-go="splash"><svg class="icons"><use href="#i-refresh"/></svg>Pantalla de carga<span class="nav-num">01</span></button>
+    <button class="nav-item" data-go="login"><svg class="icons"><use href="#i-shield"/></svg>Inicio de sesión<span class="nav-num">02</span></button>
+    <button class="nav-item" data-go="register"><svg class="icons"><use href="#i-user"/></svg>Crear usuario<span class="nav-num">03</span></button>
+    <button class="nav-item" data-go="welcome"><svg class="icons"><use href="#i-users"/></svg>Bienvenida<span class="nav-num">04</span></button>
+    <button class="nav-item" data-go="dashboard"><svg class="icons"><use href="#i-chart"/></svg>Panel de control<span class="nav-num">05</span></button>
+    <button class="nav-item" data-go="orders"><svg class="icons"><use href="#i-doc"/></svg>Órdenes de trabajo<span class="nav-num">06</span></button>
+    <button class="nav-item" data-go="payment"><svg class="icons"><use href="#i-money"/></svg>Añadir pago<span class="nav-num">07</span></button>
+    <button class="nav-item" data-go="customers"><svg class="icons"><use href="#i-users"/></svg>Clientes<span class="nav-num">08</span></button>
+    <button class="nav-item" data-go="catalog"><svg class="icons"><use href="#i-box"/></svg>Productos y servicios<span class="nav-num">09</span></button>
+    <button class="nav-item" data-go="categories"><svg class="icons"><use href="#i-tag"/></svg>Categorías<span class="nav-num">10</span></button>
+    <button class="nav-item" data-go="quoter"><svg class="icons"><use href="#i-tag"/></svg>Cotizador / Proformas<span class="nav-num">11</span></button>
+    <button class="nav-item" data-go="cash"><svg class="icons"><use href="#i-cash"/></svg>Caja y pagos<span class="nav-num">12</span></button>
+    <button class="nav-item" data-go="reports"><svg class="icons"><use href="#i-pdf"/></svg>Centro de reportes<span class="nav-num">13</span></button>
+    <button class="nav-item" data-go="generate-report"><svg class="icons"><use href="#i-cal"/></svg>Generar reporte<span class="nav-num">14</span></button>
+    <button class="nav-item" data-go="report-preview"><svg class="icons"><use href="#i-doc"/></svg>Vista previa reporte<span class="nav-num">15</span></button>
+    <button class="nav-item" data-go="users"><svg class="icons"><use href="#i-shield"/></svg>Gestión de usuarios<span class="nav-num">16</span></button>
+    <button class="nav-item" data-go="date-picker"><svg class="icons"><use href="#i-cal"/></svg>Selector de fecha<span class="nav-num">17</span></button>
+    <button class="nav-item" data-go="alert"><svg class="icons"><use href="#i-shield"/></svg>Aviso del sistema<span class="nav-num">18</span></button>
+    <button class="nav-item" data-go="dashboard-dark"><svg class="icons"><use href="#i-moon"/></svg>Panel · Modo oscuro<span class="nav-num">19</span></button>
+    <div class="side-footer">
+      <b>FlowDesk 1.0.0</b><br>Mockup de alta fidelidad con las 19 pantallas de la aplicación real (Java 21 + Swing + MongoDB Atlas).<br><br>Usa el botón ☾ para alternar modo claro/oscuro.
+    </div>
+  </aside>
+
+  <main class="stage">
+    <div class="stage-head">
+      <div>
+        <h2 id="stageTitle">Panel de control</h2>
+        <p id="stageDesc">Resumen operativo diario de Imprenta Tumbaco.</p>
+      </div>
+      <div class="spacer"></div>
+      <button class="ghost-btn" id="themeToggle" type="button"><svg class="icons"><use href="#i-moon"/></svg><span>Modo oscuro</span></button>
+    </div>
+
+    <div class="screen-wrap" id="screenWrap">
+
+      <!-- ============ SPLASH ============ -->
+      <section class="screen" id="screen-splash" data-title="Pantalla de carga (Splash)" data-desc="Carga inicial de módulos del sistema, conexión con MongoDB Atlas y preparación de la interfaz.">
+        <div class="screen-inner">
+          <div class="splash">
+            <div class="cmyk-strip"><i></i><i></i><i></i><i></i></div>
+            <div class="splash-inner">
+              <div class="logo-badge s-logo">IT</div>
+              <div class="s-company">IMPRENTA TUMBACO</div>
+              <h1>Flow<span>Desk</span></h1>
+              <div class="s-slogan">Sistema de Gestión Integral · Imprenta Autorizada por el SRI</div>
+              <div class="s-progress"><i></i></div>
+              <div class="s-loading">Cargando módulos del sistema... 100%</div>
+              <div class="s-status">
+                <span>MongoDB Atlas conectado</span>
+                <span>Java 21 · Swing</span>
+                <span>FlowDesk 1.0.0</span>
+              </div>
+            </div>
+            <div class="s-footer">Tumbaco, Av. Oswaldo Guayasamín Km 16 y Rosa Zárate · Tel: 0984 281 659</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 02 LOGIN ============ -->
+      <section class="screen" id="screen-login" data-title="Inicio de sesión" data-desc="Acceso por perfil automático con usuario y contraseña.">
+        <div class="screen-inner">
+          <div class="login-screen">
+            <div class="login-brand">
+              <div class="login-brand-top">
+                <div class="logo-badge">IT</div>
+                <div>
+                  <div class="name">IMPRENTA TUMBACO</div>
+                  <div class="sri">Imprenta autorizada por el SRI</div>
+                </div>
+              </div>
+              <div class="login-hero">
+                <h1>Flow<span>Desk</span></h1>
+                <p>Gestión integral de órdenes de trabajo, cotizaciones, clientes, caja y reportes para Imprenta Tumbaco.</p>
+                <div class="login-feats">
+                  <span>Órdenes WO-xxx</span>
+                  <span>Pagos y saldos</span>
+                  <span>Proformas PDF</span>
+                  <span>IVA 15%</span>
+                </div>
+              </div>
+              <div class="login-contact">
+                Tumbaco · Av. Oswaldo Guayasamín Km 16<br>
+                Tel: 0984 281 659 / 0984 717 076<br>
+                Plataforma Java 21 · MongoDB Atlas
+              </div>
+            </div>
+            <div class="login-form">
+              <div class="login-box">
+                <h2>Iniciar sesión</h2>
+                <p>Ingresa tu usuario y contraseña; el perfil se detecta automáticamente.</p>
+                <div class="field">
+                  <label class="label">Usuario</label>
+                  <div class="input"><svg class="icons"><use href="#i-user"/></svg>admin</div>
+                </div>
+                <div class="field">
+                  <label class="label">Contraseña</label>
+                  <div class="input"><svg class="icons"><use href="#i-shield"/></svg>••••••••••</div>
+                </div>
+                <button class="btn btn-primary login-btn" type="button">Ingresar a FlowDesk</button>
+                <div class="login-alt">
+                  <button class="btn btn-light" type="button">Crear usuario</button>
+                  <button class="btn btn-light" type="button">Salir</button>
+                </div>
+                <div class="login-note">
+                  <svg class="icons" style="color:var(--success)"><use href="#i-shield"/></svg>
+                  Contraseñas cifradas (SHA-256 + salt) y conexión MongoDB cifrada AES-256-GCM.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 03 REGISTER USER ============ -->
+      <section class="screen" id="screen-register" data-title="Crear nuevo usuario" data-desc="Registro de cuentas con selección de perfil y validación con la contraseña de Administrador.">
+        <div class="screen-inner">
+          <div class="login-screen">
+            <div class="login-brand">
+              <div class="login-brand-top">
+                <div class="logo-badge">IT</div>
+                <div>
+                  <div class="name">IMPRENTA TUMBACO</div>
+                  <div class="sri">Imprenta autorizada por el SRI</div>
+                </div>
+              </div>
+              <div class="login-hero">
+                <h1 style="font-size:38px;margin-bottom:8px">Control de <span>acceso</span></h1>
+                <p>Crea nuevas cuentas para el equipo de Imprenta Tumbaco. Cada usuario recibe un perfil con permisos específicos dentro de FlowDesk.</p>
+                <div class="role-list">
+                  <div class="role-row"><span class="r-ic"><svg class="icons"><use href="#i-shield"/></svg></span><div><b>Administrador</b><small>Acceso total: usuarios, catálogo, caja y reportes</small></div></div>
+                  <div class="role-row"><span class="r-ic"><svg class="icons"><use href="#i-chart"/></svg></span><div><b>Gerente</b><small>Caja, movimientos y reportes financieros</small></div></div>
+                  <div class="role-row"><span class="r-ic"><svg class="icons"><use href="#i-money"/></svg></span><div><b>Cajero</b><small>Clientes, órdenes, catálogo, cotizador y caja</small></div></div>
+                  <div class="role-row"><span class="r-ic"><svg class="icons"><use href="#i-doc"/></svg></span><div><b>Empleado</b><small>Clientes, órdenes, catálogo y cotizador (sin caja)</small></div></div>
+                </div>
+              </div>
+              <div class="login-contact">
+                Tumbaco · Av. Oswaldo Guayasamín Km 16<br>
+                Tel: 0984 281 659 / 0984 717 076
+              </div>
+            </div>
+            <div class="login-form register-form">
+              <div class="register-box">
+                <h2>Crear Nuevo Usuario</h2>
+                <p>Selecciona el perfil, crea sus credenciales y valida con el Administrador.</p>
+                <div class="field">
+                  <label class="label">Perfil / Rol</label>
+                  <div class="input"><svg class="icons"><use href="#i-shield"/></svg>Cajero — Ventas, clientes, caja y cotizador</div>
+                </div>
+                <div class="col2">
+                  <div class="field">
+                    <label class="label">Nuevo usuario</label>
+                    <div class="input"><svg class="icons"><use href="#i-user"/></svg>jcajero</div>
+                  </div>
+                  <div class="field">
+                    <label class="label">Contraseña</label>
+                    <div class="input">••••••••••</div>
+                  </div>
+                </div>
+                <div class="col2">
+                  <div class="field">
+                    <label class="label">Repetir contraseña</label>
+                    <div class="input">••••••••••</div>
+                  </div>
+                  <div class="field field-special">
+                    <label class="label">Contraseña Admin</label>
+                    <div class="input"><svg class="icons"><use href="#i-shield"/></svg>••••••••••</div>
+                  </div>
+                </div>
+                <div class="req-note">
+                  <svg class="icons"><use href="#i-shield"/></svg>
+                  <span>La cuenta se crea únicamente si la contraseña del Administrador es válida. Mínimo 4 caracteres; la contraseña se almacena con SHA-256 + salt.</span>
+                </div>
+                <div class="col2" style="margin-top:16px">
+                  <button class="btn btn-primary" type="button" style="justify-content:center;height:38px">Crear usuario</button>
+                  <button class="btn btn-light" type="button" style="justify-content:center;height:38px">Cancelar</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 04 WELCOME ============ -->
+      <section class="screen" id="screen-welcome" data-title="Bienvenida" data-desc="Transición personalizada tras el inicio de sesión mientras se prepara el panel de control.">
+        <div class="screen-inner">
+          <div class="welcome">
+            <div class="welcome-card">
+              <div class="cmyk-strip"><i></i><i></i><i></i><i></i></div>
+              <div class="w-avatar">AD</div>
+              <div class="w-company">IMPRENTA TUMBACO</div>
+              <h2>¡Hola Administrador admin!</h2>
+              <p>Bienvenido a FlowDesk · Imprenta Tumbaco</p>
+              <div class="w-bar"><i></i></div>
+              <div class="w-note">Preparando tu panel... 100% · Cargando clientes, catálogo y caja</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 05 DASHBOARD ============ -->
+      <section class="screen" id="screen-dashboard" data-title="Panel de control" data-desc="Indicadores clave, órdenes recientes y resumen de caja en tiempo real." data-nav="dashboard">
+        <div class="screen-inner">
+          <div class="topbar-slot"></div>
+          <div class="page">
+            <div class="page-head">
+              <div><h2>¡Hola! Bienvenido a FlowDesk</h2><p>Imprenta Tumbaco · Resumen operativo · miércoles, 16 de diciembre de 2026</p></div>
+              <div class="actions">
+                <button class="btn btn-light" type="button"><svg class="icons"><use href="#i-refresh"/></svg>Actualizar</button>
+                <button class="btn btn-accent" type="button"><svg class="icons"><use href="#i-tag"/></svg>Cotizador Rápido</button>
+                <button class="btn btn-primary" type="button"><svg class="icons"><use href="#i-plus"/></svg>Nueva Orden</button>
+              </div>
+            </div>
+            <div class="dash-kpis">
+              <div class="card kpi k1"><div class="top"><span class="lbl">CLIENTES</span><span class="ic"><svg class="icons"><use href="#i-users"/></svg></span></div><div class="val">48</div><div class="hint">Registrados activos</div></div>
+              <div class="card kpi k2"><div class="top"><span class="lbl">ÓRDENES</span><span class="ic"><svg class="icons"><use href="#i-doc"/></svg></span></div><div class="val">126</div><div class="hint">Trabajos registrados</div></div>
+              <div class="card kpi k3"><div class="top"><span class="lbl">FACTURADO</span><span class="ic"><svg class="icons"><use href="#i-money"/></svg></span></div><div class="val">$18,430.50</div><div class="hint">Total en órdenes</div></div>
+              <div class="card kpi k4"><div class="top"><span class="lbl">SALDO EN CAJA</span><span class="ic"><svg class="icons"><use href="#i-cash"/></svg></span></div><div class="val">$7,842.75</div><div class="hint">Ingresos menos egresos</div></div>
+            </div>
+            <div class="dash-grid">
+              <div class="card">
+                <div class="card-head"><h3>Órdenes de Trabajo Recientes</h3><span class="hint">Doble clic para comprobante PDF</span></div>
+                <table style="margin-top:8px">
+                  <thead><tr><th>ORDEN</th><th>CLIENTE</th><th>ESTADO</th><th class="num">TOTAL</th><th class="num">SALDO</th><th>FECHA</th></tr></thead>
+                  <tbody>
+                    <tr><td class="mono">WO-126</td><td>Imprenta San José</td><td><span class="chip st-proc"><i class="dot"></i>En proceso</span></td><td class="num strong">$345.00</td><td class="num" style="color:var(--danger);font-weight:700">$195.00</td><td class="muted">16/12/2026</td></tr>
+                    <tr><td class="mono">WO-125</td><td>María Fernanda Torres</td><td><span class="chip st-appr"><i class="dot"></i>Aprobado</span></td><td class="num strong">$172.50</td><td class="num" style="color:var(--danger);font-weight:700">$172.50</td><td class="muted">15/12/2026</td></tr>
+                    <tr><td class="mono">WO-124</td><td>Colegio Vista Azul</td><td><span class="chip st-done"><i class="dot"></i>Finalizado</span></td><td class="num strong">$1,207.50</td><td class="num" style="color:var(--warning);font-weight:700">$57.50</td><td class="muted">15/12/2026</td></tr>
+                    <tr><td class="mono">WO-123</td><td>Consumidor Final</td><td><span class="chip st-deliv"><i class="dot"></i>Entregado</span></td><td class="num strong">$46.00</td><td class="num" style="color:var(--success);font-weight:700">$0.00</td><td class="muted">14/12/2026</td></tr>
+                    <tr><td class="mono">WO-122</td><td>Distribuidora Andina Cía. Ltda.</td><td><span class="chip st-pend"><i class="dot"></i>Pendiente</span></td><td class="num strong">$690.00</td><td class="num" style="color:var(--danger);font-weight:700">$690.00</td><td class="muted">14/12/2026</td></tr>
+                  </tbody>
+                </table>
+                <div class="total-line"><span>Órdenes activas: <b>18</b> · Por cobrar: <b>$2,146.50</b></span><span class="btn btn-light btn-sm" style="cursor:default">Ver todas</span></div>
+              </div>
+              <div class="dash-right">
+                <div class="card">
+                  <div class="card-head"><h3>Resumen de Caja</h3><span class="hint">Diciembre 2026</span></div>
+                  <div style="padding-top:8px">
+                    <div class="cash-row"><span>Ingresos</span><b class="amt-in">+$12,480.00</b></div>
+                    <div class="cash-row"><span>Egresos</span><b class="amt-out">-$4,637.25</b></div>
+                    <div class="cash-row"><span>Catálogo</span><b>34 ítems</b></div>
+                    <div class="cash-row"><span>Usuarios</span><b>4 activos</b></div>
+                  </div>
+                </div>
+                <div class="card">
+                  <div class="card-head"><h3>Accesos Rápidos</h3></div>
+                  <div class="quick-grid">
+                    <div class="quick"><svg class="icons"><use href="#i-user"/></svg>Registrar Cliente</div>
+                    <div class="quick"><svg class="icons"><use href="#i-cash"/></svg>Registrar Movimiento</div>
+                    <div class="quick"><svg class="icons"><use href="#i-pdf"/></svg>Reportes y PDF</div>
+                    <div class="quick"><svg class="icons"><use href="#i-doc"/></svg>Nueva Orden</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 03 ORDERS ============ -->
+      <section class="screen" id="screen-orders" data-title="Órdenes de trabajo" data-desc="Registro multi-ítem, pagos parciales, saldos y control de estados." data-nav="operations">
+        <div class="screen-inner">
+          <div class="topbar-slot"></div>
+          <div class="page">
+            <div class="page-head">
+              <div><h2>Órdenes de Trabajo</h2><p>Gestión completa de trabajos: WO-xxx · pagos · comprobantes PDF</p></div>
+              <div class="actions">
+                <button class="btn btn-light" type="button"><svg class="icons"><use href="#i-refresh"/></svg>Actualizar</button>
+                <button class="btn btn-primary" type="button"><svg class="icons"><use href="#i-plus"/></svg>Nueva Orden</button>
+              </div>
+            </div>
+            <div class="status-strip">
+              <div class="card status-card"><div><div class="count">3</div><div class="name">Pendiente</div></div><span class="st-dot" style="background:#94A3B8"></span></div>
+              <div class="card status-card"><div><div class="count">6</div><div class="name">Aprobado</div></div><span class="st-dot" style="background:#1BA3DC"></span></div>
+              <div class="card status-card"><div><div class="count">5</div><div class="name">En proceso</div></div><span class="st-dot" style="background:#D99A00"></span></div>
+              <div class="card status-card"><div><div class="count">4</div><div class="name">Finalizado</div></div><span class="st-dot" style="background:#7C3AED"></span></div>
+              <div class="card status-card"><div><div class="count">108</div><div class="name">Entregado</div></div><span class="st-dot" style="background:#1B7340"></span></div>
+            </div>
+            <div class="card">
+              <div class="order-toolbar">
+                <div class="input" style="width:240px"><svg class="icons"><use href="#i-search"/></svg>Buscar por cliente, código o cédula...</div>
+                <span class="cat-chip on">Todas</span><span class="cat-chip">Pendiente</span><span class="cat-chip">Aprobado</span><span class="cat-chip">En proceso</span><span class="cat-chip">Finalizado</span><span class="cat-chip">Entregado</span>
+                <div class="grow"></div>
+                <button class="btn btn-light btn-sm" type="button">Exportar PDF</button>
+              </div>
+              <table>
+                <thead><tr><th>ORDEN</th><th>CLIENTE</th><th>ESTADO</th><th>DETALLE</th><th class="num">TOTAL</th><th class="num">SALDO</th><th>ENTREGA</th><th>ACCIONES</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td class="mono">WO-126</td>
+                    <td><b>Imprenta San José</b><span class="payment-tag">RUC 1791234567001</span></td>
+                    <td><span class="chip st-proc"><i class="dot"></i>En proceso</span></td>
+                    <td><div class="progress"><i style="width:44%"></i></div><span class="payment-tag">Pagado $150.00 de $345.00</span></td>
+                    <td class="num strong">$345.00</td><td class="num" style="color:var(--danger);font-weight:700">$195.00</td><td class="muted">18/12/2026</td>
+                    <td><span style="display:inline-flex;gap:4px"><button class="btn btn-light btn-sm" type="button">Pago</button><button class="btn btn-light btn-sm" type="button">PDF</button></span></td>
+                  </tr>
+                  <tr>
+                    <td class="mono">WO-125</td>
+                    <td><b>María Fernanda Torres</b><span class="payment-tag">CI 1712345678</span></td>
+                    <td><span class="chip st-appr"><i class="dot"></i>Aprobado</span></td>
+                    <td><div class="progress"><i style="width:0%"></i></div><span class="payment-tag">Sin pagos registrados</span></td>
+                    <td class="num strong">$172.50</td><td class="num" style="color:var(--danger);font-weight:700">$172.50</td><td class="muted">19/12/2026</td>
+                    <td><span style="display:inline-flex;gap:4px"><button class="btn btn-light btn-sm" type="button">Pago</button><button class="btn btn-light btn-sm" type="button">PDF</button></span></td>
+                  </tr>
+                  <tr>
+                    <td class="mono">WO-124</td>
+                    <td><b>Colegio Vista Azul</b><span class="payment-tag">RUC 1792345678001</span></td>
+                    <td><span class="chip st-done"><i class="dot"></i>Finalizado</span></td>
+                    <td><div class="progress"><i style="width:95%"></i></div><span class="payment-tag">Pagado $1,150.00 de $1,207.50</span></td>
+                    <td class="num strong">$1,207.50</td><td class="num" style="color:var(--warning);font-weight:700">$57.50</td><td class="muted">16/12/2026</td>
+                    <td><span style="display:inline-flex;gap:4px"><button class="btn btn-success btn-sm" type="button">Entregar</button><button class="btn btn-light btn-sm" type="button">PDF</button></span></td>
+                  </tr>
+                  <tr>
+                    <td class="mono">WO-123</td>
+                    <td><b>Consumidor Final</b><span class="payment-tag">CI 9999999999</span></td>
+                    <td><span class="chip st-deliv"><i class="dot"></i>Entregado</span></td>
+                    <td><div class="progress"><i style="width:100%"></i></div><span class="payment-tag">Pagado $46.00 · Efectivo</span></td>
+                    <td class="num strong">$46.00</td><td class="num" style="color:var(--success);font-weight:700">$0.00</td><td class="muted">14/12/2026</td>
+                    <td><span style="display:inline-flex;gap:4px"><button class="btn btn-light btn-sm" type="button">Comprobante</button></span></td>
+                  </tr>
+                  <tr>
+                    <td class="mono">WO-122</td>
+                    <td><b>Distribuidora Andina Cía. Ltda.</b><span class="payment-tag">RUC 1793456789001</span></td>
+                    <td><span class="chip st-pend"><i class="dot"></i>Pendiente</span></td>
+                    <td><div class="progress"><i style="width:0%"></i></div><span class="payment-tag">Esperando aprobación del cliente</span></td>
+                    <td class="num strong">$690.00</td><td class="num" style="color:var(--danger);font-weight:700">$690.00</td><td class="muted">22/12/2026</td>
+                    <td><span style="display:inline-flex;gap:4px"><button class="btn btn-light btn-sm" type="button">Editar</button><button class="btn btn-light btn-sm" type="button">PDF</button></span></td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="total-line"><span>Mostrando 5 de 126 órdenes · Regla: para marcar <b>Entregado</b> el saldo debe ser $0.00 o autorizar entrega a crédito.</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 07 ADD PAYMENT DIALOG ============ -->
+      <section class="screen" id="screen-payment" data-title="Añadir pago a orden" data-desc="Diálogo modal para registrar abonos o pagos totales con método, fecha y actualización automática de caja." data-nav="operations">
+        <div class="screen-inner">
+          <div class="modal-stage">
+            <div class="pay-dialog">
+              <div class="pay-head">
+                <div class="logo-badge">IT</div>
+                <div><b>Añadir Pago a Orden de Trabajo</b><small>FLOWDESK · IMPRENTA TUMBACO</small></div>
+              </div>
+              <div class="pay-body">
+                <div>
+                  <label class="label">Orden a abonar</label>
+                  <div class="input"><svg class="icons"><use href="#i-doc"/></svg>WO-126 · Imprenta San José — Saldo $195.00</div>
+                  <div class="pay-summary">
+                    <h4>Resumen de la orden</h4>
+                    <div class="pay-line"><span>Total de la orden</span><b>$345.00</b></div>
+                    <div class="pay-line"><span>Pagado a la fecha</span><b>$150.00</b></div>
+                    <div class="pay-line due"><span>Saldo pendiente</span><b>$195.00</b></div>
+                    <div class="progress" style="width:100%;margin-top:9px"><i style="width:43%"></i></div>
+                  </div>
+                  <div class="rule-note" style="margin-top:12px">
+                    <svg class="icons"><use href="#i-cash"/></svg>
+                    <span>Al confirmar se registra el pago <b>PAY-WO-126-02</b> y se genera automáticamente el ingreso <b>CM-032</b> en Caja. No se permiten pagos mayores al saldo.</span>
+                  </div>
+                </div>
+                <div>
+                  <label class="label">Monto a pagar ($)</label>
+                  <div class="pay-amount"><small>$</small>100.00</div>
+                  <div class="quick-amounts"><span>Saldo total · $195.00</span><span>50% · $97.50</span></div>
+                  <div style="margin-top:12px">
+                    <label class="label">Método de pago</label>
+                    <div class="input"><svg class="icons"><use href="#i-money"/></svg>Transferencia bancaria</div>
+                  </div>
+                  <div class="form-row" style="margin-top:10px">
+                    <div>
+                      <label class="label">Fecha</label>
+                      <div class="input"><svg class="icons"><use href="#i-cal"/></svg>16/12/2026</div>
+                    </div>
+                    <div style="align-self:end"><button class="btn btn-light" type="button" style="height:36px;justify-content:center;width:100%">Calendario</button></div>
+                  </div>
+                  <div class="pay-summary" style="margin-top:10px">
+                    <div class="pay-line" style="padding:0"><span>Saldo después del pago</span><b style="color:var(--success)">$95.00</b></div>
+                  </div>
+                </div>
+              </div>
+              <div class="pay-foot">
+                <div class="note">
+                  <svg class="icons"><use href="#i-shield"/></svg>
+                  <span>Pago <b>PAY-WO-126-02</b> · Movimiento de caja <b>CM-032</b> · Referencia del cliente: TRANSF-8841</span>
+                </div>
+                <div class="btns">
+                  <button class="btn btn-light" type="button">Cancelar</button>
+                  <button class="btn btn-success" type="button">Confirmar pago</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 08 CUSTOMERS ============ -->
+      <section class="screen" id="screen-customers" data-title="Clientes" data-desc="Directorio con validación de cédula/RUC ecuatoriana, Consumidor Final y control de deudas." data-nav="operations">
+        <div class="screen-inner">
+          <div class="topbar-slot"></div>
+          <div class="page">
+            <div class="page-head">
+              <div><h2>Clientes</h2><p>48 clientes registrados · validación de cédula/RUC · Consumidor Final protegido</p></div>
+              <div class="actions">
+                <div class="input" style="width:230px"><svg class="icons"><use href="#i-search"/></svg>Buscar cliente...</div>
+                <button class="btn btn-primary" type="button"><svg class="icons"><use href="#i-plus"/></svg>Nuevo Cliente</button>
+              </div>
+            </div>
+            <div class="split">
+              <div class="card">
+                <table>
+                  <thead><tr><th>CÓDIGO</th><th>CLIENTE</th><th>CÉDULA / RUC</th><th>TELÉFONO</th><th class="num">DEUDA</th><th>ESTADO</th></tr></thead>
+                  <tbody>
+                    <tr style="background:var(--info-bg)">
+                      <td class="mono">CL-001</td>
+                      <td><span class="cust-avatar">CF</span><span class="cust-name"><b>Consumidor Final</b><small>Ventas de mostrador</small></span></td>
+                      <td>9999999999</td><td>—</td><td class="num" style="color:var(--success);font-weight:700">$0.00</td><td><span class="chip st-deliv"><i class="dot"></i>Protegido</span></td>
+                    </tr>
+                    <tr>
+                      <td class="mono">CL-014</td>
+                      <td><span class="cust-avatar" style="background:#FBE9F3;color:#B01769">IS</span><span class="cust-name"><b>Imprenta San José</b><small>RUC activo · Tumbaco</small></span></td>
+                      <td>1791234567001</td><td>098 456 1120</td><td class="num" style="color:var(--danger);font-weight:700">$195.00</td><td><span class="chip st-proc"><i class="dot"></i>Con saldo</span></td>
+                    </tr>
+                    <tr>
+                      <td class="mono">CL-013</td>
+                      <td><span class="cust-avatar" style="background:var(--purple-bg);color:var(--purple)">MT</span><span class="cust-name"><b>María Fernanda Torres</b><small>Persona natural</small></span></td>
+                      <td>1712345678</td><td>099 712 3480</td><td class="num" style="color:var(--danger);font-weight:700">$172.50</td><td><span class="chip st-appr"><i class="dot"></i>Activo</span></td>
+                    </tr>
+                    <tr>
+                      <td class="mono">CL-012</td>
+                      <td><span class="cust-avatar" style="background:var(--warning-bg);color:var(--warning)">CV</span><span class="cust-name"><b>Colegio Vista Azul</b><small>Institución educativa</small></span></td>
+                      <td>1792345678001</td><td>02 237 4450</td><td class="num" style="color:var(--warning);font-weight:700">$57.50</td><td><span class="chip st-done"><i class="dot"></i>Con saldo</span></td>
+                    </tr>
+                    <tr>
+                      <td class="mono">CL-011</td>
+                      <td><span class="cust-avatar" style="background:var(--success-bg);color:var(--success)">DA</span><span class="cust-name"><b>Distribuidora Andina Cía. Ltda.</b><small>Empresa · Sangolquí</small></span></td>
+                      <td>1793456789001</td><td>098 220 7714</td><td class="num" style="color:var(--danger);font-weight:700">$690.00</td><td><span class="chip st-pend"><i class="dot"></i>Activo</span></td>
+                    </tr>
+                    <tr>
+                      <td class="mono">CL-010</td>
+                      <td><span class="cust-avatar">LG</span><span class="cust-name"><b>Luis Alberto Guevara</b><small>Persona natural</small></span></td>
+                      <td>1709876543</td><td>096 145 8821</td><td class="num" style="color:var(--success);font-weight:700">$0.00</td><td><span class="chip st-deliv"><i class="dot"></i>Al día</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div class="total-line"><span>Mostrando 6 de 48 clientes · Total por cobrar: <b>$1,115.00</b></span><span class="muted small">No se puede eliminar un cliente con deuda pendiente</span></div>
+              </div>
+              <div class="card">
+                <div class="card-head"><h3>Detalle del cliente</h3><span class="hint">CL-014</span></div>
+                <div class="detail-body">
+                  <div class="detail-hero">
+                    <div class="big-av">IS</div>
+                    <div><b>Imprenta San José</b><small>RUC 1791234567001 · Tumbaco, Quito</small></div>
+                  </div>
+                  <div class="kv">
+                    <span>Teléfono</span><b>098 456 1120</b>
+                    <span>Correo</span><b>ventas@imprentasjose.ec</b>
+                    <span>Dirección</span><b>Av. García Moreno y Sucre, Tumbaco</b>
+                    <span>Registro</span><b>04/11/2026 · Cristopher L.</b>
+                  </div>
+                  <div class="mini-stat">
+                    <div><small>Órdenes</small><b>9</b></div>
+                    <div><small>Facturado</small><b>$2,845.00</b></div>
+                    <div><small>Deuda</small><b style="color:var(--danger)">$195.00</b></div>
+                  </div>
+                  <div class="rule-note">
+                    <svg class="icons"><use href="#i-shield"/></svg>
+                    <span><b>Validaciones activas:</b> cédula/RUC por algoritmo módulo 10/11, teléfono de 7 a 10 dígitos, identificación única y bloqueo de eliminación con saldo pendiente.</span>
+                  </div>
+                  <div style="display:flex;gap:7px;margin-top:12px">
+                    <button class="btn btn-primary btn-sm" type="button"><svg class="icons"><use href="#i-edit"/></svg>Editar</button>
+                    <button class="btn btn-light btn-sm" type="button"><svg class="icons"><use href="#i-doc"/></svg>Ver órdenes</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 09 PRODUCTS ============ -->
+      <section class="screen" id="screen-catalog" data-title="Productos y servicios" data-desc="Catálogo de productos, servicios e ítems personalizados con categorías y descuentos por volumen." data-nav="catalog">
+        <div class="screen-inner">
+          <div class="topbar-slot"></div>
+          <div class="page">
+            <div class="page-head">
+              <div><h2>Catálogo de Productos y Servicios</h2><p>34 ítems activos · categorías · descuentos por volumen 5% / 10% / 15%</p></div>
+              <div class="actions">
+                <div class="input" style="width:220px"><svg class="icons"><use href="#i-search"/></svg>Buscar ítem...</div>
+                <button class="btn btn-primary" type="button"><svg class="icons"><use href="#i-plus"/></svg>Nuevo Ítem</button>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 255px;gap:14px;height:calc(100% - 60px)">
+              <div class="card" style="overflow:hidden">
+                <div class="tabs">
+                  <button class="tab on" type="button">Productos <small>18</small></button>
+                  <button class="tab" type="button">Servicios <small>10</small></button>
+                  <button class="tab" type="button">Personalizados <small>6</small></button>
+                  <span style="margin-left:auto;align-self:center;font-size:10px;color:var(--muted)">Códigos automáticos IT / PR-xxx</span>
+                </div>
+                <div class="cat-chips">
+                  <span class="cat-chip on">Todas</span><span class="cat-chip">Imprenta</span><span class="cat-chip">Gran formato</span><span class="cat-chip">Diseño</span><span class="cat-chip">Acabados</span>
+                </div>
+                <table>
+                  <thead><tr><th>CÓDIGO</th><th>ÍTEM</th><th>TIPO</th><th>CATEGORÍA</th><th class="num">PRECIO UNIT.</th><th>DESCUENTOS POR VOLUMEN</th></tr></thead>
+                  <tbody>
+                    <tr><td class="mono">IT-001</td><td><b>Tarjetas de presentación full color</b><span class="payment-tag">Paquete de 100 unidades · couché 300g</span></td><td><span class="type-pill t-prod">PRODUCTO</span></td><td>Imprenta</td><td class="num strong">$28.00</td><td><div class="disc-pills"><span class="disc">5+ · 5%</span><span class="disc">10+ · 10%</span><span class="disc">20+ · 15%</span></div></td></tr>
+                    <tr><td class="mono">IT-002</td><td><b>Volantes full color A5</b><span class="payment-tag">Millar · papel couché 150g</span></td><td><span class="type-pill t-prod">PRODUCTO</span></td><td>Imprenta</td><td class="num strong">$42.00</td><td><div class="disc-pills"><span class="disc">5+ · 5%</span><span class="disc">10+ · 10%</span><span class="disc">20+ · 15%</span></div></td></tr>
+                    <tr><td class="mono">IT-003</td><td><b>Gigantografía impresa</b><span class="payment-tag">Lona 13 oz · por metro cuadrado</span></td><td><span class="type-pill t-prod">PRODUCTO</span></td><td>Gran formato</td><td class="num strong">$14.50</td><td><div class="disc-pills"><span class="disc">5+ · 5%</span><span class="disc">10+ · 10%</span></div></td></tr>
+                    <tr><td class="mono">PR-004</td><td><b>Diseño de logotipo e identidad</b><span class="payment-tag">Incluye 2 propuestas y manual básico</span></td><td><span class="type-pill t-serv">SERVICIO</span></td><td>Diseño</td><td class="num strong">$120.00</td><td><span class="disc-pills"><span class="disc" style="background:var(--surface-2);color:var(--muted)">Sin descuento</span></div></td></tr>
+                    <tr><td class="mono">IT-005</td><td><b>Stickers troquelados</b><span class="payment-tag">Vinil brillante · por 50 unidades</span></td><td><span class="type-pill t-prod">PRODUCTO</span></td><td>Imprenta</td><td class="num strong">$19.90</td><td><div class="disc-pills"><span class="disc">5+ · 5%</span><span class="disc">10+ · 10%</span></div></td></tr>
+                    <tr><td class="mono">IT-006</td><td><b>Impresión de camisetas</b><span class="payment-tag">DTF full color · por unidad</span></td><td><span class="type-pill t-cust">PERSONALIZADO</span></td><td>Personalizados</td><td class="num strong">$12.00</td><td><div class="disc-pills"><span class="disc">10+ · 10%</span><span class="disc">20+ · 15%</span></div></td></tr>
+                  </tbody>
+                </table>
+                <div class="total-line"><span>Regla: 5+ unidades → <b>5%</b> · 10+ unidades → <b>10%</b> · 20+ unidades → <b>15%</b></span></div>
+              </div>
+              <div class="dash-right">
+                <div class="card">
+                  <div class="card-head"><h3>Resumen del catálogo</h3></div>
+                  <div style="padding-top:8px">
+                    <div class="cash-row"><span>Productos</span><b>18</b></div>
+                    <div class="cash-row"><span>Servicios</span><b>10</b></div>
+                    <div class="cash-row"><span>Personalizados</span><b>6</b></div>
+                    <div class="cash-row"><span>Categorías</span><b>6</b></div>
+                  </div>
+                </div>
+                <div class="card">
+                  <div class="card-head"><h3>Categorías</h3></div>
+                  <div class="cat-chips">
+                    <span class="cat-chip">CAT-001 · Imprenta</span><span class="cat-chip">CAT-002 · Gran formato</span><span class="cat-chip">CAT-003 · Diseño</span><span class="cat-chip">CAT-004 · Acabados</span><span class="cat-chip">CAT-005 · Personalizados</span>
+                  </div>
+                </div>
+                <div class="rule-note" style="margin:0 12px 12px">
+                  <svg class="icons"><use href="#i-tag"/></svg>
+                  <span><b>Precios en USD</b> redondeados a 2 decimales con <i>MoneyUtils (BigDecimal HALF_UP)</i>. El cotizador aplica el descuento por volumen automáticamente.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 10 CATEGORIES ============ -->
+      <section class="screen" id="screen-categories" data-title="Categorías" data-desc="Organización del catálogo por categorías con códigos CAT-xxx y protección de integridad." data-nav="catalog">
+        <div class="screen-inner">
+          <div class="topbar-slot"></div>
+          <div class="page">
+            <div class="page-head">
+              <div><h2>Gestión de Categorías</h2><p>Organiza el catálogo · 6 categorías activas · códigos automáticos CAT-xxx</p></div>
+              <div class="actions">
+                <div class="input" style="width:230px"><svg class="icons"><use href="#i-search"/></svg>Buscar categoría...</div>
+                <button class="btn btn-primary" type="button"><svg class="icons"><use href="#i-plus"/></svg>Nueva Categoría</button>
+              </div>
+            </div>
+            <div class="split">
+              <div class="card">
+                <table>
+                  <thead><tr><th>CÓDIGO</th><th>NOMBRE</th><th>DESCRIPCIÓN</th><th class="num">ÍTEMS</th><th>ESTADO</th></tr></thead>
+                  <tbody>
+                    <tr style="background:var(--info-bg)">
+                      <td class="mono">CAT-001</td><td><b>Imprenta</b></td><td class="muted">Tarjetas, volantes, stickers y papelería comercial</td><td class="num strong">12</td><td><span class="chip st-deliv"><i class="dot"></i>Activa</span></td>
+                    </tr>
+                    <tr>
+                      <td class="mono">CAT-002</td><td><b>Gran formato</b></td><td class="muted">Gigantografías, lonas, banners y roll-ups</td><td class="num strong">5</td><td><span class="chip st-deliv"><i class="dot"></i>Activa</span></td>
+                    </tr>
+                    <tr>
+                      <td class="mono">CAT-003</td><td><b>Diseño</b></td><td class="muted">Logotipos, identidad corporativa y artes finales</td><td class="num strong">4</td><td><span class="chip st-deliv"><i class="dot"></i>Activa</span></td>
+                    </tr>
+                    <tr>
+                      <td class="mono">CAT-004</td><td><b>Acabados</b></td><td class="muted">Laminado, troquelado, anillados y encuadernación</td><td class="num strong">7</td><td><span class="chip st-deliv"><i class="dot"></i>Activa</span></td>
+                    </tr>
+                    <tr>
+                      <td class="mono">CAT-005</td><td><b>Personalizados</b></td><td class="muted">Camisetas, tazas y artículos promocionales</td><td class="num strong">6</td><td><span class="chip st-deliv"><i class="dot"></i>Activa</span></td>
+                    </tr>
+                    <tr>
+                      <td class="mono">CAT-006</td><td><b>Servicios</b></td><td class="muted">Servicios complementarios de impresión</td><td class="num strong">0</td><td><span class="chip st-pend"><i class="dot"></i>Sin ítems</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div class="total-line"><span>6 categorías · <b>34 ítems</b> distribuidos en el catálogo</span><span class="muted small">Una categoría con ítems asociados no puede eliminarse</span></div>
+              </div>
+              <div class="card">
+                <div class="card-head"><h3>Datos de la categoría</h3><span class="hint">CAT-001</span></div>
+                <div class="side-form">
+                  <div class="fgrid">
+                    <label class="label">ID Categoría</label><div class="input" style="font-family:Consolas,monospace;color:var(--primary);font-weight:700">CAT-001</div>
+                    <label class="label">Nombre</label><div class="input">Imprenta</div>
+                    <label class="label">Descripción</label><div class="input textarea">Tarjetas, volantes, stickers y papelería comercial</div>
+                  </div>
+                  <div class="mini-stat" style="grid-template-columns:1fr 1fr;margin-bottom:12px">
+                    <div><small>Ítems asociados</small><b>12</b></div>
+                    <div><small>Estado</small><b style="color:var(--success);font-size:12px">Activa</b></div>
+                  </div>
+                  <div class="rule-note">
+                    <svg class="icons"><use href="#i-shield"/></svg>
+                    <span>El nombre de la categoría es único. Al eliminar una categoría sin ítems, los códigos CAT-xxx se conservan en el historial.</span>
+                  </div>
+                  <div class="btn-row">
+                    <button class="btn btn-primary btn-sm" type="button">Guardar</button>
+                    <button class="btn btn-accent btn-sm" type="button">Actualizar</button>
+                    <button class="btn btn-danger-soft btn-sm" type="button">Eliminar</button>
+                    <button class="btn btn-light btn-sm" type="button">Limpiar</button>
+                    <button class="btn btn-light btn-sm" type="button">Cerrar</button>
+                  </div>
+                  <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">
+                    <div class="label" style="margin-bottom:7px">Distribución del catálogo</div>
+                    <div style="display:flex;gap:5px;align-items:center;margin-bottom:5px"><span style="width:90px;font-size:10px;color:var(--text-2)">Imprenta</span><div class="progress" style="flex:1;width:auto"><i style="width:100%"></i></div><b style="font-size:10px">12</b></div>
+                    <div style="display:flex;gap:5px;align-items:center;margin-bottom:5px"><span style="width:90px;font-size:10px;color:var(--text-2)">Acabados</span><div class="progress" style="flex:1;width:auto"><i style="width:58%"></i></div><b style="font-size:10px">7</b></div>
+                    <div style="display:flex;gap:5px;align-items:center;margin-bottom:5px"><span style="width:90px;font-size:10px;color:var(--text-2)">Personalizados</span><div class="progress" style="flex:1;width:auto"><i style="width:50%"></i></div><b style="font-size:10px">6</b></div>
+                    <div style="display:flex;gap:5px;align-items:center"><span style="width:90px;font-size:10px;color:var(--text-2)">Gran formato</span><div class="progress" style="flex:1;width:auto"><i style="width:42%"></i></div><b style="font-size:10px">5</b></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 11 QUOTER ============ -->
+      <section class="screen" id="screen-quoter" data-title="Cotizador / Proformas" data-desc="Cálculo automático de descuentos por volumen, IVA 15%, PDF y conversión a orden de trabajo." data-nav="operations">
+        <div class="screen-inner">
+          <div class="topbar-slot"></div>
+          <div class="page">
+            <div class="page-head">
+              <div><h2>Cotizador Rápido · Proforma</h2><p>PRO-12161042 · vigencia 15 días · Imprenta Tumbaco</p></div>
+              <div class="actions">
+                <button class="btn btn-light" type="button"><svg class="icons"><use href="#i-refresh"/></svg>Limpiar</button>
+                <button class="btn btn-magenta" type="button"><svg class="icons"><use href="#i-pdf"/></svg>Generar Proforma PDF</button>
+              </div>
+            </div>
+            <div class="quote-grid">
+              <div class="card quote-form">
+                <div class="form-row">
+                  <div><label class="label">Cliente</label><div class="input"><svg class="icons"><use href="#i-user"/></svg>Colegio Vista Azul · RUC 1792345678001</div></div>
+                  <div><label class="label">Código de proforma</label><div class="input" style="font-family:Consolas,monospace;color:var(--primary);font-weight:700">PRO-12161042</div></div>
+                </div>
+                <div class="form-row three">
+                  <div><label class="label">Ítem del catálogo</label><div class="input"><svg class="icons"><use href="#i-box"/></svg>IT-002 · Volantes full color A5</div></div>
+                  <div><label class="label">Cantidad</label><div class="input" style="justify-content:center;font-weight:700">12</div></div>
+                  <div><label class="label">Precio unit.</label><div class="input" style="justify-content:flex-end;font-weight:700">$42.00</div></div>
+                  <button class="btn btn-accent" type="button"><svg class="icons"><use href="#i-plus"/></svg>Agregar</button>
+                </div>
+                <div class="card quote-items" style="box-shadow:none">
+                  <table>
+                    <thead><tr><th>ÍTEM</th><th class="num">CANT.</th><th class="num">P. UNIT.</th><th class="num">DESC.</th><th class="num">SUBTOTAL</th></tr></thead>
+                    <tbody>
+                      <tr><td><b>Volantes full color A5</b><span class="payment-tag">IT-002 · Imprenta</span></td><td class="num">12</td><td class="num">$42.00</td><td class="num" style="color:var(--success);font-weight:700">10%</td><td class="num strong">$453.60</td></tr>
+                      <tr><td><b>Tarjetas de presentación full color</b><span class="payment-tag">IT-001 · Imprenta</span></td><td class="num">5</td><td class="num">$28.00</td><td class="num" style="color:var(--success);font-weight:700">5%</td><td class="num strong">$133.00</td></tr>
+                      <tr><td><b>Diseño de logotipo e identidad</b><span class="payment-tag">PR-004 · Servicio</span></td><td class="num">1</td><td class="num">$120.00</td><td class="num muted">—</td><td class="num strong">$120.00</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="form-row">
+                  <div><label class="label">Descuento adicional (%)</label><div class="input">0 %</div></div>
+                  <div><label class="label">Opciones</label><div style="display:flex;gap:8px;align-items:center;height:36px"><span class="chip st-appr">☑ Descuento automático</span><span class="chip st-deliv">☑ Incluir IVA 15%</span></div></div>
+                </div>
+                <div class="quote-summary">
+                  <div class="q-line"><span>Subtotal bruto</span><b>$764.00</b></div>
+                  <div class="q-line disc"><span>Descuento por volumen (5% / 10% / 15%)</span><b>-$57.40</b></div>
+                  <div class="q-line"><span>Descuento adicional (0%)</span><b>$0.00</b></div>
+                  <div class="q-line"><span>Base imponible</span><b>$706.60</b></div>
+                  <div class="q-line"><span>IVA 15%</span><b>$105.99</b></div>
+                  <div class="q-total"><span>TOTAL ESTIMADO</span><b>$812.59</b></div>
+                </div>
+              </div>
+              <div class="card proforma">
+                <div class="pro-head">
+                  <div><h3>PROFORMA</h3><small>IMPRENTA TUMBACO · RUC 1792845673001</small></div>
+                  <div class="pro-code">PRO-12161042<br>16/12/2026</div>
+                </div>
+                <div class="pro-meta">
+                  <div>Cliente: <b>Colegio Vista Azul</b></div>
+                  <div>RUC/CI: <b>1792345678001</b></div>
+                  <div>Teléfono: <b>02 237 4450</b></div>
+                  <div>Validez: <b>15 días</b></div>
+                </div>
+                <table class="pro-table">
+                  <thead><tr><th>DESCRIPCIÓN</th><th class="num">CANT.</th><th class="num">P. UNIT.</th><th class="num">TOTAL</th></tr></thead>
+                  <tbody>
+                    <tr><td>Volantes full color A5<br><span style="font-size:8px;color:#64748B">Descuento 10% por volumen</span></td><td class="num">12</td><td class="num">$42.00</td><td class="num">$453.60</td></tr>
+                    <tr><td>Tarjetas de presentación<br><span style="font-size:8px;color:#64748B">Descuento 5% por volumen</span></td><td class="num">5</td><td class="num">$28.00</td><td class="num">$133.00</td></tr>
+                    <tr><td>Diseño de logotipo e identidad</td><td class="num">1</td><td class="num">$120.00</td><td class="num">$120.00</td></tr>
+                  </tbody>
+                </table>
+                <div class="pro-totals">
+                  <div><span>Subtotal con descuento</span><b>$706.60</b></div>
+                  <div><span>IVA 15%</span><b>$105.99</b></div>
+                  <div class="grand"><span>TOTAL</span><b>$812.59</b></div>
+                </div>
+                <div class="pro-foot">Proforma generada automáticamente por FlowDesk. Precios sujetos a confirmación de arte y tiempos de entrega. Forma de pago: 50% anticipo, 50% contra entrega.</div>
+                <div class="pro-actions">
+                  <button class="btn btn-light btn-sm" type="button" style="justify-content:center"><svg class="icons"><use href="#i-pdf"/></svg>PDF</button>
+                  <button class="btn btn-success btn-sm" type="button" style="justify-content:center"><svg class="icons"><use href="#i-doc"/></svg>Convertir en Orden</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 12 CASH ============ -->
+      <section class="screen" id="screen-cash" data-title="Caja y pagos" data-desc="Ingresos automáticos por pagos, egresos con control de saldo disponible y comprobantes PDF." data-nav="operations">
+        <div class="screen-inner">
+          <div class="topbar-slot"></div>
+          <div class="page">
+            <div class="page-head">
+              <div><h2>Gestión de Caja y Pagos</h2><p>Control de ingresos y egresos · vinculación automática con pagos de órdenes</p></div>
+              <div class="actions">
+                <button class="btn btn-light" type="button"><svg class="icons"><use href="#i-pdf"/></svg>PDF Listado</button>
+                <button class="btn btn-primary" type="button"><svg class="icons"><use href="#i-money"/></svg>Abonar a Orden</button>
+                <button class="btn btn-success" type="button"><svg class="icons"><use href="#i-plus"/></svg>Nuevo Ingreso</button>
+              </div>
+            </div>
+            <div class="cash-kpis">
+              <div class="card cash-kpi"><small>SALDO DISPONIBLE EN CAJA</small><b style="color:var(--primary)">$7,842.75</b><div class="sub">Ingresos menos egresos · actualizado en tiempo real</div></div>
+              <div class="card cash-kpi"><small>INGRESOS DEL PERÍODO</small><b class="amt-in">+$12,480.00</b><div class="sub">Incluye pagos de órdenes (automáticos)</div></div>
+              <div class="card cash-kpi"><small>EGRESOS DEL PERÍODO</small><b class="amt-out">-$4,637.25</b><div class="sub">Materiales, servicios básicos y proveedores</div></div>
+            </div>
+            <div class="card">
+              <div class="order-toolbar">
+                <div class="input" style="width:230px"><svg class="icons"><use href="#i-search"/></svg>Buscar movimiento...</div>
+                <span class="cat-chip on">Todos</span><span class="cat-chip">Ingresos</span><span class="cat-chip">Egresos</span>
+                <div class="grow"></div>
+                <div class="input" style="width:auto"><svg class="icons"><use href="#i-cal"/></svg>01/12/2026 — 16/12/2026</div>
+              </div>
+              <table>
+                <thead><tr><th>ID</th><th>FECHA</th><th>TIPO</th><th>CONCEPTO</th><th>MÉTODO</th><th>REFERENCIA</th><th class="num">MONTO</th></tr></thead>
+                <tbody>
+                  <tr><td class="mono">CM-031</td><td class="muted">16/12/2026 10:42</td><td><span class="chip st-deliv"><i class="dot"></i>Ingreso</span></td><td><b>Pago parcial WO-126</b><span class="payment-tag">Imprenta San José</span></td><td><span class="method efectivo">Efectivo</span></td><td class="mono">PAY-WO-126-01</td><td class="num amt-in">+$150.00</td></tr>
+                  <tr><td class="mono">CM-030</td><td class="muted">15/12/2026 16:18</td><td><span class="chip st-appr"><i class="dot"></i>Ingreso</span></td><td><b>Pago WO-124</b><span class="payment-tag">Colegio Vista Azul</span></td><td><span class="method transf">Transferencia</span></td><td class="mono">PAY-WO-124-02</td><td class="num amt-in">+$500.00</td></tr>
+                  <tr><td class="mono">CM-029</td><td class="muted">15/12/2026 11:05</td><td><span class="chip st-pend"><i class="dot"></i>Egreso</span></td><td><b>Compra de papel couché 300g</b><span class="payment-tag">Proveedor: Gráficos del Valle</span></td><td><span class="method efectivo">Efectivo</span></td><td class="mono">FAC-00871</td><td class="num amt-out">-$185.40</td></tr>
+                  <tr><td class="mono">CM-028</td><td class="muted">14/12/2026 15:33</td><td><span class="chip st-appr"><i class="dot"></i>Ingreso</span></td><td><b>Pago WO-123</b><span class="payment-tag">Consumidor Final</span></td><td><span class="method tarj">Tarjeta</span></td><td class="mono">PAY-WO-123-01</td><td class="num amt-in">+$46.00</td></tr>
+                  <tr><td class="mono">CM-027</td><td class="muted">14/12/2026 09:20</td><td><span class="chip st-pend"><i class="dot"></i>Egreso</span></td><td><b>Mantenimiento de impresora</b><span class="payment-tag">Servicio técnico</span></td><td><span class="method dep">Depósito</span></td><td class="mono">REC-00213</td><td class="num amt-out">-$90.00</td></tr>
+                </tbody>
+              </table>
+              <div class="total-line"><span><b>Regla de caja:</b> un egreso no puede superar el saldo disponible; los pagos generan ingresos automáticos y se evita duplicarlos por su referencia.</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 13 REPORTS ============ -->
+      <section class="screen" id="screen-reports" data-title="Reportes y PDF" data-desc="Centro unificado con cinco reportes, vista previa, exportación a PDF en Descargas, CSV e impresión directa." data-nav="reports">
+        <div class="screen-inner">
+          <div class="topbar-slot"></div>
+          <div class="page">
+            <div class="page-head">
+              <div><h2>Centro de Reportes</h2><p>Vista previa XHTML · PDF en carpeta Descargas · CSV · impresión</p></div>
+              <div class="actions">
+                <button class="btn btn-light" type="button"><svg class="icons"><use href="#i-print"/></svg>Imprimir</button>
+                <button class="btn btn-primary" type="button"><svg class="icons"><use href="#i-download"/></svg>Abrir carpeta Descargas</button>
+              </div>
+            </div>
+            <div class="card period-bar">
+              <span style="font-size:10.5px;font-weight:700;color:var(--text-2);margin-right:4px">Período:</span>
+              <span class="period-pill on">Todos</span><span class="period-pill">Diario (Hoy)</span><span class="period-pill">Semanal</span><span class="period-pill">Mensual</span><span class="period-pill">Anual</span>
+              <div style="flex:1"></div>
+              <div class="input" style="width:auto;height:32px"><svg class="icons"><use href="#i-cal"/></svg>Rango personalizado</div>
+            </div>
+            <div class="report-grid">
+              <div class="card report-card">
+                <div class="rc-top"><span class="rc-ic"><svg class="icons"><use href="#i-doc"/></svg></span><h3>Órdenes de Trabajo</h3></div>
+                <p>Listado de órdenes con cliente, estado, total, pagos y saldo pendiente. Incluye totales facturados y por cobrar.</p>
+                <div class="rc-actions"><button class="btn btn-primary btn-sm" type="button">Vista previa</button><button class="btn btn-light btn-sm" type="button">PDF</button><button class="btn btn-light btn-sm" type="button">CSV</button></div>
+              </div>
+              <div class="card report-card">
+                <div class="rc-top"><span class="rc-ic"><svg class="icons"><use href="#i-money"/></svg></span><h3>Cuentas por Cobrar</h3></div>
+                <p>Saldos pendientes agrupados por cliente con antigüedad, total por cobrar y detalle de órdenes con deuda.</p>
+                <div class="rc-actions"><button class="btn btn-primary btn-sm" type="button">Vista previa</button><button class="btn btn-light btn-sm" type="button">PDF</button><button class="btn btn-light btn-sm" type="button">CSV</button></div>
+              </div>
+              <div class="card report-card">
+                <div class="rc-top"><span class="rc-ic"><svg class="icons"><use href="#i-cash"/></svg></span><h3>Movimientos de Caja</h3></div>
+                <p>Ingresos y egresos del período con método de pago, referencia y resumen de saldo disponible en caja.</p>
+                <div class="rc-actions"><button class="btn btn-primary btn-sm" type="button">Vista previa</button><button class="btn btn-light btn-sm" type="button">PDF</button><button class="btn btn-light btn-sm" type="button">CSV</button></div>
+              </div>
+              <div class="card report-card">
+                <div class="rc-top"><span class="rc-ic"><svg class="icons"><use href="#i-users"/></svg></span><h3>Directorio de Clientes</h3></div>
+                <p>Directorio completo con cédula/RUC, teléfono, correo, dirección, total facturado y saldo pendiente.</p>
+                <div class="rc-actions"><button class="btn btn-primary btn-sm" type="button">Vista previa</button><button class="btn btn-light btn-sm" type="button">PDF</button><button class="btn btn-light btn-sm" type="button">CSV</button></div>
+              </div>
+              <div class="card report-card">
+                <div class="rc-top"><span class="rc-ic"><svg class="icons"><use href="#i-box"/></svg></span><h3>Catálogo</h3></div>
+                <p>Productos, servicios e ítems personalizados con categoría, precio unitario y reglas de descuento por volumen.</p>
+                <div class="rc-actions"><button class="btn btn-primary btn-sm" type="button">Vista previa</button><button class="btn btn-light btn-sm" type="button">PDF</button><button class="btn btn-light btn-sm" type="button">CSV</button></div>
+              </div>
+              <div class="card report-card" style="background:linear-gradient(145deg,#073450,#0B4A6F);color:#fff;border:0">
+                <div class="rc-top"><span class="rc-ic" style="background:rgba(255,255,255,.14);color:#fff"><svg class="icons"><use href="#i-shield"/></svg></span><h3 style="color:#fff">Permisos por rol</h3></div>
+                <p style="color:rgba(255,255,255,.76)">Administrador: acceso total. Gerente: caja y reportes. Cajero: clientes, órdenes, catálogo y caja. Empleado: operación sin caja.</p>
+                <div style="font-size:9.5px;color:rgba(255,255,255,.65)">El reporte de Caja solo está disponible para roles con permiso de caja.</div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h3>Exportaciones recientes</h3><span class="hint">Guardadas en C:\Users\Usuario\Downloads</span></div>
+              <div style="padding:6px 4px 4px">
+                <div class="export-row"><span class="file-ico">PDF</span><div style="flex:1"><b>Reporte_Ordenes_2026-12-16.pdf</b><div class="small muted">Órdenes de Trabajo · período Mensual · 126 registros</div></div><span class="muted">09:42</span></div>
+                <div class="export-row"><span class="file-ico csv">CSV</span><div style="flex:1"><b>CuentasPorCobrar_2026-12-16.csv</b><div class="small muted">Cuentas por Cobrar · período Todos · 14 clientes</div></div><span class="muted">09:38</span></div>
+                <div class="export-row"><span class="file-ico">PDF</span><div style="flex:1"><b>MovimientosCaja_2026-12-16.pdf</b><div class="small muted">Movimientos de Caja · período Semanal · 31 movimientos</div></div><span class="muted">09:35</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 14 GENERATE REPORT ============ -->
+      <section class="screen" id="screen-generate-report" data-title="Generador de reportes por período" data-desc="Filtros por tipo de reporte, frecuencia o rango de fechas con vista previa, PDF e impresión." data-nav="reports">
+        <div class="screen-inner">
+          <div class="topbar-slot"></div>
+          <div class="page">
+            <div class="page-head">
+              <div><h2>Generador de Reportes por Período</h2><p>Reportes de Caja y Órdenes de Trabajo · filtros por frecuencia o rango de fechas</p></div>
+              <div class="actions"><button class="btn btn-light" type="button">Cerrar</button></div>
+            </div>
+            <div class="gen-grid">
+              <div class="card gen-form">
+                <div>
+                  <label class="label">Tipo de reporte</label>
+                  <div class="choice-row">
+                    <span class="choice on"><svg class="icons"><use href="#i-doc"/></svg>Órdenes de Trabajo</span>
+                    <span class="choice"><svg class="icons"><use href="#i-cash"/></svg>Movimientos de Caja</span>
+                    <span class="choice"><svg class="icons"><use href="#i-chart"/></svg>Reporte Combinado</span>
+                  </div>
+                </div>
+                <div>
+                  <label class="label">Frecuencia / Período</label>
+                  <div class="choice-row">
+                    <span class="period-pill">Todos</span><span class="period-pill">Diario</span><span class="period-pill">Semanal</span><span class="period-pill on">Mensual</span><span class="period-pill">Anual</span><span class="period-pill">Rango personalizado</span>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div>
+                    <label class="label">Fecha desde</label>
+                    <div style="display:flex;gap:7px">
+                      <div class="input" style="flex:1"><svg class="icons"><use href="#i-cal"/></svg>01/12/2026</div>
+                      <button class="btn btn-light" type="button" style="height:36px">Calendario</button>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="label">Fecha hasta</label>
+                    <div style="display:flex;gap:7px">
+                      <div class="input" style="flex:1"><svg class="icons"><use href="#i-cal"/></svg>16/12/2026</div>
+                      <button class="btn btn-light" type="button" style="height:36px">Calendario</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="rule-note">
+                  <svg class="icons"><use href="#i-cal"/></svg>
+                  <span>El <b>Reporte Combinado</b> incluye órdenes y movimientos de caja y solo está disponible para roles con permiso de caja. Las fechas se validan con el calendario integrado.</span>
+                </div>
+                <div class="card" style="box-shadow:none;background:var(--surface-2);padding:12px 14px">
+                  <div class="label" style="margin-bottom:8px">El reporte incluye</div>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+                    <span class="cat-chip">Detalle de órdenes</span><span class="cat-chip">Cliente y estado</span>
+                    <span class="cat-chip">Total, pagos y saldo</span><span class="cat-chip">Totales del período</span>
+                  </div>
+                </div>
+                <div class="rule-note" style="background:var(--info-bg);border-color:#BFE0F0">
+                  <svg class="icons"><use href="#i-pdf"/></svg>
+                  <span>Los archivos PDF y CSV se guardan automáticamente en la carpeta <b>Descargas</b> del usuario y se pueden imprimir desde la vista previa.</span>
+                </div>
+              </div>
+              <div class="card gen-summary">
+                <div class="card-head" style="padding:0 0 10px"><h3>Resumen del reporte</h3><span class="hint">Órdenes · Mensual</span></div>
+                <div style="font-size:11.5px;color:var(--text-2);line-height:1.55">Reporte de <b>Órdenes de Trabajo</b><br>Período: <b>01/12/2026 — 16/12/2026</b></div>
+                <div class="stat-grid">
+                  <div class="st"><small>Órdenes</small><b>126</b></div>
+                  <div class="st"><small>Facturado</small><b>$18,430.50</b></div>
+                  <div class="st"><small>Cobrado</small><b style="color:var(--success)">$16,284.00</b></div>
+                  <div class="st"><small>Por cobrar</small><b style="color:var(--danger)">$2,146.50</b></div>
+                </div>
+                <div class="rule-note">
+                  <svg class="icons"><use href="#i-doc"/></svg>
+                  <span>El documento incluye encabezado de Imprenta Tumbaco, datos del período, tabla detallada, totales y pie con usuario y fecha de generación.</span>
+                </div>
+                <div class="gen-btns">
+                  <button class="btn btn-accent" type="button"><svg class="icons"><use href="#i-search"/></svg>Vista Previa PDF</button>
+                  <button class="btn btn-primary" type="button"><svg class="icons"><use href="#i-download"/></svg>Exportar Reporte PDF</button>
+                  <button class="btn btn-light" type="button"><svg class="icons"><use href="#i-print"/></svg>Imprimir Tabla</button>
+                  <button class="btn btn-light" type="button">Cerrar</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 15 REPORT PREVIEW ============ -->
+      <section class="screen" id="screen-report-preview" data-title="Vista previa del reporte" data-desc="Revisión del documento antes de descargarlo en PDF o imprimirlo." data-nav="reports">
+        <div class="screen-inner">
+          <div class="topbar-slot"></div>
+          <div class="page">
+            <div class="page-head">
+              <div><h2>Vista Previa del Reporte</h2><p>Revise antes de descargar o imprimir · Reporte de Órdenes de Trabajo</p></div>
+              <div class="actions">
+                <button class="btn btn-light" type="button">Cerrar</button>
+                <button class="btn btn-light" type="button"><svg class="icons"><use href="#i-print"/></svg>Imprimir</button>
+                <button class="btn btn-magenta" type="button"><svg class="icons"><use href="#i-pdf"/></svg>Descargar PDF</button>
+              </div>
+            </div>
+            <div class="preview-stage">
+              <div class="doc-paper">
+                <div class="doc-head">
+                  <div class="doc-brand">
+                    <div class="logo-badge">IT</div>
+                    <div><b>IMPRENTA TUMBACO</b><small>RUC 1792845673001 · Tumbaco, Av. Oswaldo Guayasamín Km 16</small></div>
+                  </div>
+                  <div class="doc-title"><b>REPORTE DE ÓRDENES DE TRABAJO</b><small>Período: 01/12/2026 — 16/12/2026 · Mensual</small></div>
+                </div>
+                <div class="doc-stats">
+                  <div><small>Órdenes</small><b>126</b></div>
+                  <div><small>Total Billed</small><b>$18,430.50</b></div>
+                  <div><small>Total Collected</small><b>$16,284.00</b></div>
+                  <div><small>Accounts Receivable</small><b>$2,146.50</b></div>
+                </div>
+                <table class="doc-table">
+                  <thead><tr><th>ORDER</th><th>DATE</th><th>CUSTOMER</th><th>STATUS</th><th class="num">TOTAL</th><th class="num">PAID</th><th class="num">BALANCE</th></tr></thead>
+                  <tbody>
+                    <tr><td>WO-126</td><td>16/12/2026</td><td>Imprenta San José</td><td>In progress</td><td class="num">$345.00</td><td class="num">$150.00</td><td class="num">$195.00</td></tr>
+                    <tr><td>WO-125</td><td>15/12/2026</td><td>María Fernanda Torres</td><td>Approved</td><td class="num">$172.50</td><td class="num">$0.00</td><td class="num">$172.50</td></tr>
+                    <tr><td>WO-124</td><td>15/12/2026</td><td>Colegio Vista Azul</td><td>Completed</td><td class="num">$1,207.50</td><td class="num">$1,150.00</td><td class="num">$57.50</td></tr>
+                    <tr><td>WO-123</td><td>14/12/2026</td><td>Consumidor Final</td><td>Delivered</td><td class="num">$46.00</td><td class="num">$46.00</td><td class="num">$0.00</td></tr>
+                    <tr><td>WO-122</td><td>14/12/2026</td><td>Distribuidora Andina Cía. Ltda.</td><td>Pending</td><td class="num">$690.00</td><td class="num">$0.00</td><td class="num">$690.00</td></tr>
+                    <tr><td>WO-121</td><td>13/12/2026</td><td>Luis Alberto Guevara</td><td>Delivered</td><td class="num">$92.00</td><td class="num">$92.00</td><td class="num">$0.00</td></tr>
+                    <tr><td>WO-120</td><td>12/12/2026</td><td>Farmacia La Vecindad</td><td>Delivered</td><td class="num">$460.00</td><td class="num">$460.00</td><td class="num">$0.00</td></tr>
+                    <tr class="doc-total"><td colspan="4">TOTALS (SHOWN SAMPLE)</td><td class="num">$3,013.00</td><td class="num">$1,898.00</td><td class="num">$1,115.00</td></tr>
+                  </tbody>
+                </table>
+                <div class="doc-foot">
+                  <span>Generated by FlowDesk · User: admin · 16/12/2026 10:42</span>
+                  <span>Page 1 of 3</span>
+                </div>
+              </div>
+              <div class="preview-status"><i></i>Vista previa lista. Puede descargar en PDF o imprimir.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 16 USERS ============ -->
+      <section class="screen" id="screen-users" data-title="Gestión de usuarios" data-desc="Cuentas, perfiles y permisos por rol; solo el Administrador puede gestionar usuarios." data-nav="config">
+        <div class="screen-inner">
+          <div class="topbar-slot"></div>
+          <div class="page">
+            <div class="page-head">
+              <div><h2>Gestión de Usuarios y Roles</h2><p>Administra cuentas y perfiles de acceso · disponible solo para el Administrador</p></div>
+              <div class="actions">
+                <div class="input" style="width:220px"><svg class="icons"><use href="#i-search"/></svg>Buscar usuario...</div>
+                <button class="btn btn-magenta" type="button"><svg class="icons"><use href="#i-plus"/></svg>Registrar Nuevo Usuario</button>
+              </div>
+            </div>
+            <div class="split">
+              <div style="display:flex;flex-direction:column;gap:14px;min-height:0">
+                <div class="card">
+                  <table>
+                    <thead><tr><th>ID</th><th>USUARIO</th><th>PERFIL</th><th>ESTADO</th><th>ÚLTIMO ACCESO</th></tr></thead>
+                    <tbody>
+                      <tr style="background:var(--info-bg)">
+                        <td class="mono">US-001</td>
+                        <td><span class="cust-avatar">AD</span><span class="cust-name"><b>admin</b><small>Administrador principal</small></span></td>
+                        <td><span class="role-pill r-admin">ADMINISTRADOR</span></td>
+                        <td><span class="chip st-deliv"><i class="dot"></i>Activo</span></td>
+                        <td class="muted">16/12/2026 08:15</td>
+                      </tr>
+                      <tr>
+                        <td class="mono">US-002</td>
+                        <td><span class="cust-avatar" style="background:var(--info-bg);color:#0B6C9E">GE</span><span class="cust-name"><b>gerencia</b><small>Daniel Lanchimba</small></span></td>
+                        <td><span class="role-pill r-ger">GERENTE</span></td>
+                        <td><span class="chip st-deliv"><i class="dot"></i>Activo</span></td>
+                        <td class="muted">15/12/2026 17:40</td>
+                      </tr>
+                      <tr>
+                        <td class="mono">US-003</td>
+                        <td><span class="cust-avatar" style="background:var(--success-bg);color:var(--success)">CA</span><span class="cust-name"><b>caja</b><small>María José Paredes</small></span></td>
+                        <td><span class="role-pill r-caj">CAJERO</span></td>
+                        <td><span class="chip st-deliv"><i class="dot"></i>Activo</span></td>
+                        <td class="muted">16/12/2026 09:20</td>
+                      </tr>
+                      <tr>
+                        <td class="mono">US-004</td>
+                        <td><span class="cust-avatar" style="background:var(--purple-bg);color:var(--purple)">MO</span><span class="cust-name"><b>mostrador</b><small>Andrés Villacís</small></span></td>
+                        <td><span class="role-pill r-emp">EMPLEADO</span></td>
+                        <td><span class="chip st-deliv"><i class="dot"></i>Activo</span></td>
+                        <td class="muted">14/12/2026 16:05</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <div class="total-line"><span>4 usuarios activos · <b>4 perfiles</b> configurados</span><span class="muted small">Contraseñas con SHA-256 + salt</span></div>
+                </div>
+                <div class="card" style="flex:1;overflow:hidden">
+                  <div class="card-head"><h3>Matriz de permisos por rol</h3><span class="hint">Control de acceso</span></div>
+                  <table style="margin-top:6px">
+                    <thead><tr><th>MÓDULO</th><th class="num">ADMIN</th><th class="num">MANAGER</th><th class="num">CASHIER</th><th class="num">EMPLOYEE</th></tr></thead>
+                    <tbody>
+                      <tr><td>Customers / Work Orders</td><td class="num" style="color:var(--success);font-weight:700">✓</td><td class="num muted">—</td><td class="num" style="color:var(--success);font-weight:700">✓</td><td class="num" style="color:var(--success);font-weight:700">✓</td></tr>
+                      <tr><td>Products / Categories</td><td class="num" style="color:var(--success);font-weight:700">✓</td><td class="num muted">—</td><td class="num" style="color:var(--success);font-weight:700">✓</td><td class="num" style="color:var(--success);font-weight:700">✓</td></tr>
+                      <tr><td>Cash & Payments / Quoter</td><td class="num" style="color:var(--success);font-weight:700">✓</td><td class="num" style="color:var(--success);font-weight:700">✓*</td><td class="num" style="color:var(--success);font-weight:700">✓</td><td class="num muted">—</td></tr>
+                      <tr><td>Reports / User Management</td><td class="num" style="color:var(--success);font-weight:700">✓</td><td class="num" style="color:var(--success);font-weight:700">✓</td><td class="num muted">—</td><td class="num muted">—</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-head"><h3>Datos del usuario</h3><span class="hint">US-001</span></div>
+                <div class="side-form">
+                  <div class="fgrid">
+                    <label class="label">ID Usuario</label><div class="input" style="font-family:Consolas,monospace;color:var(--primary);font-weight:700">US-001</div>
+                    <label class="label">Usuario</label><div class="input">admin</div>
+                    <label class="label">Contraseña</label><div class="input">••••••••••</div>
+                    <label class="label">Perfil</label><div class="input" style="gap:7px"><span class="role-pill r-admin">ADMINISTRADOR</span></div>
+                  </div>
+                  <div class="rule-note">
+                    <svg class="icons"><use href="#i-shield"/></svg>
+                    <span>El Administrador no puede eliminarse a sí mismo ni eliminar al último administrador activo. Solo el Administrador puede gestionar usuarios y registrar nuevas cuentas.</span>
+                  </div>
+                  <div class="btn-row">
+                    <button class="btn btn-primary btn-sm" type="button">Guardar</button>
+                    <button class="btn btn-accent btn-sm" type="button">Actualizar</button>
+                    <button class="btn btn-danger-soft btn-sm" type="button">Eliminar</button>
+                    <button class="btn btn-light btn-sm" type="button">Limpiar</button>
+                    <button class="btn btn-light btn-sm" type="button">Cerrar</button>
+                  </div>
+                  <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">
+                    <div class="label" style="margin-bottom:8px">Seguridad de la cuenta</div>
+                    <div class="cash-row" style="padding:6px 0"><span>Algoritmo de contraseña</span><b>SHA-256 + salt</b></div>
+                    <div class="cash-row" style="padding:6px 0"><span>Longitud mínima</span><b>4 caracteres</b></div>
+                    <div class="cash-row" style="padding:6px 0"><span>Sesión actual</span><b>admin · Administrador</b></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 17 DATE PICKER ============ -->
+      <section class="screen" id="screen-date-picker" data-title="Selector de fecha" data-desc="Calendario modal integrado para elegir fechas en órdenes, pagos y reportes.">
+        <div class="screen-inner">
+          <div class="modal-stage">
+            <div class="calendar-dialog">
+              <div class="cal-head">
+                <svg class="icons" style="width:17px;height:17px"><use href="#i-cal"/></svg>
+                <b>Seleccionar Fecha</b>
+                <div class="cal-field">
+                  <span>Mes:</span><div class="cal-select">Diciembre ▾</div>
+                  <span>Año:</span><div class="cal-select">2026</div>
+                </div>
+              </div>
+              <div class="cal-body">
+                <div class="cal-grid">
+                  <div class="dow">Lu</div><div class="dow">Ma</div><div class="dow">Mi</div><div class="dow">Ju</div><div class="dow">Vi</div><div class="dow">Sa</div><div class="dow">Do</div>
+                  <div class="cal-day muted"></div><div class="cal-day">1</div><div class="cal-day">2</div><div class="cal-day">3</div><div class="cal-day">4</div><div class="cal-day">5</div><div class="cal-day">6</div>
+                  <div class="cal-day">7</div><div class="cal-day">8</div><div class="cal-day">9</div><div class="cal-day">10</div><div class="cal-day">11</div><div class="cal-day">12</div><div class="cal-day">13</div>
+                  <div class="cal-day">14</div><div class="cal-day">15</div><div class="cal-day today sel">16</div><div class="cal-day">17</div><div class="cal-day">18</div><div class="cal-day">19</div><div class="cal-day">20</div>
+                  <div class="cal-day">21</div><div class="cal-day">22</div><div class="cal-day">23</div><div class="cal-day">24</div><div class="cal-day">25</div><div class="cal-day">26</div><div class="cal-day">27</div>
+                  <div class="cal-day">28</div><div class="cal-day">29</div><div class="cal-day">30</div><div class="cal-day">31</div><div class="cal-day muted"></div><div class="cal-day muted"></div><div class="cal-day muted"></div>
+                </div>
+              </div>
+              <div class="cal-foot">
+                <span class="cal-hint">Fecha seleccionada: 2026-12-16</span>
+                <button class="btn btn-accent btn-sm" type="button" style="height:30px">Hoy</button>
+                <button class="btn btn-light btn-sm" type="button" style="height:30px">Cancelar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 18 SYSTEM ALERT ============ -->
+      <section class="screen" id="screen-alert" data-title="Aviso del sistema" data-desc="Diálogo modal de confirmación y advertencia para acciones destructivas o validaciones.">
+        <div class="screen-inner">
+          <div class="modal-stage">
+            <div class="alert-dialog">
+              <div class="alert-head"><b>Eliminar categoría</b><span>FlowDesk</span></div>
+              <div class="alert-cmyk"><i></i><i></i><i></i><i></i></div>
+              <div class="alert-body">
+                <div class="alert-icon">!</div>
+                <p><b>¿Eliminar la categoría "Servicios"?</b><br>Esta acción no se puede deshacer. La categoría solo se eliminará si no tiene ítems asociados.</p>
+              </div>
+              <div class="alert-foot">
+                <button class="btn btn-light btn-sm" type="button" style="height:34px;padding:0 14px">Cancelar</button>
+                <button class="btn btn-danger btn-sm" type="button" style="height:34px;padding:0 16px">Eliminar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<script>
+(function(){
+  const params = new URLSearchParams(location.search);
+  const capture = params.get("capture") === "1";
+  const order = ["splash","login","register","welcome","dashboard","orders","payment","customers","catalog","categories","quoter","cash","reports","generate-report","report-preview","users","date-picker","alert","dashboard-dark"];
+  const aliases = { "dashboard-dark": "dashboard" };
+  const darkScreens = new Set(["dashboard-dark"]);
+  const sideButtons = document.querySelectorAll(".nav-item");
+  const screens = document.querySelectorAll(".screen");
+  const titleEl = document.getElementById("stageTitle");
+  const descEl = document.getElementById("stageDesc");
+  let currentTheme = "light";
+
+  const topbarHTML = (active) => `
+    <header class="app-top">
+      <div class="brand">
+        <div class="logo-badge">IT</div>
+        <div><b>FlowDesk</b><small>IMPRENTA TUMBACO</small></div>
+      </div>
+      <nav class="top-nav">
+        <button class="${active==='operations'?'on':''}" type="button">Operaciones</button>
+        <button class="${active==='catalog'?'on':''}" type="button">Catálogo</button>
+        <button class="${active==='reports'?'on':''}" type="button">Reportes</button>
+        <button class="${active==='config'?'on':''}" type="button">Configuración</button>
+      </nav>
+      <div class="top-right">
+        <button class="icon-btn" type="button" title="Modo claro / oscuro"><svg class="icons"><use href="#i-moon"/></svg></button>
+        <div class="role-chip"><span class="avatar">AD</span><span>Administrador</span></div>
+        <button class="icon-btn" type="button" title="Cerrar sesión"><svg class="icons"><use href="#i-logout"/></svg></button>
+      </div>
+    </header>`;
+
+  screens.forEach(sec=>{
+    const slot = sec.querySelector(".topbar-slot");
+    if (slot) slot.outerHTML = topbarHTML(sec.dataset.nav || "");
+  });
+
+  const titles = {
+    dashboard:["Panel de control","Resumen operativo diario de Imprenta Tumbaco."],
+    orders:["Órdenes de trabajo","Registro multi-ítem, pagos parciales, saldos y control de estados."],
+    customers:["Clientes","Directorio con validación de cédula/RUC, Consumidor Final y control de deudas."],
+    catalog:["Catálogo","Productos, servicios e ítems personalizados con descuentos por volumen."],
+    quoter:["Cotizador / Proformas","Descuentos por volumen, IVA 15%, PDF y conversión a orden."],
+    cash:["Caja y movimientos","Ingresos automáticos por pagos y egresos con control de saldo."],
+    reports:["Centro de reportes","Vista previa, exportación PDF/CSV e impresión de cinco reportes."]
+  };
+
+  function show(id, push){
+    if (!order.includes(id)) id = "dashboard";
+    const screenId = aliases[id] || id;
+    screens.forEach(s=>s.classList.toggle("active", s.id === "screen-" + screenId));
+    sideButtons.forEach(b=>b.classList.toggle("active", b.dataset.go === id));
+    const sec = document.getElementById("screen-" + screenId);
+    if (id === "dashboard-dark") {
+      titleEl.textContent = "Panel de control · Modo oscuro";
+      descEl.textContent = "Variante de tema oscuro de la interfaz, con contraste verificado para todos los componentes y tablas.";
+    } else {
+      titleEl.textContent = sec.dataset.title || id;
+      descEl.textContent = sec.dataset.desc || "";
+    }
+    applyTheme(darkScreens.has(id) ? "dark" : currentTheme);
+    if (push) history.replaceState(null, "", "?screen=" + id);
+  }
+
+  sideButtons.forEach(b=>b.addEventListener("click", ()=>show(b.dataset.go, true)));
+
+  const themeBtn = document.getElementById("themeToggle");
+  function applyTheme(theme){
+    if (theme === "dark") document.documentElement.setAttribute("data-theme","dark");
+    else document.documentElement.removeAttribute("data-theme");
+  }
+  if (capture) {
+    document.body.classList.add("capture");
+    currentTheme = params.get("theme") || "light";
+    const reqScreen = params.get("screen") || "dashboard";
+    show(reqScreen, false);
+    document.getElementById("themeToggle").style.display = "none";
+    return;
+  }
+  currentTheme = params.get("theme") || "light";
+  themeBtn.addEventListener("click", ()=>{
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    currentTheme = isDark ? "light" : "dark";
+    applyTheme(currentTheme);
+    themeBtn.querySelector("span").textContent = isDark ? "Modo oscuro" : "Modo claro";
+  });
+  show(params.get("screen") || "dashboard", false);
+})();
+</script>
+</body>
+</html>

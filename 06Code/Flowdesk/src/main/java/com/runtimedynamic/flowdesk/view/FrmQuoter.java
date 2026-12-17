@@ -4,9 +4,11 @@ import com.runtimedynamic.flowdesk.controller.AuthController;
 import com.runtimedynamic.flowdesk.controller.CatalogController;
 import com.runtimedynamic.flowdesk.controller.CustomerController;
 import com.runtimedynamic.flowdesk.controller.OrderController;
+import com.runtimedynamic.flowdesk.dao.QuoteDAO;
 import com.runtimedynamic.flowdesk.model.CatalogItem;
 import com.runtimedynamic.flowdesk.model.Customer;
 import com.runtimedynamic.flowdesk.model.OrderDetail;
+import com.runtimedynamic.flowdesk.model.Quote;
 import com.runtimedynamic.flowdesk.model.User;
 import com.runtimedynamic.flowdesk.utils.DisplayLabels;
 import com.runtimedynamic.flowdesk.utils.MoneyUtils;
@@ -1300,11 +1302,14 @@ public class FrmQuoter extends javax.swing.JFrame {
                             this,
                             previewStatus,
                             "proforma_" + quoteCode.toLowerCase(Locale.ROOT) + ".pdf",
-                            path -> PdfReportGenerator.exportQuoteProformaPdf(
-                                    quoteCode, customerName, idNum, phone, quoteDetails,
-                                    calc.subtotal(), calc.discountPercent(), calc.discountAmount(),
-                                    calc.includeIva(), calc.ivaAmount(), calc.grandTotal(),
-                                    validity, notes, userDisplay, path));
+                            path -> {
+                                PdfReportGenerator.exportQuoteProformaPdf(
+                                        quoteCode, customerName, idNum, phone, quoteDetails,
+                                        calc.subtotal(), calc.discountPercent(), calc.discountAmount(),
+                                        calc.includeIva(), calc.ivaAmount(), calc.grandTotal(),
+                                        validity, notes, userDisplay, path);
+                                persistQuoteRecord(quoteCode, customerName, validity, calc, notes);
+                            });
                     UiHelper.showSuccess(lblStatus, previewStatus.getText());
                 });
     }
@@ -1328,11 +1333,39 @@ public class FrmQuoter extends javax.swing.JFrame {
                 this,
                 lblStatus,
                 "proforma_" + quoteCode.toLowerCase(Locale.ROOT) + ".pdf",
-                path -> PdfReportGenerator.exportQuoteProformaPdf(
-                        quoteCode, customerName, idNum, phone, quoteDetails,
-                        calc.subtotal(), calc.discountPercent(), calc.discountAmount(),
-                        calc.includeIva(), calc.ivaAmount(), calc.grandTotal(),
-                        validity, notes, userDisplay, path));
+                path -> {
+                    PdfReportGenerator.exportQuoteProformaPdf(
+                            quoteCode, customerName, idNum, phone, quoteDetails,
+                            calc.subtotal(), calc.discountPercent(), calc.discountAmount(),
+                            calc.includeIva(), calc.ivaAmount(), calc.grandTotal(),
+                            validity, notes, userDisplay, path);
+                    persistQuoteRecord(quoteCode, customerName, validity, calc, notes);
+                });
+    }
+
+    private void persistQuoteRecord(String quoteCode, String customerName, int validity, QuoteCalculation calc, String notes) {
+        try {
+            QuoteDAO quoteDAO = new QuoteDAO();
+            Quote quote = new Quote(
+                    quoteCode,
+                    customerName,
+                    validity,
+                    calc.discountPercent(),
+                    calc.includeIva(),
+                    calc.subtotal(),
+                    calc.discountAmount(),
+                    calc.ivaAmount(),
+                    calc.grandTotal(),
+                    notes,
+                    LocalDate.now().toString(),
+                    new ArrayList<>(quoteDetails));
+            if (quoteDAO.findById(quoteCode) == null) {
+                quoteDAO.create(quote);
+            } else {
+                quoteDAO.update(quote);
+            }
+        } catch (Exception ignored) {
+        }
     }
 
     private void convertQuoteToWorkOrder() {

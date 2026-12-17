@@ -8,9 +8,11 @@ import com.runtimedynamic.flowdesk.controller.OrderController;
 import com.runtimedynamic.flowdesk.controller.ReportController;
 import com.runtimedynamic.flowdesk.controller.ReportController.PeriodFinancialSummary;
 import com.runtimedynamic.flowdesk.dao.MongoConnection;
+import com.runtimedynamic.flowdesk.dao.ReportHistoryDAO;
 import com.runtimedynamic.flowdesk.model.CashMovement;
 import com.runtimedynamic.flowdesk.model.CatalogItem;
 import com.runtimedynamic.flowdesk.model.Customer;
+import com.runtimedynamic.flowdesk.model.ReportRecord;
 import com.runtimedynamic.flowdesk.model.User;
 import com.runtimedynamic.flowdesk.model.WorkOrder;
 import com.runtimedynamic.flowdesk.utils.DisplayLabels;
@@ -823,8 +825,26 @@ public class FrmReports extends javax.swing.JFrame {
                                 summaryRows,
                                 "reporte_" + sanitizeFilePart(title) + ".pdf");
                     }
+                    recordReportHistory(title, period, finalStart, finalEnd, userDisplay, "reporte_" + sanitizeFilePart(title) + ".pdf", tblData.getRowCount());
                     UiHelper.showSuccess(lblStatus, previewStatus.getText());
                 });
+    }
+
+    private void recordReportHistory(String reportType, String period, String startDate, String endDate, String userDisplay, String outputFile, int recordCount) {
+        try {
+            ReportHistoryDAO dao = new ReportHistoryDAO();
+            dao.create(new ReportRecord(
+                    dao.nextId(),
+                    reportType,
+                    period,
+                    startDate == null ? "" : startDate,
+                    endDate == null ? "" : endDate,
+                    userDisplay,
+                    java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")),
+                    outputFile,
+                    recordCount));
+        } catch (Exception ignored) {
+        }
     }
 
     private void exportCsv() {
