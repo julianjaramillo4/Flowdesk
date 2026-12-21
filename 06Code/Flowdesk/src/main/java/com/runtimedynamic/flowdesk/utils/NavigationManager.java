@@ -402,15 +402,15 @@ public final class NavigationManager {
         JButton btnBack = createHeaderNavButton("Atrás", "back", false);
         btnBack.addActionListener(e -> goBack(frame));
 
-        JButton btnLogout = createHeaderNavButton("Cerrar sesión", "logout", true);
-        btnLogout.setToolTipText("Cerrar la sesión actual y volver al inicio de sesión");
-        btnLogout.addActionListener(e -> logout(frame));
+        JButton btnForward = createHeaderNavButton("Adelante", "forward", false);
+        btnForward.addActionListener(e -> goForward(frame));
 
         JButton btnExit = createHeaderNavButton("Salir", "logout", true);
         btnExit.setToolTipText("Salir del sistema (con confirmación)");
         btnExit.addActionListener(e -> UiHelper.confirmAndExit(frame));
 
         updateNavButtonState(btnBack, "back", canGoBack(frame.getClass()), getBackTooltip(frame.getClass()));
+        updateNavButtonState(btnForward, "forward", canGoForward(frame.getClass()), getForwardTooltip(frame.getClass()));
 
         if (pnlHeader != null && lblTitle != null && lblProfileInfo != null) {
             pnlHeader.removeAll();
@@ -423,7 +423,7 @@ public final class NavigationManager {
             lblProfileInfo.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 10));
             pnlRight.add(lblProfileInfo);
             pnlRight.add(btnBack);
-            pnlRight.add(btnLogout);
+            pnlRight.add(btnForward);
             pnlRight.add(btnExit);
 
             pnlHeader.add(pnlRight, BorderLayout.EAST);

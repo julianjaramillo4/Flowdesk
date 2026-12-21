@@ -69,8 +69,10 @@ public class FrmFlowdesk extends javax.swing.JFrame {
     private final CatalogController catalogController = new CatalogController();
     private final UserController userController = new UserController();
     private volatile boolean refreshing = false;
+    private JButton btnMenuHome;
     private JButton btnMenuLogout;
     private JButton btnMenuExit;
+    private JButton btnNavBack;
     private JButton btnNavForward;
     private JPanel pnlOrderActions;
     private JLabel lblSelectedOrder;
@@ -886,40 +888,6 @@ public class FrmFlowdesk extends javax.swing.JFrame {
                     }));
         }
 
-        int row = tblRecentOrders.getSelectedRow();
-        boolean hasSelection = row >= 0 && row < tblRecentOrders.getRowCount();
-        boolean hasBalance = hasSelection && !"$0.00".equals(String.valueOf(tblRecentOrders.getValueAt(row, 4)));
-
-        menu.addSeparator();
-        JMenuItem miAddPayment = createConfigMenuItem(
-                "Añadir pago a orden seleccionada",
-                "money",
-                null,
-                hasSelection
-                        ? (hasBalance ? "Registrar un abono o pago total sobre la orden seleccionada" : "La orden seleccionada ya está pagada")
-                        : "Seleccione primero una orden en la tabla",
-                this::addPaymentToSelectedOrder);
-        miAddPayment.setEnabled(hasSelection && AuthController.canAccessCash() && hasBalance);
-        menu.add(miAddPayment);
-
-        JMenuItem miChangeStatus = createConfigMenuItem(
-                "Cambiar estado de orden seleccionada",
-                "refresh",
-                null,
-                hasSelection ? "Actualizar el estado de la orden seleccionada" : "Seleccione primero una orden en la tabla",
-                this::changeStatusOfSelectedOrder);
-        miChangeStatus.setEnabled(hasSelection && AuthController.canAccessOrders());
-        menu.add(miChangeStatus);
-
-        JMenuItem miPreviewOrder = createConfigMenuItem(
-                "Ver comprobante de orden seleccionada",
-                "preview",
-                null,
-                hasSelection ? "Abrir vista previa y PDF del comprobante individual" : "Seleccione primero una orden en la tabla",
-                this::previewSelectedOrder);
-        miPreviewOrder.setEnabled(hasSelection);
-        menu.add(miPreviewOrder);
-
         UiHelper.applyTheme(menu);
         menu.show(btnMenuOperations, 0, btnMenuOperations.getHeight() + 4);
     }
@@ -948,20 +916,6 @@ public class FrmFlowdesk extends javax.swing.JFrame {
                         openModule(FrmCategories.class, FrmCategories::new);
                     }));
         }
-        if (AuthController.canAccessReports() || AuthController.canAccessGenerateReports()) {
-            if (menu.getComponentCount() > 0) {
-                menu.addSeparator();
-            }
-            menu.add(createConfigMenuItem(
-                    "Catálogo en PDF / Vista Previa",
-                    "pdf",
-                    null,
-                    "Exportar o previsualizar el catálogo actual",
-                    () -> {
-                        setActiveNav(btnMenuCatalog);
-                        openModule(FrmReports.class, () -> new FrmReports(FrmReports.REPORT_CATALOG));
-                    }));
-        }
         if (menu.getComponentCount() > 0) {
             UiHelper.applyTheme(menu);
             menu.show(btnMenuCatalog, 0, btnMenuCatalog.getHeight() + 4);
@@ -988,17 +942,6 @@ public class FrmFlowdesk extends javax.swing.JFrame {
                     setActiveNav(btnMenuReports);
                     openModule(FrmGenerateReport.class, FrmGenerateReport::new);
                 }));
-        if (AuthController.canAccessCash()) {
-            menu.add(createConfigMenuItem(
-                    "Reporte Combinado (Órdenes y Caja)",
-                    "pdf",
-                    null,
-                    "Generar reporte combinado de órdenes y movimientos de caja",
-                    () -> {
-                        setActiveNav(btnMenuReports);
-                        openModule(FrmGenerateReport.class, () -> new FrmGenerateReport(FrmGenerateReport.TYPE_COMBINED));
-                    }));
-        }
         menu.addSeparator();
         menu.add(createStyledMenuItem(
                 "Órdenes de Trabajo (PDF / Vista Previa)",
@@ -1032,7 +975,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
         menu.add(createStyledMenuItem(
                 "Directorio de Clientes (PDF / Vista Previa)",
                 "customers",
-                KeyStroke.getKeyStroke(KeyEvent.VK_C, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK),
+                null,
                 "Abrir el directorio de clientes en el centro de reportes",
                 () -> {
                     setActiveNav(btnMenuReports);
@@ -1207,6 +1150,16 @@ public class FrmFlowdesk extends javax.swing.JFrame {
 
         UiHelper.setLogo(lblBrandLogo, 48, 42);
 
+        btnMenuHome = new JButton("Inicio");
+        UiHelper.styleTopNavButton(btnMenuHome, "dashboard", true, false);
+        btnMenuHome.setToolTipText("Panel Principal");
+        btnMenuHome.addActionListener(e -> {
+            setActiveNav(btnMenuHome);
+            MongoConnection.invalidateAllCaches();
+            refreshDashboardAsync();
+        });
+        pnlNavBar.add(btnMenuHome, 0);
+
         UiHelper.styleTopNavButton(btnMenuOperations, "orders", false, false, true);
         UiHelper.styleTopNavButton(btnMenuCatalog, "products", false, false, true);
         UiHelper.styleTopNavButton(btnMenuReports, "reports", false, false, true);
@@ -1282,6 +1235,15 @@ public class FrmFlowdesk extends javax.swing.JFrame {
     }
 
     private void installTopBarNavigation() {
+        btnNavBack = new JButton("Atrás", UiHelper.createNavIcon("back", UiHelper.PRIMARY));
+        btnNavBack.setHorizontalTextPosition(javax.swing.SwingConstants.RIGHT);
+        btnNavBack.setBackground(new Color(238, 242, 246));
+        btnNavBack.setForeground(UiHelper.PRIMARY);
+        btnNavBack.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        btnNavBack.setPreferredSize(new Dimension(96, 34));
+        btnNavBack.addActionListener(e -> NavigationManager.goBack(this));
+        UiHelper.styleActionButtons(btnNavBack);
+
         btnNavForward = new JButton("Adelante", UiHelper.createNavIcon("forward", UiHelper.PRIMARY));
         btnNavForward.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
         btnNavForward.setBackground(new Color(238, 242, 246));
@@ -1309,6 +1271,7 @@ public class FrmFlowdesk extends javax.swing.JFrame {
 
         JPanel pnlTopActions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 2));
         pnlTopActions.setOpaque(false);
+        pnlTopActions.add(btnNavBack);
         pnlTopActions.add(btnNavForward);
         pnlTopActions.add(btnRefresh);
         pnlTopActions.add(btnQuickQuoter);
@@ -1322,13 +1285,18 @@ public class FrmFlowdesk extends javax.swing.JFrame {
     }
 
     private void refreshDashboardNavButtons() {
-        if (btnNavForward == null) {
-            return;
+        if (btnNavBack != null) {
+            boolean canBack = NavigationManager.canGoBack(FrmFlowdesk.class);
+            btnNavBack.setVisible(true);
+            btnNavBack.setEnabled(canBack);
+            btnNavBack.setToolTipText(NavigationManager.getBackTooltip(FrmFlowdesk.class));
         }
-        boolean canForward = NavigationManager.canGoForward(FrmFlowdesk.class);
-        btnNavForward.setVisible(canForward);
-        btnNavForward.setEnabled(canForward);
-        btnNavForward.setToolTipText(NavigationManager.getForwardTooltip(FrmFlowdesk.class));
+        if (btnNavForward != null) {
+            boolean canForward = NavigationManager.canGoForward(FrmFlowdesk.class);
+            btnNavForward.setVisible(true);
+            btnNavForward.setEnabled(canForward);
+            btnNavForward.setToolTipText(NavigationManager.getForwardTooltip(FrmFlowdesk.class));
+        }
         if (pnlTopBar != null) {
             pnlTopBar.revalidate();
             pnlTopBar.repaint();
@@ -1827,6 +1795,9 @@ public class FrmFlowdesk extends javax.swing.JFrame {
     }
 
     private void setActiveNav(JButton active) {
+        if (btnMenuHome != null) {
+            UiHelper.setTopNavSelected(btnMenuHome, "dashboard", active == btnMenuHome);
+        }
         UiHelper.setTopNavSelected(btnMenuOperations, "orders", active == btnMenuOperations);
         UiHelper.setTopNavSelected(btnMenuCatalog, "products", active == btnMenuCatalog);
         UiHelper.setTopNavSelected(btnMenuReports, "reports", active == btnMenuReports);
