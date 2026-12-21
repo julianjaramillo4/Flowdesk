@@ -180,7 +180,7 @@ public class OrderDAO implements IGenericDAO<WorkOrder> {
                 if (obj instanceof Document dDoc) {
                     String dName = safe(dDoc.getString("itemName"));
                     String dDesc = safe(dDoc.getString("description"));
-                    int dQty = dDoc.getInteger("quantity", 1);
+                    int dQty = MongoConnection.extractInt(dDoc, "quantity", 1);
                     double dPrice = MongoConnection.extractDouble(dDoc, "unitPrice");
                     if (!dName.isEmpty()) {
                         details.add(new OrderDetail(dName, dDesc, dQty, dPrice));
@@ -202,7 +202,7 @@ public class OrderDAO implements IGenericDAO<WorkOrder> {
             }
         }
         String itemName = safe(doc.getString("itemName"));
-        int quantity = doc.getInteger("quantity", 1);
+        int quantity = MongoConnection.extractInt(doc, "quantity", 1);
         double unitPrice = MongoConnection.extractDouble(doc, "unitPrice");
         if (itemName.isEmpty() && !details.isEmpty()) {
             OrderDetail first = details.get(0);

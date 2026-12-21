@@ -46,12 +46,26 @@ public class CashRegisterDAO extends AbstractMongoDAO<CashRegister> {
 
     @Override
     protected CashRegister fromDocument(Document doc) {
+        String registerId = MongoConnection.extractString(doc, "registerId");
+        if (registerId.isBlank()) {
+            registerId = MongoConnection.extractString(doc, "id");
+        }
+        double income = doc.containsKey("income")
+                ? MongoConnection.extractDouble(doc, "income")
+                : MongoConnection.extractDouble(doc, "totalIncome");
+        double expenses = doc.containsKey("expenses")
+                ? MongoConnection.extractDouble(doc, "expenses")
+                : MongoConnection.extractDouble(doc, "totalExpenses");
+        String closedBy = MongoConnection.extractString(doc, "closedBy");
+        if (closedBy.isBlank()) {
+            closedBy = MongoConnection.extractString(doc, "user");
+        }
         return new CashRegister(
-                MongoConnection.extractString(doc, "registerId"),
+                registerId,
                 MongoConnection.extractDate(doc),
-                MongoConnection.extractDouble(doc, "income"),
-                MongoConnection.extractDouble(doc, "expenses"),
-                MongoConnection.extractString(doc, "closedBy"),
+                income,
+                expenses,
+                closedBy,
                 MongoConnection.extractString(doc, "notes"));
     }
 

@@ -392,9 +392,9 @@ public final class MongoConnection {
             return text;
         }
         if (value instanceof Document d) {
-            int y = d.getInteger("year", 2026);
-            int m = d.getInteger("month", 1);
-            int day = d.getInteger("day", 1);
+            int y = extractInt(d, "year", 2026);
+            int m = extractInt(d, "month", 1);
+            int day = extractInt(d, "day", 1);
             return String.format("%04d-%02d-%02d", y, m, day);
         }
         return "";

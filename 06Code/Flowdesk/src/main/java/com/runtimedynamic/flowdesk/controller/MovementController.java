@@ -109,6 +109,25 @@ public class MovementController {
         return deleted;
     }
 
+    public int deleteByOrderId(String orderId) {
+        if (orderId == null || orderId.isBlank()) {
+            return 0;
+        }
+        String target = orderId.trim();
+        int removed = 0;
+        for (CashMovement m : findAll()) {
+            if (target.equalsIgnoreCase(m.getReferenceOrderId())) {
+                if (dao.delete(m.getMovementId())) {
+                    removed++;
+                }
+            }
+        }
+        if (removed > 0) {
+            AuditLogDAO.recordSafe("DELETE", "CASH", "Se eliminaron " + removed + " movimiento(s) de caja asociados a la orden " + target);
+        }
+        return removed;
+    }
+
     public List<CashMovement> findAll() {
         return dao.findAll();
     }

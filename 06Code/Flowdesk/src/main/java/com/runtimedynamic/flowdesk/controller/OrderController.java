@@ -289,6 +289,7 @@ public class OrderController {
         }
         boolean deleted = dao.delete(id);
         if (deleted) {
+            movementController.deleteByOrderId(id);
             AuditLogDAO.recordSafe("DELETE", "ORDERS", "Orden " + id + " eliminada");
         }
         return deleted;

@@ -27,6 +27,9 @@ public class UserController {
             throw new IllegalArgumentException("La contraseña debe tener al menos 4 caracteres.");
         }
         String cleanRole = AuthController.toRoleCode(Validation.requireText(role, "Rol"));
+        if (dao.findById(id) != null) {
+            throw new IllegalArgumentException("Ya existe un usuario registrado con el ID " + id + ".");
+        }
         if (dao.findByUsername(name) != null) {
             throw new IllegalArgumentException("Ese nombre de usuario ya está registrado.");
         }

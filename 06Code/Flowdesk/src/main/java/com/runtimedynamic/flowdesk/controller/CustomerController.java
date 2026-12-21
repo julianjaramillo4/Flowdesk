@@ -26,14 +26,20 @@ public class CustomerController {
 
     public void create(String customerId, String name, String phone, String idNumber, String address, String birthDate) {
         String id = Validation.requireText(customerId, "ID");
-        Customer customer = buildValidCustomer(id, name, phone, idNumber, address, birthDate);
+        if (dao.findById(id) != null) {
+            throw new IllegalArgumentException("Ya existe un cliente registrado con el ID " + id + ".");
+        }
+        Customer customer = buildValidCustomer(id, name, phone, idNumber, address, birthDate, true);
         ensureUniqueIdNumber(customer.getIdNumber(), id);
         dao.create(customer);
     }
 
     public void update(String customerId, String name, String phone, String idNumber, String address, String birthDate) {
         String id = Validation.requireText(customerId, "ID");
-        Customer customer = buildValidCustomer(id, name, phone, idNumber, address, birthDate);
+        Customer existing = dao.findById(id);
+        String cleanIncomingId = idNumber == null ? "" : idNumber.trim();
+        boolean validateCheckDigit = existing == null || !cleanIncomingId.equals(existing.getIdNumber());
+        Customer customer = buildValidCustomer(id, name, phone, idNumber, address, birthDate, validateCheckDigit);
         ensureUniqueIdNumber(customer.getIdNumber(), id);
         dao.update(customer);
     }
@@ -144,7 +150,7 @@ public class CustomerController {
         }
     }
 
-    private Customer buildValidCustomer(String id, String name, String phone, String idNumber, String address, String birthDate) {
+    private Customer buildValidCustomer(String id, String name, String phone, String idNumber, String address, String birthDate, boolean validateCheckDigit) {
         String cleanName = Validation.requireText(name, "Nombre completo");
         String cleanPhone = Validation.requireText(phone, "Teléfono");
         String cleanIdNumber = Validation.requireText(idNumber, "Cédula / RUC");
@@ -156,7 +162,7 @@ public class CustomerController {
         if (!cleanIdNumber.matches("\\d{10}|\\d{13}")) {
             throw new IllegalArgumentException("La cédula debe tener 10 dígitos o el RUC 13 dígitos (Ej: 1712345678).");
         }
-        if (!"9999999999".equals(cleanIdNumber) && !isValidEcuadorianId(cleanIdNumber)) {
+        if (validateCheckDigit && !"9999999999".equals(cleanIdNumber) && !isValidEcuadorianId(cleanIdNumber)) {
             throw new IllegalArgumentException("La Cédula o RUC ingresado no cumple el dígito verificador ecuatoriano.");
         }
         if (!cleanBirth.isEmpty()) {
