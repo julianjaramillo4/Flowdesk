@@ -25,6 +25,9 @@ public class CategoryController {
 
     public void create(String categoryId, String name, String description) {
         String cleanId = Validation.requireText(categoryId, "ID");
+        if (dao.findById(cleanId) != null) {
+            throw new IllegalArgumentException("Ya existe una categoría registrada con el ID " + cleanId + ".");
+        }
         String cleanName = Validation.requireText(name, "Nombre");
         ensureUniqueCategoryName(cleanName, cleanId);
         dao.create(new Category(
@@ -37,10 +40,20 @@ public class CategoryController {
         String cleanId = Validation.requireText(categoryId, "ID");
         String cleanName = Validation.requireText(name, "Nombre");
         ensureUniqueCategoryName(cleanName, cleanId);
+        Category existing = dao.findById(cleanId);
+        String oldName = existing == null ? null : existing.getName();
         dao.update(new Category(
                 cleanId,
                 cleanName,
                 Validation.requireText(description, "Descripción")));
+        if (oldName != null && !oldName.equalsIgnoreCase(cleanName)) {
+            for (CatalogItem item : catalogDAO.findAll()) {
+                if (oldName.equalsIgnoreCase(item.getCategoryName())) {
+                    item.setCategoryName(cleanName);
+                    catalogDAO.update(item);
+                }
+            }
+        }
     }
 
     public boolean delete(String categoryId) {

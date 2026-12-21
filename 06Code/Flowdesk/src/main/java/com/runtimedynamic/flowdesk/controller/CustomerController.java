@@ -37,11 +37,21 @@ public class CustomerController {
     public void update(String customerId, String name, String phone, String idNumber, String address, String birthDate) {
         String id = Validation.requireText(customerId, "ID");
         Customer existing = dao.findById(id);
+        String oldName = existing == null ? null : existing.getName();
         String cleanIncomingId = idNumber == null ? "" : idNumber.trim();
         boolean validateCheckDigit = existing == null || !cleanIncomingId.equals(existing.getIdNumber());
         Customer customer = buildValidCustomer(id, name, phone, idNumber, address, birthDate, validateCheckDigit);
         ensureUniqueIdNumber(customer.getIdNumber(), id);
         dao.update(customer);
+        if (oldName != null && !oldName.equalsIgnoreCase(customer.getName())) {
+            for (WorkOrder order : orderDAO.findAll()) {
+                if (oldName.equalsIgnoreCase(order.getCustomerName())) {
+                    WorkOrder updatedOrder = order.copy();
+                    updatedOrder.setCustomerName(customer.getName());
+                    orderDAO.update(updatedOrder);
+                }
+            }
+        }
     }
 
     public Customer ensureFinalConsumer() {

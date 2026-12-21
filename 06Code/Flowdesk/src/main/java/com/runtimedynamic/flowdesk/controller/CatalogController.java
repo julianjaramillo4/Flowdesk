@@ -23,6 +23,9 @@ public class CatalogController {
 
     public void create(String id, String name, String description, String priceText, String itemTypeLabel, String categoryName) {
         String cleanId = Validation.requireText(id, "ID");
+        if (dao.findById(cleanId) != null) {
+            throw new IllegalArgumentException("Ya existe un producto o servicio registrado con el ID " + cleanId + ".");
+        }
         String cleanName = Validation.requireText(name, "Nombre");
         ensureUniqueItemName(cleanName, cleanId);
         dao.create(new CatalogItem(

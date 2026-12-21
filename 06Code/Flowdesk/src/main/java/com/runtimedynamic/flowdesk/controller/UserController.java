@@ -45,6 +45,11 @@ public class UserController {
         if (existing == null) {
             throw new IllegalArgumentException("No se encontró el usuario seleccionado.");
         }
+        if ("ADMIN".equalsIgnoreCase(existing.getRole())
+                && !"ADMIN".equalsIgnoreCase(cleanRole)
+                && dao.findAllByRole("ADMIN").size() <= 1) {
+            throw new IllegalArgumentException("No se puede cambiar el rol del único administrador.");
+        }
         User duplicate = dao.findByUsername(name);
         if (duplicate != null && !duplicate.getUserId().equalsIgnoreCase(id)) {
             throw new IllegalArgumentException("Ese nombre de usuario ya está registrado.");

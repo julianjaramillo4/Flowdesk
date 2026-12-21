@@ -15,6 +15,9 @@ public class Validation {
         }
         try {
             double number = Double.parseDouble(rawValue.trim().replace(",", "."));
+            if (!Double.isFinite(number)) {
+                throw new IllegalArgumentException(fieldName + " debe ser un número válido y finito (Ejemplo: 15.50).");
+            }
             if (number <= 0) {
                 throw new IllegalArgumentException(fieldName + " debe ser mayor a cero (Ejemplo: 10.00).");
             }
@@ -30,6 +33,9 @@ public class Validation {
         }
         try {
             double number = Double.parseDouble(rawValue.trim().replace(",", "."));
+            if (!Double.isFinite(number)) {
+                throw new IllegalArgumentException(fieldName + " debe ser un número válido y finito (Ejemplo: 0.00 o 12.50).");
+            }
             if (number < 0) {
                 throw new IllegalArgumentException(fieldName + " no puede ser negativo (ingrese 0 o un monto mayor).");
             }

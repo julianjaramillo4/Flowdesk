@@ -13,12 +13,13 @@ public class DisplayLabels {
     }
 
     public static String movementTypeToCode(String label) {
-        if (label == null) {
-            return "INCOME";
+        if (label == null || label.isBlank()) {
+            throw new IllegalArgumentException("Seleccione un tipo de movimiento válido (Ingreso o Egreso).");
         }
         return switch (label.trim().toUpperCase()) {
+            case "INGRESO", "INCOME" -> "INCOME";
             case "EGRESO", "EXPENSE" -> "EXPENSE";
-            default -> "INCOME";
+            default -> throw new IllegalArgumentException("Tipo de movimiento no válido: " + label.trim() + ". Use Ingreso o Egreso.");
         };
     }
 
