@@ -1,16 +1,35 @@
-﻿$ErrorActionPreference = "Stop"
+﻿param(
+    [switch]$SkipBuild
+)
+
+$ErrorActionPreference = "Stop"
 
 $MacInstallerDir = $PSScriptRoot
 $ProjectDir = Split-Path -Parent (Split-Path -Parent $MacInstallerDir)
-$MvnCmd = "C:\Program Files\Apache NetBeans\java\maven\bin\mvn.cmd"
+
+function Resolve-Maven {
+    $cmd = Get-Command mvn.cmd -ErrorAction SilentlyContinue
+    if (-not $cmd) { $cmd = Get-Command mvn -ErrorAction SilentlyContinue }
+    if ($cmd) { return $cmd.Source }
+    $known = @(
+        "C:\Program Files\Apache NetBeans\java\maven\bin\mvn.cmd",
+        "C:\Program Files\Apache Maven\bin\mvn.cmd",
+        "C:\apache-maven\bin\mvn.cmd"
+    )
+    foreach ($path in $known) {
+        if (Test-Path $path) { return $path }
+    }
+    throw "No se encontró Maven (mvn.cmd). Instala Maven o Apache NetBeans."
+}
 
 $CleanJar = Join-Path $ProjectDir "target\Flowdesk-1.0.0.jar"
 $StandaloneJar = Join-Path $ProjectDir "target\Flowdesk-1.0.0-standalone.jar"
 $LibDir = Join-Path $ProjectDir "target\lib"
 
-if (-not (Test-Path $CleanJar) -or -not (Test-Path $StandaloneJar) -or -not (Test-Path $LibDir)) {
-    Write-Host "==> Generando JARs de FlowDesk con Maven de NetBeans..."
-    & $MvnCmd -f (Join-Path $ProjectDir "pom.xml") package
+if (-not $SkipBuild -or -not (Test-Path $CleanJar) -or -not (Test-Path $StandaloneJar) -or -not (Test-Path $LibDir)) {
+    $MvnCmd = Resolve-Maven
+    Write-Host "==> Generando JARs de FlowDesk con Maven: $MvnCmd"
+    & $MvnCmd -f (Join-Path $ProjectDir "pom.xml") package -DskipTests
     if ($LASTEXITCODE -ne 0) {
         throw "Falló mvn package con código $LASTEXITCODE"
     }

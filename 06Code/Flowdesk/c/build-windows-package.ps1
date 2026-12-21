@@ -5,6 +5,7 @@
 $ErrorActionPreference = "Stop"
 
 $AppName = "FlowDesk"
+$ArtifactId = "Flowdesk"
 $AppPublisher = "Imprenta Tumbaco - RuntimeDynamic"
 $AppDescription = "Sistema de Gestion FlowDesk"
 $MainClass = "com.runtimedynamic.flowdesk.view.FrmSplash"
@@ -15,7 +16,7 @@ $TargetDir = Join-Path $ProjectDir "target"
 $InputDir = Join-Path $TargetDir "jpackage-input"
 $OutDir = Join-Path $TargetDir "installer"
 $IconFile = Join-Path $PSScriptRoot "flowdesk.ico"
-$JarFile = Join-Path $TargetDir "$AppName-$Version.jar"
+$JarFile = Join-Path $TargetDir "$ArtifactId-$Version.jar"
 
 function Resolve-JdkBin {
     $candidates = @()
@@ -207,7 +208,7 @@ if (Test-Path $configFile) {
 }
 
 Write-Host "==> 2. Resolviendo modulos JDK con jdeps..."
-$jdepsOut = & $Jdeps --multi-release 21 --ignore-missing-deps --print-module-deps --class-path (Join-Path $InputDir "lib\*") (Join-Path $InputDir "$AppName-$Version.jar") 2>$null
+$jdepsOut = & $Jdeps --multi-release 21 --ignore-missing-deps --print-module-deps --class-path (Join-Path $InputDir "lib\*") (Join-Path $InputDir "$ArtifactId-$Version.jar") 2>$null
 $modules = (@($jdepsOut -split ',') + @(
     "java.base", "java.desktop", "java.logging", "java.management", "java.naming",
     "java.prefs", "java.security.jgss", "java.security.sasl", "java.sql",
@@ -222,7 +223,7 @@ Write-Host "==> 3. Generando aplicacion nativa con jpackage..."
     --vendor $AppPublisher `
     --description $AppDescription `
     --input $InputDir `
-    --main-jar "$AppName-$Version.jar" `
+    --main-jar "$ArtifactId-$Version.jar" `
     --main-class $MainClass `
     --icon $IconFile `
     --dest $OutDir `
