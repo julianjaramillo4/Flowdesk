@@ -4,6 +4,8 @@ import com.runtimedynamic.flowdesk.controller.AuthController;
 import com.runtimedynamic.flowdesk.controller.CatalogController;
 import com.runtimedynamic.flowdesk.controller.CustomerController;
 import com.runtimedynamic.flowdesk.controller.OrderController;
+import com.runtimedynamic.flowdesk.dao.AuditLogDAO;
+import com.runtimedynamic.flowdesk.dao.MongoConnection;
 import com.runtimedynamic.flowdesk.dao.QuoteDAO;
 import com.runtimedynamic.flowdesk.model.CatalogItem;
 import com.runtimedynamic.flowdesk.model.Customer;
@@ -53,6 +55,7 @@ public class FrmQuoter extends javax.swing.JFrame {
     private final CustomerController customerController = new CustomerController();
     private final CatalogController catalogController = new CatalogController();
     private final OrderController orderController = new OrderController();
+    private final QuoteDAO quoteDAO = new QuoteDAO();
     private final List<CatalogItem> catalogItems = new ArrayList<>();
     private final List<Customer> customers = new ArrayList<>();
     private final List<OrderDetail> quoteDetails = new ArrayList<>();
@@ -1308,7 +1311,7 @@ public class FrmQuoter extends javax.swing.JFrame {
                                         calc.subtotal(), calc.discountPercent(), calc.discountAmount(),
                                         calc.includeIva(), calc.ivaAmount(), calc.grandTotal(),
                                         validity, notes, userDisplay, path);
-                                persistQuoteRecord(quoteCode, customerName, validity, calc, notes);
+                                persistQuote(quoteCode, customerName, calc, validity, notes, path.getFileName().toString());
                             });
                     UiHelper.showSuccess(lblStatus, previewStatus.getText());
                 });
@@ -1339,33 +1342,8 @@ public class FrmQuoter extends javax.swing.JFrame {
                             calc.subtotal(), calc.discountPercent(), calc.discountAmount(),
                             calc.includeIva(), calc.ivaAmount(), calc.grandTotal(),
                             validity, notes, userDisplay, path);
-                    persistQuoteRecord(quoteCode, customerName, validity, calc, notes);
+                    persistQuote(quoteCode, customerName, calc, validity, notes, path.getFileName().toString());
                 });
-    }
-
-    private void persistQuoteRecord(String quoteCode, String customerName, int validity, QuoteCalculation calc, String notes) {
-        try {
-            QuoteDAO quoteDAO = new QuoteDAO();
-            Quote quote = new Quote(
-                    quoteCode,
-                    customerName,
-                    validity,
-                    calc.discountPercent(),
-                    calc.includeIva(),
-                    calc.subtotal(),
-                    calc.discountAmount(),
-                    calc.ivaAmount(),
-                    calc.grandTotal(),
-                    notes,
-                    LocalDate.now().toString(),
-                    new ArrayList<>(quoteDetails));
-            if (quoteDAO.findById(quoteCode) == null) {
-                quoteDAO.create(quote);
-            } else {
-                quoteDAO.update(quote);
-            }
-        } catch (Exception ignored) {
-        }
     }
 
     private void convertQuoteToWorkOrder() {
@@ -1404,6 +1382,8 @@ public class FrmQuoter extends javax.swing.JFrame {
                     "Pendiente",
                     LocalDate.now().toString(),
                     "Efectivo");
+            persistQuote(txtQuoteCode.getText().trim(), customerName, calc, parseValidityDays(), UiHelper.getFieldValue(txtNotes), null);
+            AuditLogDAO.recordSafe("CONVERT", "QUOTES", "Proforma " + txtQuoteCode.getText().trim() + " convertida en orden " + newOrderId);
             UiHelper.showSuccess(lblStatus, "Proforma convertida en Orden de Trabajo " + newOrderId + " exitosamente.");
             UiHelper.showInfoDialog(
                     this,
@@ -1412,6 +1392,41 @@ public class FrmQuoter extends javax.swing.JFrame {
                             + newOrderId + " para " + customerName + " y guardada en MongoDB.");
         } catch (Exception ex) {
             UiHelper.showError(this, lblStatus, "No se pudo convertir en orden: " + ex.getMessage());
+        }
+    }
+
+    private void persistQuote(
+            String quoteCode,
+            String customerName,
+            QuoteCalculation calc,
+            int validityDays,
+            String notes,
+            String exportedFileName) {
+        if (!MongoConnection.isCurrentlyConnected()) {
+            return;
+        }
+        try {
+            Quote quote = new Quote(
+                    quoteCode,
+                    customerName,
+                    validityDays,
+                    calc.discountPercent(),
+                    calc.includeIva(),
+                    calc.subtotal(),
+                    calc.discountAmount(),
+                    calc.ivaAmount(),
+                    calc.grandTotal(),
+                    notes,
+                    LocalDate.now().toString(),
+                    new ArrayList<>(quoteDetails));
+            quoteDAO.create(quote);
+            String action = exportedFileName != null ? "EXPORT" : "CREATE";
+            String detail = exportedFileName != null
+                    ? "Proforma " + quoteCode + " para " + customerName + " exportada a " + exportedFileName
+                    : "Proforma " + quoteCode + " guardada para " + customerName;
+            AuditLogDAO.recordSafe(action, "QUOTES", detail);
+        } catch (RuntimeException ex) {
+            System.err.println("[FrmQuoter] No se pudo guardar la proforma en MongoDB: " + ex.getMessage());
         }
     }
 

@@ -7,6 +7,7 @@ import com.runtimedynamic.flowdesk.controller.MovementController;
 import com.runtimedynamic.flowdesk.controller.OrderController;
 import com.runtimedynamic.flowdesk.controller.ReportController;
 import com.runtimedynamic.flowdesk.controller.ReportController.PeriodFinancialSummary;
+import com.runtimedynamic.flowdesk.dao.AuditLogDAO;
 import com.runtimedynamic.flowdesk.dao.MongoConnection;
 import com.runtimedynamic.flowdesk.dao.ReportHistoryDAO;
 import com.runtimedynamic.flowdesk.model.CashMovement;
@@ -801,11 +802,17 @@ public class FrmReports extends javax.swing.JFrame {
                 html,
                 previewStatus -> {
                     if (NAME_ORDERS.equals(title)) {
-                        PdfReportGenerator.promptAndSavePdf(this, previewStatus, "reporte_ordenes_flowdesk.pdf", path ->
-                                PdfReportGenerator.exportWorkOrdersReportPdf(orders, period, finalStart, finalEnd, userDisplay, path));
+                        PdfReportGenerator.promptAndSavePdf(this, previewStatus, "reporte_ordenes_flowdesk.pdf", path -> {
+                            PdfReportGenerator.exportWorkOrdersReportPdf(orders, period, finalStart, finalEnd, userDisplay, path);
+                            ReportHistoryDAO.recordSafe(title, period, finalStart, finalEnd, userDisplay, path.getFileName().toString(), orders.size());
+                            AuditLogDAO.recordSafe("EXPORT", "REPORTS", "Reporte PDF de " + title + " exportado (" + orders.size() + " registros)");
+                        });
                     } else if (NAME_CASH.equals(title)) {
-                        PdfReportGenerator.promptAndSavePdf(this, previewStatus, "reporte_caja_flowdesk.pdf", path ->
-                                PdfReportGenerator.exportCashMovementsReportPdf(movements, period, finalStart, finalEnd, userDisplay, path));
+                        PdfReportGenerator.promptAndSavePdf(this, previewStatus, "reporte_caja_flowdesk.pdf", path -> {
+                            PdfReportGenerator.exportCashMovementsReportPdf(movements, period, finalStart, finalEnd, userDisplay, path);
+                            ReportHistoryDAO.recordSafe(title, period, finalStart, finalEnd, userDisplay, path.getFileName().toString(), movements.size());
+                            AuditLogDAO.recordSafe("EXPORT", "REPORTS", "Reporte PDF de " + title + " exportado (" + movements.size() + " registros)");
+                        });
                     } else {
                         List<String[]> summaryRows = new ArrayList<>();
                         if (NAME_RECEIVABLES.equals(title)) {
@@ -814,6 +821,8 @@ public class FrmReports extends javax.swing.JFrame {
                         } else {
                             summaryRows.add(new String[]{"TOTAL REGISTROS", String.valueOf(tblData.getRowCount())});
                         }
+                        int rowCount = tblData.getRowCount();
+                        String suggested = "reporte_" + sanitizeFilePart(title) + ".pdf";
                         PdfReportGenerator.exportJTablePdf(
                                 this,
                                 previewStatus,
@@ -823,7 +832,9 @@ public class FrmReports extends javax.swing.JFrame {
                                 finalStart,
                                 finalEnd,
                                 summaryRows,
-                                "reporte_" + sanitizeFilePart(title) + ".pdf");
+                                suggested);
+                        ReportHistoryDAO.recordSafe(title, period, finalStart, finalEnd, userDisplay, suggested, rowCount);
+                        AuditLogDAO.recordSafe("EXPORT", "REPORTS", "Reporte PDF de " + title + " exportado (" + rowCount + " registros)");
                     }
                     recordReportHistory(title, period, finalStart, finalEnd, userDisplay, "reporte_" + sanitizeFilePart(title) + ".pdf", tblData.getRowCount());
                     UiHelper.showSuccess(lblStatus, previewStatus.getText());
@@ -856,6 +867,13 @@ public class FrmReports extends javax.swing.JFrame {
         }
         try {
             PdfReportGenerator.exportJTableCsv(tblData, file);
+            String period = String.valueOf(cmbPeriod.getSelectedItem());
+            PeriodFinancialSummary summary = reportController.calculateForPeriod(period);
+            String finalStart = summary.startDate() == null ? null : summary.startDate().toString();
+            String finalEnd = summary.endDate() == null ? null : summary.endDate().toString();
+            String reportLabel = String.valueOf(cmbReportType.getSelectedItem());
+            ReportHistoryDAO.recordSafe(reportLabel, period, finalStart, finalEnd, PdfReportGenerator.currentUserDisplay(), file.getFileName().toString(), tblData.getRowCount());
+            AuditLogDAO.recordSafe("EXPORT", "REPORTS", "Reporte CSV de " + reportLabel + " exportado (" + tblData.getRowCount() + " registros)");
             UiHelper.showSuccess(lblStatus, "CSV guardado: " + file.getFileName());
             UiHelper.showInfoDialog(
                     this,

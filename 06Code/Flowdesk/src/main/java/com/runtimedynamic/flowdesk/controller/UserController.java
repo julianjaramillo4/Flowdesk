@@ -1,5 +1,6 @@
 package com.runtimedynamic.flowdesk.controller;
 
+import com.runtimedynamic.flowdesk.dao.AuditLogDAO;
 import com.runtimedynamic.flowdesk.dao.UserDAO;
 import com.runtimedynamic.flowdesk.model.User;
 import com.runtimedynamic.flowdesk.utils.Validation;
@@ -30,6 +31,7 @@ public class UserController {
             throw new IllegalArgumentException("Ese nombre de usuario ya está registrado.");
         }
         dao.create(new User(id, name, pass, cleanRole));
+        AuditLogDAO.recordSafe("CREATE", "USERS", "Usuario " + name + " (" + id + ", " + cleanRole + ") creado");
     }
 
     public void update(String userId, String username, String password, String role) {
@@ -49,6 +51,7 @@ public class UserController {
             throw new IllegalArgumentException("La contraseña debe tener al menos 4 caracteres.");
         }
         dao.update(new User(id, name, finalPassword, cleanRole));
+        AuditLogDAO.recordSafe("UPDATE", "USERS", "Usuario " + name + " (" + id + ", " + cleanRole + ") actualizado");
     }
 
     public boolean delete(String userId) {
@@ -61,7 +64,11 @@ public class UserController {
         if (current != null && current.getUserId().equalsIgnoreCase(id)) {
             throw new IllegalArgumentException("No puede eliminar su propio usuario con sesión activa.");
         }
-        return dao.delete(id);
+        boolean deleted = dao.delete(id);
+        if (deleted) {
+            AuditLogDAO.recordSafe("DELETE", "USERS", "Usuario " + id + " eliminado");
+        }
+        return deleted;
     }
 
     public List<User> findAll() {

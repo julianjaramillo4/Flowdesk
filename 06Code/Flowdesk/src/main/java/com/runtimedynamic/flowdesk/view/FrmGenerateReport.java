@@ -5,9 +5,9 @@ import com.runtimedynamic.flowdesk.controller.MovementController;
 import com.runtimedynamic.flowdesk.controller.OrderController;
 import com.runtimedynamic.flowdesk.controller.ReportController;
 import com.runtimedynamic.flowdesk.controller.ReportController.PeriodFinancialSummary;
+import com.runtimedynamic.flowdesk.dao.AuditLogDAO;
 import com.runtimedynamic.flowdesk.dao.ReportHistoryDAO;
 import com.runtimedynamic.flowdesk.model.CashMovement;
-import com.runtimedynamic.flowdesk.model.ReportRecord;
 import com.runtimedynamic.flowdesk.model.User;
 import com.runtimedynamic.flowdesk.model.WorkOrder;
 import com.runtimedynamic.flowdesk.utils.DisplayLabels;
@@ -643,37 +643,32 @@ public class FrmGenerateReport extends javax.swing.JFrame {
     private void exportPdfToFile(LocalDate[] range, String reportType, String frequency, String userDisplay, javax.swing.JLabel statusTarget) {
         String startStr = range[0].toString();
         String endStr = range[1].toString();
-        String fileName;
         if (TYPE_ORDERS.equals(reportType)) {
             List<WorkOrder> orders = orderController.findByDateRange(range[0], range[1]);
-            fileName = "reporte_ordenes_" + startStr + "_a_" + endStr + ".pdf";
-            PdfReportGenerator.promptAndSavePdf(this, statusTarget, fileName, path ->
-                    PdfReportGenerator.exportWorkOrdersReportPdf(orders, frequency, startStr, endStr, userDisplay, path));
+            String fileName = "reporte_ordenes_" + startStr + "_a_" + endStr + ".pdf";
+            PdfReportGenerator.promptAndSavePdf(this, statusTarget, fileName, path -> {
+                PdfReportGenerator.exportWorkOrdersReportPdf(orders, frequency, startStr, endStr, userDisplay, path);
+                ReportHistoryDAO.recordSafe(reportType, frequency, startStr, endStr, userDisplay, path.getFileName().toString(), orders.size());
+                AuditLogDAO.recordSafe("EXPORT", "REPORTS", "Reporte PDF de " + reportType + " exportado (" + orders.size() + " registros)");
+            });
         } else if (TYPE_CASH.equals(reportType)) {
             List<CashMovement> movements = movementController.findByDateRange(range[0], range[1]);
-            fileName = "reporte_caja_" + startStr + "_a_" + endStr + ".pdf";
-            PdfReportGenerator.promptAndSavePdf(this, statusTarget, fileName, path ->
-                    PdfReportGenerator.exportCashMovementsReportPdf(movements, frequency, startStr, endStr, userDisplay, path));
+            String fileName = "reporte_caja_" + startStr + "_a_" + endStr + ".pdf";
+            PdfReportGenerator.promptAndSavePdf(this, statusTarget, fileName, path -> {
+                PdfReportGenerator.exportCashMovementsReportPdf(movements, frequency, startStr, endStr, userDisplay, path);
+                ReportHistoryDAO.recordSafe(reportType, frequency, startStr, endStr, userDisplay, path.getFileName().toString(), movements.size());
+                AuditLogDAO.recordSafe("EXPORT", "REPORTS", "Reporte PDF de " + reportType + " exportado (" + movements.size() + " registros)");
+            });
         } else {
             List<WorkOrder> orders = orderController.findByDateRange(range[0], range[1]);
             List<CashMovement> movements = movementController.findByDateRange(range[0], range[1]);
-            fileName = "reporte_general_" + startStr + "_a_" + endStr + ".pdf";
-            PdfReportGenerator.promptAndSavePdf(this, statusTarget, fileName, path ->
-                    PdfReportGenerator.exportCombinedReportPdf(orders, movements, frequency, startStr, endStr, userDisplay, path));
-        }
-        try {
-            ReportHistoryDAO dao = new ReportHistoryDAO();
-            dao.create(new ReportRecord(
-                    dao.nextId(),
-                    reportType,
-                    frequency,
-                    startStr,
-                    endStr,
-                    userDisplay,
-                    java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")),
-                    fileName,
-                    tblData.getRowCount()));
-        } catch (Exception ignored) {
+            String fileName = "reporte_general_" + startStr + "_a_" + endStr + ".pdf";
+            int totalCount = orders.size() + movements.size();
+            PdfReportGenerator.promptAndSavePdf(this, statusTarget, fileName, path -> {
+                PdfReportGenerator.exportCombinedReportPdf(orders, movements, frequency, startStr, endStr, userDisplay, path);
+                ReportHistoryDAO.recordSafe(reportType, frequency, startStr, endStr, userDisplay, path.getFileName().toString(), totalCount);
+                AuditLogDAO.recordSafe("EXPORT", "REPORTS", "Reporte PDF de " + reportType + " exportado (" + totalCount + " registros)");
+            });
         }
         UiHelper.showSuccess(lblStatus, statusTarget.getText());
     }

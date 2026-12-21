@@ -1,5 +1,6 @@
 package com.runtimedynamic.flowdesk.controller;
 
+import com.runtimedynamic.flowdesk.dao.AuditLogDAO;
 import com.runtimedynamic.flowdesk.dao.IGenericDAO;
 import com.runtimedynamic.flowdesk.dao.MovementDAO;
 import com.runtimedynamic.flowdesk.model.CashMovement;
@@ -28,6 +29,7 @@ public class MovementController {
             throw new IllegalArgumentException("Saldo insuficiente en caja para registrar este egreso (Disponible: $" + String.format("%.2f", getCashBalance()) + ").");
         }
         dao.create(movement);
+        AuditLogDAO.recordSafe("CREATE", "CASH", "Movimiento " + movement.getMovementId() + " (" + movement.getType() + ") por $" + String.format("%.2f", movement.getAmount()));
     }
 
     public void update(String movementId, String typeLabel, String amountText, String methodLabel, String reason, String dateText) {
@@ -49,6 +51,7 @@ public class MovementController {
             }
         }
         dao.update(updated);
+        AuditLogDAO.recordSafe("UPDATE", "CASH", "Movimiento " + updated.getMovementId() + " actualizado (" + updated.getType() + ", $" + String.format("%.2f", updated.getAmount()) + ")");
     }
 
     public void registerAutomaticIncome(double amount, String methodCode, String reason, String date) {
@@ -81,6 +84,7 @@ public class MovementController {
                 orderId,
                 paymentId);
         dao.create(movement);
+        AuditLogDAO.recordSafe("CREATE", "CASH", "Movimiento " + movement.getMovementId() + " (" + movement.getType() + ") por $" + String.format("%.2f", movement.getAmount()));
         return movement;
     }
 
@@ -97,7 +101,12 @@ public class MovementController {
     }
 
     public boolean delete(String movementId) {
-        return dao.delete(Validation.requireText(movementId, "ID"));
+        String id = Validation.requireText(movementId, "ID");
+        boolean deleted = dao.delete(id);
+        if (deleted) {
+            AuditLogDAO.recordSafe("DELETE", "CASH", "Movimiento " + id + " eliminado");
+        }
+        return deleted;
     }
 
     public List<CashMovement> findAll() {

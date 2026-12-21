@@ -7,7 +7,9 @@ import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
+import com.mongodb.client.model.Filters;
 import com.mongodb.client.model.Indexes;
+import com.mongodb.client.model.ReplaceOptions;
 import com.runtimedynamic.flowdesk.utils.PasswordEncryptor;
 import java.io.IOException;
 import java.io.InputStream;
@@ -38,6 +40,7 @@ public final class MongoConnection {
     public static final String COLLECTION_ORDER_PAYMENTS = "order_payments";
     public static final String COLLECTION_MOVEMENTS = "movements";
     public static final String COLLECTION_CASH_REGISTERS = "cash_registers";
+    private static final String LEGACY_COLLECTION_CASH_REGISTER = "cash_register";
     public static final String COLLECTION_QUOTES = "quotes";
     public static final String COLLECTION_REPORTS_HISTORY = "reports_history";
     public static final String COLLECTION_AUDIT_LOGS = "audit_logs";
@@ -101,6 +104,11 @@ public final class MongoConnection {
         }, "flowdesk-mongo-warmup");
         worker.setDaemon(true);
         worker.start();
+    }
+
+    public static boolean isCurrentlyConnected() {
+        MongoConnection current = instance;
+        return current != null && current.isConnected();
     }
 
     public static long getCacheEpoch() {
@@ -299,6 +307,44 @@ public final class MongoConnection {
                 database.getCollection(collectionName).createIndex(Indexes.ascending(keyField));
             } catch (RuntimeException ignored) {
             }
+        }
+        migrateLegacyCashRegisterCollection(existing);
+    }
+
+    private void migrateLegacyCashRegisterCollection(Set<String> existing) {
+        if (!existing.contains(LEGACY_COLLECTION_CASH_REGISTER)) {
+            return;
+        }
+        try {
+            MongoCollection<Document> legacy = database.getCollection(LEGACY_COLLECTION_CASH_REGISTER);
+            MongoCollection<Document> target = database.getCollection(COLLECTION_CASH_REGISTERS);
+            int seq = 1;
+            for (Document doc : legacy.find()) {
+                Document copy = new Document(doc);
+                Object originalId = copy.remove("_id");
+                String registerId = extractString(copy, "registerId").trim();
+                if (registerId.isEmpty()) {
+                    String fallbackId = extractString(copy, "id").trim();
+                    if (!fallbackId.isEmpty()) {
+                        registerId = fallbackId;
+                    } else if (originalId != null && !originalId.toString().isBlank()) {
+                        registerId = originalId.toString().trim();
+                    } else {
+                        registerId = String.format("CR-LEGACY-%03d", seq);
+                    }
+                    copy.put("registerId", registerId);
+                }
+                target.replaceOne(
+                        Filters.eq("registerId", registerId),
+                        copy,
+                        new ReplaceOptions().upsert(true));
+                seq++;
+            }
+            legacy.drop();
+            existing.remove(LEGACY_COLLECTION_CASH_REGISTER);
+            invalidateAllCaches();
+        } catch (RuntimeException ex) {
+            System.err.println("[MongoConnection] No se pudo migrar colección legacy cash_register: " + ex.getMessage());
         }
     }
 

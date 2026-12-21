@@ -1,6 +1,8 @@
 package com.runtimedynamic.flowdesk.dao;
 
 import com.runtimedynamic.flowdesk.model.ReportRecord;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import org.bson.Document;
@@ -9,6 +11,8 @@ import org.bson.Document;
  * DAO para la colección {@code reports_history} en MongoDB.
  */
 public class ReportHistoryDAO extends AbstractMongoDAO<ReportRecord> {
+
+    private static final DateTimeFormatter TS_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     public ReportHistoryDAO() {
         super(false);
@@ -75,5 +79,33 @@ public class ReportHistoryDAO extends AbstractMongoDAO<ReportRecord> {
 
     public String nextId() {
         return nextFormattedId("REP-");
+    }
+
+    public static void recordSafe(
+            String reportType,
+            String period,
+            String startDate,
+            String endDate,
+            String generatedBy,
+            String outputFile,
+            int recordCount) {
+        if (!MongoConnection.isCurrentlyConnected()) {
+            return;
+        }
+        try {
+            ReportHistoryDAO dao = new ReportHistoryDAO();
+            dao.create(new ReportRecord(
+                    dao.nextId(),
+                    reportType,
+                    period,
+                    startDate == null ? "" : startDate,
+                    endDate == null ? "" : endDate,
+                    generatedBy,
+                    LocalDateTime.now().format(TS_FMT),
+                    outputFile,
+                    recordCount));
+        } catch (RuntimeException ex) {
+            System.err.println("[ReportHistoryDAO] No se pudo registrar historial de reporte: " + ex.getMessage());
+        }
     }
 }

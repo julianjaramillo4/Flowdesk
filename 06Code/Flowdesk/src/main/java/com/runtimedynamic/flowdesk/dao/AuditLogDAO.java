@@ -1,6 +1,8 @@
 package com.runtimedynamic.flowdesk.dao;
 
+import com.runtimedynamic.flowdesk.controller.AuthController;
 import com.runtimedynamic.flowdesk.model.AuditLog;
+import com.runtimedynamic.flowdesk.model.User;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -88,5 +90,19 @@ public class AuditLogDAO extends AbstractMongoDAO<AuditLog> {
 
     public String nextId() {
         return nextFormattedId("LOG-");
+    }
+
+    public static void recordSafe(String action, String module, String details) {
+        if (!MongoConnection.isCurrentlyConnected()) {
+            return;
+        }
+        try {
+            User current = AuthController.getCurrentUser();
+            String username = current != null ? current.getUsername() : "system";
+            String role = current != null ? current.getRole() : "SYSTEM";
+            new AuditLogDAO().record(username, role, action, module, details);
+        } catch (RuntimeException ex) {
+            System.err.println("[AuditLogDAO] No se pudo registrar auditoría: " + ex.getMessage());
+        }
     }
 }

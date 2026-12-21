@@ -1,5 +1,6 @@
 package com.runtimedynamic.flowdesk.controller;
 
+import com.runtimedynamic.flowdesk.dao.AuditLogDAO;
 import com.runtimedynamic.flowdesk.dao.IGenericDAO;
 import com.runtimedynamic.flowdesk.dao.OrderDAO;
 import com.runtimedynamic.flowdesk.model.OrderDetail;
@@ -192,6 +193,7 @@ public class OrderController {
         } else {
             dao.update(updated);
         }
+        AuditLogDAO.recordSafe("UPDATE", "ORDERS", "Orden " + updated.getOrderId() + " actualizada (Total: $" + String.format("%.2f", updated.getTotal()) + ", Saldo: $" + String.format("%.2f", updated.getBalance()) + ")");
     }
 
     public void update(String orderId, String customerName, String itemName, String qtyText, String unitPriceText, String balanceText, String statusLabel, String dateText) {
@@ -234,6 +236,7 @@ public class OrderController {
         WorkOrder updated = existing.copy();
         updated.setStatus(statusCode);
         dao.update(updated);
+        AuditLogDAO.recordSafe("UPDATE_STATUS", "ORDERS", "Orden " + id + " cambió a estado " + statusCode);
         return updated;
     }
 
@@ -274,6 +277,7 @@ public class OrderController {
             dao.update(snapshot);
             throw ex;
         }
+        AuditLogDAO.recordSafe("PAYMENT", "ORDERS", "Abono " + paymentId + " de $" + String.format("%.2f", amount) + " en orden " + id);
         return payment;
     }
 
@@ -283,7 +287,11 @@ public class OrderController {
         if (existing != null && "DELIVERED".equalsIgnoreCase(existing.getStatus())) {
             throw new IllegalArgumentException("No se puede eliminar una orden ya entregada.");
         }
-        return dao.delete(id);
+        boolean deleted = dao.delete(id);
+        if (deleted) {
+            AuditLogDAO.recordSafe("DELETE", "ORDERS", "Orden " + id + " eliminada");
+        }
+        return deleted;
     }
 
     public WorkOrder findById(String orderId) {
@@ -431,6 +439,7 @@ public class OrderController {
         } else {
             dao.create(order);
         }
+        AuditLogDAO.recordSafe("CREATE", "ORDERS", "Orden " + order.getOrderId() + " creada para " + order.getCustomerName());
     }
 
     private String nextPaymentId(WorkOrder order) {
