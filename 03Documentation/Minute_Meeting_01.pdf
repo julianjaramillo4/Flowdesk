@@ -1,0 +1,221 @@
+%PDF-1.4
+%âãÏÓ
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Length 9614 >>
+stream
+BT /F2 10.0 Tf 0.118 0.161 0.231 rg 1 0 0 1 170.66 796.00 Tm (UNIVERSIDAD DE LAS FUERZAS ARMADAS ESPE) Tj ET
+BT /F1 8.8 Tf 0.392 0.455 0.545 rg 1 0 0 1 106.01 783.00 Tm (Departamento de Ciencias de la Computación · Programación Orientada a Objetos · NRC 36862) Tj ET
+BT /F2 14.0 Tf 0.059 0.290 0.424 rg 1 0 0 1 59.65 759.00 Tm (MINUTE MEETING #01 — DISEÑO GENERAL DE INTERFAZ GRÁFICA) Tj ET
+BT /F1 10.0 Tf 0.392 0.455 0.545 rg 1 0 0 1 154.60 744.00 Tm (FlowDesk · Sistema de Gestión de Órdenes de Trabajo y Caja) Tj ET
+0.60 w
+0.945 0.961 0.976 rg
+0.796 0.835 0.882 RG
+50.00 710.00 128.00 18.00 re B
+0.60 w
+1.000 1.000 1.000 rg
+0.796 0.835 0.882 RG
+178.00 710.00 367.00 18.00 re B
+BT /F2 9.0 Tf 0.118 0.161 0.231 rg 1 0 0 1 56.00 715.50 Tm (Fecha y lugar:) Tj ET
+BT /F1 9.0 Tf 0.118 0.161 0.231 rg 1 0 0 1 184.00 715.50 Tm (12 de noviembre de 2026 · Imprenta Tumbaco) Tj ET
+0.60 w
+0.945 0.961 0.976 rg
+0.796 0.835 0.882 RG
+50.00 692.00 128.00 18.00 re B
+0.60 w
+1.000 1.000 1.000 rg
+0.796 0.835 0.882 RG
+178.00 692.00 367.00 18.00 re B
+BT /F2 9.0 Tf 0.118 0.161 0.231 rg 1 0 0 1 56.00 697.50 Tm (Cliente:) Tj ET
+BT /F1 9.0 Tf 0.118 0.161 0.231 rg 1 0 0 1 184.00 697.50 Tm (Imprenta Tumbaco — Daniel Lanchimba \(Gerente\) y personal operativo) Tj ET
+0.60 w
+0.945 0.961 0.976 rg
+0.796 0.835 0.882 RG
+50.00 674.00 128.00 18.00 re B
+0.60 w
+1.000 1.000 1.000 rg
+0.796 0.835 0.882 RG
+178.00 674.00 367.00 18.00 re B
+BT /F2 9.0 Tf 0.118 0.161 0.231 rg 1 0 0 1 56.00 679.50 Tm (Equipo desarrollador:) Tj ET
+BT /F1 9.0 Tf 0.118 0.161 0.231 rg 1 0 0 1 184.00 679.50 Tm (Runtime Dynamics — Cristopher Lanchimba, Cristopher Guañuna, Julián Jaramillo) Tj ET
+0.60 w
+0.945 0.961 0.976 rg
+0.796 0.835 0.882 RG
+50.00 644.00 128.00 30.00 re B
+0.60 w
+1.000 1.000 1.000 rg
+0.796 0.835 0.882 RG
+178.00 644.00 367.00 30.00 re B
+BT /F2 9.0 Tf 0.118 0.161 0.231 rg 1 0 0 1 56.00 661.50 Tm (Asistentes:) Tj ET
+BT /F1 9.0 Tf 0.118 0.161 0.231 rg 1 0 0 1 184.00 661.50 Tm (Daniel Lanchimba \(Cliente\), Cristopher Lanchimba, Cristopher Guañuna, Julián) Tj ET
+BT /F1 9.0 Tf 0.118 0.161 0.231 rg 1 0 0 1 184.00 649.50 Tm (Jaramillo) Tj ET
+0.60 w
+0.945 0.961 0.976 rg
+0.796 0.835 0.882 RG
+50.00 614.00 128.00 30.00 re B
+0.60 w
+1.000 1.000 1.000 rg
+0.796 0.835 0.882 RG
+178.00 614.00 367.00 30.00 re B
+BT /F2 9.0 Tf 0.118 0.161 0.231 rg 1 0 0 1 56.00 631.50 Tm (Objetivo:) Tj ET
+BT /F1 9.0 Tf 0.118 0.161 0.231 rg 1 0 0 1 184.00 631.50 Tm (Definir las ideas generales de la interfaz gráfica \(GUI\) para migrar desde el prototipo) Tj ET
+BT /F1 9.0 Tf 0.118 0.161 0.231 rg 1 0 0 1 184.00 619.50 Tm (de consola.) Tj ET
+BT /F2 11.0 Tf 0.059 0.290 0.424 rg 1 0 0 1 50.00 600.00 Tm (1. Ideas generales y observaciones del cliente para la GUI) Tj ET
+BT /F1 9.3 Tf 0.118 0.161 0.231 rg 1 0 0 1 50.00 586.00 Tm (Tras revisar el prototipo de consola, el cliente solicitó una aplicación visual de escritorio en Java Swing que agilice) Tj ET
+BT /F1 9.3 Tf 0.118 0.161 0.231 rg 1 0 0 1 50.00 573.50 Tm (el trabajo diario en mostrador y reduzca errores:) Tj ET
+BT /F1 9.2 Tf 0.118 0.161 0.231 rg 1 0 0 1 56.00 559.00 Tm (•  Mantener toda la interfaz en español con términos propios de Imprenta Tumbaco \(órdenes de trabajo, proformas,) Tj ET
+BT /F1 9.2 Tf 0.118 0.161 0.231 rg 1 0 0 1 56.00 547.00 Tm (   abonos, saldo pendiente, ingresos y egresos\).) Tj ET
+BT /F1 9.2 Tf 0.118 0.161 0.231 rg 1 0 0 1 56.00 533.00 Tm (•  Aplicar identidad visual institucional: logotipo de Imprenta Tumbaco, tonos azul petróleo y detalles CMYK.) Tj ET
+BT /F1 9.2 Tf 0.118 0.161 0.231 rg 1 0 0 1 56.00 519.00 Tm (•  Establecer un flujo de arranque claro: Splash de carga -> Inicio de sesión \(con detección automática de rol\) ->) Tj ET
+BT /F1 9.2 Tf 0.118 0.161 0.231 rg 1 0 0 1 56.00 507.00 Tm (   Bienvenida -> Panel Principal \(Dashboard\).) Tj ET
+BT /F1 9.2 Tf 0.118 0.161 0.231 rg 1 0 0 1 56.00 493.00 Tm (•  Mostrar en el Panel Principal indicadores clave \(clientes, órdenes, total facturado, saldo en caja\), tabla de) Tj ET
+BT /F1 9.2 Tf 0.118 0.161 0.231 rg 1 0 0 1 56.00 481.00 Tm (   órdenes recientes y botones de acceso rápido.) Tj ET
+BT /F2 11.0 Tf 0.059 0.290 0.424 rg 1 0 0 1 50.00 461.00 Tm (2. Estructura de menús, formularios y control de acceso) Tj ET
+BT /F1 9.3 Tf 0.118 0.161 0.231 rg 1 0 0 1 50.00 447.00 Tm (Se acordó organizar los módulos de forma uniforme para facilitar el aprendizaje del personal:) Tj ET
+BT /F1 9.2 Tf 0.118 0.161 0.231 rg 1 0 0 1 56.00 432.50 Tm (•  Menús desplegables superiores: Operaciones \(Clientes, Órdenes, Cotizador, Caja\), Catálogo \(Productos/Servicios,) Tj ET
+BT /F1 9.2 Tf 0.118 0.161 0.231 rg 1 0 0 1 56.00 420.50 Tm (   Categorías\), Reportes y Configuración.) Tj ET
+BT /F1 9.2 Tf 0.118 0.161 0.231 rg 1 0 0 1 56.00 406.50 Tm (•  Vistas CRUD divididas en tabla de búsqueda/listado y panel de formulario con botones estándar: Guardar,) Tj ET
+BT /F1 9.2 Tf 0.118 0.161 0.231 rg 1 0 0 1 56.00 394.50 Tm (   Actualizar, Eliminar, Limpiar, Buscar, Ver todos y Cerrar.) Tj ET
+BT /F1 9.2 Tf 0.118 0.161 0.231 rg 1 0 0 1 56.00 380.50 Tm (•  Incluir selector gráfico de fecha \(calendario\) y diálogos de confirmación antes de eliminar registros o salir.) Tj ET
+BT /F1 9.2 Tf 0.118 0.161 0.231 rg 1 0 0 1 56.00 366.50 Tm (•  Mostrar u ocultar opciones según el rol activo \(Administrador, Gerente, Cajero, Empleado\).) Tj ET
+BT /F2 11.0 Tf 0.059 0.290 0.424 rg 1 0 0 1 50.00 346.50 Tm (3. Acuerdos de la reunión) Tj ET
+0.60 w
+0.059 0.290 0.424 rg
+0.059 0.290 0.424 RG
+50.00 312.50 54.00 20.00 re B
+BT /F2 8.8 Tf 1.000 1.000 1.000 rg 1 0 0 1 55.00 319.00 Tm (ID) Tj ET
+0.60 w
+0.059 0.290 0.424 rg
+0.059 0.290 0.424 RG
+104.00 312.50 255.00 20.00 re B
+BT /F2 8.8 Tf 1.000 1.000 1.000 rg 1 0 0 1 109.00 319.00 Tm (Requerimiento / Corrección) Tj ET
+0.60 w
+0.059 0.290 0.424 rg
+0.059 0.290 0.424 RG
+359.00 312.50 112.00 20.00 re B
+BT /F2 8.8 Tf 1.000 1.000 1.000 rg 1 0 0 1 364.00 319.00 Tm (Responsable) Tj ET
+0.60 w
+0.059 0.290 0.424 rg
+0.059 0.290 0.424 RG
+471.00 312.50 74.00 20.00 re B
+BT /F2 8.8 Tf 1.000 1.000 1.000 rg 1 0 0 1 476.00 319.00 Tm (Estado) Tj ET
+0.60 w
+1.000 1.000 1.000 rg
+0.796 0.835 0.882 RG
+50.00 284.50 54.00 28.00 re B
+BT /F1 8.6 Tf 0.118 0.161 0.231 rg 1 0 0 1 55.00 300.50 Tm (MM1-01) Tj ET
+0.60 w
+1.000 1.000 1.000 rg
+0.796 0.835 0.882 RG
+104.00 284.50 255.00 28.00 re B
+BT /F1 8.6 Tf 0.118 0.161 0.231 rg 1 0 0 1 109.00 300.50 Tm (Crear mockups de flujo completo \(Splash, Login, Bienvenida,) Tj ET
+BT /F1 8.6 Tf 0.118 0.161 0.231 rg 1 0 0 1 109.00 289.50 Tm (Dashboard y módulos\)) Tj ET
+0.60 w
+1.000 1.000 1.000 rg
+0.796 0.835 0.882 RG
+359.00 284.50 112.00 28.00 re B
+BT /F1 8.6 Tf 0.118 0.161 0.231 rg 1 0 0 1 364.00 300.50 Tm (Julián Jaramillo) Tj ET
+0.60 w
+1.000 1.000 1.000 rg
+0.796 0.835 0.882 RG
+471.00 284.50 74.00 28.00 re B
+BT /F1 8.6 Tf 0.118 0.161 0.231 rg 1 0 0 1 476.00 300.50 Tm (Aprobado) Tj ET
+0.60 w
+0.945 0.961 0.976 rg
+0.796 0.835 0.882 RG
+50.00 256.50 54.00 28.00 re B
+BT /F1 8.6 Tf 0.118 0.161 0.231 rg 1 0 0 1 55.00 272.50 Tm (MM1-02) Tj ET
+0.60 w
+0.945 0.961 0.976 rg
+0.796 0.835 0.882 RG
+104.00 256.50 255.00 28.00 re B
+BT /F1 8.6 Tf 0.118 0.161 0.231 rg 1 0 0 1 109.00 272.50 Tm (Implementar barra de menús desplegables y permisos) Tj ET
+BT /F1 8.6 Tf 0.118 0.161 0.231 rg 1 0 0 1 109.00 261.50 Tm (diferenciados por rol) Tj ET
+0.60 w
+0.945 0.961 0.976 rg
+0.796 0.835 0.882 RG
+359.00 256.50 112.00 28.00 re B
+BT /F1 8.6 Tf 0.118 0.161 0.231 rg 1 0 0 1 364.00 272.50 Tm (Cristopher Lanchimba) Tj ET
+0.60 w
+0.945 0.961 0.976 rg
+0.796 0.835 0.882 RG
+471.00 256.50 74.00 28.00 re B
+BT /F1 8.6 Tf 0.118 0.161 0.231 rg 1 0 0 1 476.00 272.50 Tm (Aprobado) Tj ET
+0.60 w
+1.000 1.000 1.000 rg
+0.796 0.835 0.882 RG
+50.00 228.50 54.00 28.00 re B
+BT /F1 8.6 Tf 0.118 0.161 0.231 rg 1 0 0 1 55.00 244.50 Tm (MM1-03) Tj ET
+0.60 w
+1.000 1.000 1.000 rg
+0.796 0.835 0.882 RG
+104.00 228.50 255.00 28.00 re B
+BT /F1 8.6 Tf 0.118 0.161 0.231 rg 1 0 0 1 109.00 244.50 Tm (Estandarizar formularios Swing, tablas y selector modal de) Tj ET
+BT /F1 8.6 Tf 0.118 0.161 0.231 rg 1 0 0 1 109.00 233.50 Tm (fechas) Tj ET
+0.60 w
+1.000 1.000 1.000 rg
+0.796 0.835 0.882 RG
+359.00 228.50 112.00 28.00 re B
+BT /F1 8.6 Tf 0.118 0.161 0.231 rg 1 0 0 1 364.00 244.50 Tm (Cristopher Guañuna) Tj ET
+0.60 w
+1.000 1.000 1.000 rg
+0.796 0.835 0.882 RG
+471.00 228.50 74.00 28.00 re B
+BT /F1 8.6 Tf 0.118 0.161 0.231 rg 1 0 0 1 476.00 244.50 Tm (Aprobado) Tj ET
+0.60 w
+0.945 0.961 0.976 rg
+0.796 0.835 0.882 RG
+50.00 200.50 54.00 28.00 re B
+BT /F1 8.6 Tf 0.118 0.161 0.231 rg 1 0 0 1 55.00 216.50 Tm (MM1-04) Tj ET
+0.60 w
+0.945 0.961 0.976 rg
+0.796 0.835 0.882 RG
+104.00 200.50 255.00 28.00 re B
+BT /F1 8.6 Tf 0.118 0.161 0.231 rg 1 0 0 1 109.00 216.50 Tm (Agregar diálogos de alerta y confirmación para acciones) Tj ET
+BT /F1 8.6 Tf 0.118 0.161 0.231 rg 1 0 0 1 109.00 205.50 Tm (destructivas) Tj ET
+0.60 w
+0.945 0.961 0.976 rg
+0.796 0.835 0.882 RG
+359.00 200.50 112.00 28.00 re B
+BT /F1 8.6 Tf 0.118 0.161 0.231 rg 1 0 0 1 364.00 216.50 Tm (Cristopher Guañuna) Tj ET
+0.60 w
+0.945 0.961 0.976 rg
+0.796 0.835 0.882 RG
+471.00 200.50 74.00 28.00 re B
+BT /F1 8.6 Tf 0.118 0.161 0.231 rg 1 0 0 1 476.00 216.50 Tm (Aprobado) Tj ET
+0.80 w 0.118 0.161 0.231 RG 75.00 166.50 m 255.00 166.50 l S
+0.80 w 0.118 0.161 0.231 RG 340.00 166.50 m 520.00 166.50 l S
+BT /F2 9.2 Tf 0.118 0.161 0.231 rg 1 0 0 1 115.00 153.50 Tm (Daniel Lanchimba) Tj ET
+BT /F1 8.5 Tf 0.392 0.455 0.545 rg 1 0 0 1 102.00 142.50 Tm (Gerente · Imprenta Tumbaco) Tj ET
+BT /F2 9.2 Tf 0.118 0.161 0.231 rg 1 0 0 1 380.00 153.50 Tm (Cristopher Lanchimba) Tj ET
+BT /F1 8.5 Tf 0.392 0.455 0.545 rg 1 0 0 1 355.00 142.50 Tm (Representante · Runtime Dynamics) Tj ET
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000257 00000 n 
+0000000354 00000 n 
+0000000456 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+10122
+%%EOF

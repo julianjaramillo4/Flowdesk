@@ -128,7 +128,30 @@ public class UiHelper {
     private static final Color DARK_WARNING_BG = new Color(66, 47, 16);
     private static final Color DARK_MAGENTA = new Color(244, 114, 182);
     private static final Color DARK_CYAN = new Color(56, 189, 248);
-    private static boolean darkMode = Preferences.userNodeForPackage(UiHelper.class).getBoolean(PREF_DARK_MODE, false);
+    private static boolean darkMode = readBooleanPref(PREF_DARK_MODE, false);
+
+    private static boolean readBooleanPref(String key, boolean defaultValue) {
+        try {
+            return Preferences.userNodeForPackage(UiHelper.class).getBoolean(key, defaultValue);
+        } catch (RuntimeException | LinkageError ignored) {
+            return defaultValue;
+        }
+    }
+
+    private static String readStringPref(String key, String defaultValue) {
+        try {
+            return Preferences.userNodeForPackage(UiHelper.class).get(key, defaultValue);
+        } catch (RuntimeException | LinkageError ignored) {
+            return defaultValue;
+        }
+    }
+
+    private static void writeStringPref(String key, String value) {
+        try {
+            Preferences.userNodeForPackage(UiHelper.class).put(key, value);
+        } catch (RuntimeException | LinkageError ignored) {
+        }
+    }
 
     public static Color themeTextColor() {
         return darkMode ? DARK_TEXT : TEXT;
@@ -206,7 +229,7 @@ public class UiHelper {
     }
 
     public static Path resolveLastSaveDirectory() {
-        String saved = Preferences.userNodeForPackage(UiHelper.class).get(PREF_LAST_SAVE_DIR, "");
+        String saved = readStringPref(PREF_LAST_SAVE_DIR, "");
         if (!saved.isBlank()) {
             try {
                 Path dir = Path.of(saved);
@@ -269,7 +292,7 @@ public class UiHelper {
             }
             Path parentDir = target.toAbsolutePath().getParent();
             if (parentDir != null) {
-                Preferences.userNodeForPackage(UiHelper.class).put(PREF_LAST_SAVE_DIR, parentDir.toString());
+                writeStringPref(PREF_LAST_SAVE_DIR, parentDir.toString());
             }
             return target;
         }

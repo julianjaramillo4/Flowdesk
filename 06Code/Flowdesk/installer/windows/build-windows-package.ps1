@@ -11,7 +11,7 @@ $AppDescription = "Sistema de Gestion FlowDesk"
 $MainClass = "com.runtimedynamic.flowdesk.view.FrmSplash"
 $UpgradeUuid = "8F2A6B1C-4D3E-4A9F-B8C1-2E4D6F8A1B3C"
 
-$ProjectDir = Split-Path -Parent $PSScriptRoot
+$ProjectDir = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $TargetDir = Join-Path $ProjectDir "target"
 $InputDir = Join-Path $TargetDir "jpackage-input"
 $OutDir = Join-Path $TargetDir "installer"
@@ -61,6 +61,7 @@ function Resolve-Maven {
     if ($cmd) { return $cmd.Source }
 
     $known = @(
+        "C:\Program Files\NetBeans\netbeans\java\maven\bin\mvn.cmd",
         "C:\Program Files\Apache NetBeans\java\maven\bin\mvn.cmd",
         "C:\Program Files\Apache Maven\bin\mvn.cmd",
         "C:\apache-maven\bin\mvn.cmd"
@@ -282,12 +283,9 @@ if (-not (Test-Path $msiFile)) {
     throw "jpackage no genero el instalador esperado: $msiFile"
 }
 
-$deliverableDir = Join-Path (Split-Path -Parent (Split-Path -Parent $ProjectDir)) "07Other"
-if (Test-Path $deliverableDir) {
-    Copy-Item $setupExe (Join-Path $deliverableDir "$AppName-$Version-setup.exe") -Force
-    Copy-Item $msiFile (Join-Path $deliverableDir "$AppName-$Version.msi") -Force
-    Write-Host "Instaladores copiados tambien a: $deliverableDir"
-}
+$deliverableDir = $PSScriptRoot
+Copy-Item $setupExe (Join-Path $deliverableDir "$AppName-$Version-setup.exe") -Force
+Write-Host "Instalador copiado tambien a: $deliverableDir"
 
 Write-Host ""
 Write-Host "Instaladores listos (doble clic para instalar):"

@@ -3,7 +3,7 @@
 #define MyAppVersion "1.0.0"
 #define MyAppPublisher "Imprenta Tumbaco - RuntimeDynamic"
 #define MyAppExeName "FlowDesk.exe"
-#define AppImageDir "..\target\installer\FlowDesk"
+#define AppImageDir "..\..\target\installer\FlowDesk"
 
 [Setup]
 AppId={{8F2A6B1C-4D3E-4A9F-B8C1-2E4D6F8A1B3C}
@@ -13,7 +13,7 @@ AppPublisher={#MyAppPublisher}
 DefaultDirName={autopf}\{#MyAppName}
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
-OutputDir=..\target\installer
+OutputDir=..\..\target\installer
 OutputBaseFilename=FlowDesk-{#MyAppVersion}-setup
 SetupIconFile=flowdesk.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}

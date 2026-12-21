@@ -285,15 +285,18 @@
     <div class="wf-top">
       <div class="wf-brand"><div class="ph"></div><div><b>FlowDesk</b><small>IMPRENTA TUMBACO</small></div></div>
       <div class="wf-nav">
+        <span class="${active==='home'?'on':''}">Inicio</span>
         <span class="${active==='ops'?'on':''}">Operaciones</span>
         <span class="${active==='cat'?'on':''}">Catálogo</span>
         <span class="${active==='rep'?'on':''}">Reportes</span>
         <span class="${active==='cfg'?'on':''}">Configuración</span>
       </div>
       <div class="wf-top-right">
-        <div class="wf-icon-btn">☾</div>
+        <button class="wf-btn sm">Atrás</button>
+        <button class="wf-btn sm">Adelante</button>
         <div class="wf-userbox"><span class="av">AD</span>Administrador</div>
-        <div class="wf-icon-btn">↪</div>
+        <button class="wf-btn sm">Cerrar sesión</button>
+        <button class="wf-btn sm">Salir</button>
       </div>
     </div>`;
 
@@ -319,8 +322,14 @@
           {cells:["WO-123","Consumidor Final","<span class='wf-tag'>Entregado</span>","$46.00","$0.00","14/12/2026"]},
           {cells:["WO-122","Distribuidora Andina Cía. Ltda.","<span class='wf-tag'>Pendiente</span>","$690.00","$690.00","14/12/2026"]}
         ])}
-        <div style="padding:9px 11px; border-top:1px solid #999; display:flex; justify-content:space-between; align-items:center; font-size:10px; background:#F2F2F2">
-          <span>Órdenes activas: <b>18</b> · Por cobrar: <b>$2,146.50</b></span><button class="wf-btn sm">Ver todas</button>
+        <div style="padding:9px 11px; border-top:1px solid #999; display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:10px; background:#F2F2F2">
+          <span>Orden: <b>WO-126</b> · Saldo: <b>$195.00</b></span>
+          <div style="display:flex; gap:5px; flex-wrap:wrap">
+            <button class="wf-btn sm">Añadir pago</button>
+            <button class="wf-btn sm">Cambiar estado</button>
+            <button class="wf-btn sm">Comprobante</button>
+            <button class="wf-btn sm">Ver todas</button>
+          </div>
         </div>
       </div>
       <div class="col">
@@ -370,7 +379,7 @@
           <h2>Iniciar Sesión</h2><p>Ingrese su usuario y contraseña para continuar.</p>
           ${field("Usuario","admin")}
           ${field("Contraseña","••••••••••")}
-          <div style="display:flex; gap:8px; margin-top:14px"><button class="wf-btn primary wide">Ingresar</button><button class="wf-btn wide">Crear usuario</button></div>
+          <div style="display:flex; gap:8px; margin-top:14px"><button class="wf-btn primary wide">Ingresar</button><button class="wf-btn wide">Crear usuario</button><button class="wf-btn">Salir</button></div>
           <div class="wf-note" style="margin-top:14px">El sistema identifica automáticamente el perfil del usuario: Administrador, Gerente, Cajero o Empleado.</div>
         </div></div>
       </div>`
@@ -396,7 +405,7 @@
           <div class="wf-grid g2" style="gap:10px">${field("Nuevo usuario","jcajero")}${field("Contraseña","••••••••••")}</div>
           <div class="wf-grid g2" style="gap:10px">${field("Repetir contraseña","••••••••••")}${field("Contraseña Admin","••••••••••")}</div>
           <div class="wf-note">La cuenta se crea únicamente si la contraseña del Administrador es válida. Mínimo 4 caracteres; la contraseña se almacena con SHA-256 + salt.</div>
-          <div class="wf-grid g2" style="gap:9px; margin-top:13px"><button class="wf-btn primary">Crear usuario</button><button class="wf-btn">Cancelar</button></div>
+          <div class="wf-grid g2" style="gap:9px; margin-top:13px"><button class="wf-btn primary">Crear usuario</button><button class="wf-btn">Volver / Cancelar</button></div>
         </div></div>
       </div>`
     },
@@ -420,7 +429,7 @@
       html: app("ops", `
         <div class="wf-head">
           <div><h2>Gestión de Órdenes de Trabajo</h2><p>Registro de órdenes multi-ítem · control de estados, pagos y saldos</p></div>
-          <div class="wf-actions"><div class="wf-input" style="width:200px">Buscar orden...<span class="sel">🔍</span></div><button class="wf-btn primary">+ Nueva Orden</button><button class="wf-btn">Abonar</button></div>
+          <div class="wf-actions"><div class="wf-input" style="width:165px">Buscar orden...<span class="sel">🔍</span></div><button class="wf-btn sm">Buscar</button><button class="wf-btn sm">Ver todos</button><button class="wf-btn sm">Comprobante Orden</button><button class="wf-btn sm">PDF Listado</button><button class="wf-btn sm">Cerrar</button></div>
         </div>
         <div class="split">
           <div class="wf-card" style="padding:0">
@@ -435,13 +444,13 @@
           </div>
           <div class="wf-card">
             <div class="wf-card-title">Datos de la orden <small>WO-126</small></div>
-            <div class="wf-grid g2" style="gap:9px">${field("ID Orden","WO-126","mono")}${field("Estado","En proceso","","▼")}</div>
-            ${field("Cliente","Imprenta San José","","▼")}
-            <div class="wf-grid g2" style="gap:9px">${field("Producto / Servicio","Tarjetas premium","","▼")}${field("Cantidad","10")}</div>
-            <div class="wf-grid g2" style="gap:9px">${field("Precio Unit. ($)","$34.50")}${field("Saldo ($)","$195.00")}</div>
-            ${field("Fecha","16/12/2026")}
-            <div class="wf-grid g2" style="gap:7px; margin-top:4px"><button class="wf-btn primary">Guardar</button><button class="wf-btn">Actualizar</button><button class="wf-btn">Eliminar</button><button class="wf-btn">Limpiar</button></div>
-            <div class="wf-note" style="margin-top:10px">Estados disponibles: Pendiente, Aprobado, En proceso, Finalizado y Entregado. La entrega a crédito requiere autorización.</div>
+            <div class="wf-grid g2" style="gap:8px">${field("ID Orden","WO-126","mono")}${field("Estado","En proceso","","▼")}</div>
+            <div style="display:flex; gap:6px; align-items:end"><div style="flex:1">${field("Cliente","Imprenta San José","","▼")}</div><button class="wf-btn sm" style="height:32px; margin-bottom:9px">Explorar</button><button class="wf-btn sm" style="height:32px; margin-bottom:9px">Consumidor Final</button></div>
+            <div style="display:flex; gap:6px; align-items:end"><div style="flex:1">${field("Producto / Servicio","Tarjetas premium","","▼")}</div><button class="wf-btn sm" style="height:32px; margin-bottom:9px">Explorar catálogo</button></div>
+            <div class="wf-grid g3" style="gap:7px">${field("Cantidad","10")}${field("Precio Unit.","$34.50")}${field("Saldo ($)","$195.00")}</div>
+            <div style="display:flex; gap:6px; margin-bottom:8px"><button class="wf-btn sm">Agregar a la orden</button><button class="wf-btn sm">Actualizar ítem</button><button class="wf-btn sm">Quitar ítem</button></div>
+            <div style="display:flex; gap:6px; align-items:end"><div style="flex:1">${field("Fecha","16/12/2026")}</div><button class="wf-btn sm" style="height:32px; margin-bottom:9px">Calendario</button></div>
+            <div class="wf-grid g4" style="gap:6px; margin-top:2px"><button class="wf-btn primary sm">Guardar</button><button class="wf-btn sm">Actualizar</button><button class="wf-btn sm">Eliminar</button><button class="wf-btn sm">Limpiar</button></div>
           </div>
         </div>`)
     },
@@ -480,7 +489,7 @@
       html: app("ops", `
         <div class="wf-head">
           <div><h2>Gestión de Clientes</h2><p>Directorio de clientes · validación de cédula/RUC · control de deudas</p></div>
-          <div class="wf-actions"><div class="wf-input" style="width:200px">Buscar cliente...<span class="sel">🔍</span></div><button class="wf-btn primary">+ Nuevo Cliente</button></div>
+          <div class="wf-actions"><div class="wf-input" style="width:175px">Buscar cliente...<span class="sel">🔍</span></div><button class="wf-btn sm">Buscar</button><button class="wf-btn sm">Ver todos</button><button class="wf-btn sm">Vista Previa / PDF</button><button class="wf-btn sm">Cerrar</button></div>
         </div>
         <div class="split">
           <div class="wf-card" style="padding:0">
@@ -500,12 +509,12 @@
             <div class="wf-grid g2" style="gap:9px">${field("Teléfono","098 456 1120")}${field("Cédula / RUC","1791234567001")}</div>
             ${field("Correo electrónico","contacto@imprentasanjose.ec")}
             ${field("Dirección","Tumbaco, Av. Interoceánica Km 16")}
-            ${field("Fecha de nacimiento","1992-04-15")}
+            <div style="display:flex; gap:6px; align-items:end"><div style="flex:1">${field("Fecha de nacimiento","1992-04-15")}</div><button class="wf-btn sm" style="height:32px; margin-bottom:9px">Calendario</button></div>
             <div class="wf-grid g2" style="gap:8px">
               <div class="wf-mini-stat"><small>Deuda total</small><b>$195.00</b></div>
               <div class="wf-mini-stat"><small>Órdenes activas</small><b>1</b></div>
             </div>
-            <div class="wf-grid g2" style="gap:7px; margin-top:10px"><button class="wf-btn primary">Guardar</button><button class="wf-btn">Actualizar</button><button class="wf-btn">Eliminar</button><button class="wf-btn">Consumidor Final</button></div>
+            <div class="wf-grid g3" style="gap:6px; margin-top:8px"><button class="wf-btn primary sm">Guardar</button><button class="wf-btn sm">Actualizar</button><button class="wf-btn sm">Eliminar</button><button class="wf-btn sm">Limpiar</button><button class="wf-btn sm">Consumidor Final</button></div>
           </div>
         </div>`)
     },
@@ -514,29 +523,39 @@
       html: app("cat", `
         <div class="wf-head">
           <div><h2>Catálogo de Productos y Servicios</h2><p>34 ítems activos · precios en USD · descuentos por volumen 5% / 10% / 15%</p></div>
-          <div class="wf-actions"><div class="wf-input" style="width:200px">Buscar ítem...<span class="sel">🔍</span></div><button class="wf-btn">Vista Previa / PDF</button><button class="wf-btn primary">+ Nuevo Ítem</button></div>
+          <div class="wf-actions"><div class="wf-input" style="width:175px">Buscar ítem...<span class="sel">🔍</span></div><button class="wf-btn sm">Buscar</button><button class="wf-btn sm">Ver todos</button><button class="wf-btn sm">Vista Previa / PDF</button><button class="wf-btn sm">Cerrar</button></div>
         </div>
-        <div class="wf-card" style="padding:0">
-          <div class="wf-tabs" style="padding:10px 12px 0"><span class="on">Todos</span><span>Productos</span><span>Servicios</span><span>Personalizados</span></div>
-          <div class="wf-pill-row" style="padding:10px 12px; border-bottom:1px solid #CCC"><span class="wf-pill on">Todas</span><span class="wf-pill">Imprenta</span><span class="wf-pill">Gran formato</span><span class="wf-pill">Diseño</span><span class="wf-pill">Acabados</span><span class="wf-pill">Personalizados</span></div>
-          ${table("0.65fr 1.55fr 0.8fr 0.95fr 0.7fr 1.25fr", ["ID Ítem","Nombre / Descripción","Tipo","Categoría","Precio","Descuentos por volumen"], [
-            {cls:"sel",cells:["IT-001","Tarjetas premium<span class='wf-tag out' style='margin-left:6px'>Papel couché 300g</span>","<span class='wf-tag'>PRODUCTO</span>","Imprenta","$34.50","5+ · 5% &nbsp; 10+ · 10% &nbsp; 20+ · 15%"]},
-            {cells:["IT-002","Volantes full color","<span class='wf-tag'>PRODUCTO</span>","Imprenta","$28.00","5+ · 5% &nbsp; 10+ · 10%"]},
-            {cells:["IT-003","Gigantografía","<span class='wf-tag'>SERVICIO</span>","Gran formato","$8.75","5+ · 5%"]},
-            {cells:["IT-004","Diseño de logotipo","<span class='wf-tag'>SERVICIO</span>","Diseño","$120.00","—"]},
-            {cells:["IT-005","Stickers troquelados","<span class='wf-tag'>PRODUCTO</span>","Imprenta","$19.90","5+ · 5% &nbsp; 10+ · 10%"]},
-            {cells:["IT-006","Camisetas personalizadas","<span class='wf-tag'>PERSONALIZADO</span>","Personalizados","$12.50","10+ · 10% &nbsp; 20+ · 15%"]}
-          ])}
-          <div style="padding:9px 11px; border-top:1px solid #999; display:flex; justify-content:space-between; font-size:10px; background:#F2F2F2"><span>Mostrando 6 de 34 ítems del catálogo</span><span>Los descuentos se aplican automáticamente en el cotizador</span></div>
-        </div>
-        <div class="wf-note">Los ítems personalizados permiten ingresar nombre, descripción y precio manual. Los servicios no descuentan inventario.</div>`)
+        <div class="split">
+          <div class="wf-card" style="padding:0">
+            <div class="wf-tabs" style="padding:10px 12px 0"><span class="on">Todos</span><span>Productos</span><span>Servicios</span><span>Personalizados</span></div>
+            <div class="wf-pill-row" style="padding:10px 12px; border-bottom:1px solid #CCC"><span class="wf-pill on">Todas</span><span class="wf-pill">Imprenta</span><span class="wf-pill">Gran formato</span><span class="wf-pill">Diseño</span><span class="wf-pill">Acabados</span><span class="wf-pill">Personalizados</span></div>
+            ${table("0.65fr 1.5fr 0.8fr 0.9fr 0.7fr", ["ID","Nombre","Tipo","Categoría","Precio"], [
+              {cls:"sel",cells:["IT-001","Tarjetas premium","<span class='wf-tag'>PRODUCTO</span>","Imprenta","$34.50"]},
+              {cells:["IT-002","Volantes full color","<span class='wf-tag'>PRODUCTO</span>","Imprenta","$28.00"]},
+              {cells:["IT-003","Gigantografía","<span class='wf-tag'>SERVICIO</span>","Gran formato","$8.75"]},
+              {cells:["IT-004","Diseño de logotipo","<span class='wf-tag'>SERVICIO</span>","Diseño","$120.00"]},
+              {cells:["IT-005","Stickers troquelados","<span class='wf-tag'>PRODUCTO</span>","Imprenta","$19.90"]},
+              {cells:["IT-006","Camisetas personalizadas","<span class='wf-tag'>PERSONALIZADO</span>","Personalizados","$12.50"]}
+            ])}
+            <div style="padding:9px 11px; border-top:1px solid #999; display:flex; justify-content:space-between; font-size:10px; background:#F2F2F2"><span>Mostrando 6 de 34 ítems</span><span>Descuentos: 5% / 10% / 15%</span></div>
+          </div>
+          <div class="wf-card">
+            <div class="wf-card-title">Datos del ítem <small>IT-001</small></div>
+            <div class="wf-grid g2" style="gap:8px">${field("ID Ítem","IT-001","mono")}${field("Tipo","Producto","","▼")}</div>
+            ${field("Nombre","Tarjetas premium")}
+            ${field("Categoría","Imprenta","","▼")}
+            ${field("Precio ($)","34.50")}
+            ${field("Descripción","Papel couché 300g full color","area")}
+            <div class="wf-grid g2" style="gap:7px; margin-top:8px"><button class="wf-btn primary">Guardar</button><button class="wf-btn">Actualizar</button><button class="wf-btn">Eliminar</button><button class="wf-btn">Limpiar</button></div>
+          </div>
+        </div>`)
     },
     {
       id:"categories", title:"Categorías", desc:"CRUD de categorías con códigos CAT-xxx y protección de integridad referencial.",
       html: app("cat", `
         <div class="wf-head">
           <div><h2>Gestión de Categorías</h2><p>Organiza el catálogo · 6 categorías activas · códigos automáticos CAT-xxx</p></div>
-          <div class="wf-actions"><div class="wf-input" style="width:220px">Buscar categoría...<span class="sel">🔍</span></div><button class="wf-btn primary">+ Nueva Categoría</button></div>
+          <div class="wf-actions"><div class="wf-input" style="width:185px">Buscar categoría...<span class="sel">🔍</span></div><button class="wf-btn sm">Buscar</button><button class="wf-btn sm">Ver todos</button><button class="wf-btn sm">Cerrar</button></div>
         </div>
         <div class="split">
           <div class="wf-card" style="padding:0">
@@ -572,15 +591,20 @@
       html: app("ops", `
         <div class="wf-head">
           <div><h2>Cotizador / Proformas</h2><p>Genera cotizaciones con descuentos automáticos, IVA 15% y vista previa en PDF</p></div>
-          <div class="wf-actions"><button class="wf-btn">Limpiar</button><button class="wf-btn">Exportar PDF</button><button class="wf-btn primary">Convertir a Orden</button></div>
+          <div class="wf-actions"><button class="wf-btn sm">Vista Previa Proforma</button><button class="wf-btn sm">Descargar Proforma PDF</button><button class="wf-btn primary sm">Convertir a Orden</button><button class="wf-btn sm">Limpiar</button><button class="wf-btn sm">Cerrar</button></div>
         </div>
         <div class="split">
           <div class="col">
             <div class="wf-card">
               <div class="wf-card-title">Datos de la cotización <small>PRO-1216-1042</small></div>
               <div class="wf-grid g2" style="gap:10px">${field("Cliente","Imprenta San José","","▼")}${field("Fecha / Validez","16/12/2026 · 15 días")}</div>
-              <div class="wf-grid" style="grid-template-columns:1.4fr .55fr .7fr .9fr .65fr; gap:8px; align-items:end">
-                ${field("Producto / Servicio","Tarjetas premium","","▼")}${field("Cantidad","10")}${field("Precio Unit.","$34.50")}${field("Desc. volumen","10%")}<button class="wf-btn" style="height:32px; margin-bottom:9px">+ Agregar</button>
+              <div style="display:flex; gap:6px; align-items:end">
+                <div style="flex:1.4">${field("Producto / Servicio","Tarjetas premium","","▼")}</div>
+                <button class="wf-btn sm" style="height:32px; margin-bottom:9px">Explorar</button>
+                <div style="width:65px">${field("Cant.","10")}</div>
+                <div style="width:80px">${field("P. Unit.","$34.50")}</div>
+                <button class="wf-btn primary sm" style="height:32px; margin-bottom:9px">Agregar Ítem</button>
+                <button class="wf-btn sm" style="height:32px; margin-bottom:9px">Quitar Ítem</button>
               </div>
             </div>
             <div class="wf-card" style="padding:0; flex:1">
@@ -619,7 +643,7 @@
       html: app("ops", `
         <div class="wf-head">
           <div><h2>Gestión de Caja y Pagos</h2><p>Control de ingresos y egresos · vinculación automática con pagos de órdenes</p></div>
-          <div class="wf-actions"><button class="wf-btn">PDF Listado</button><button class="wf-btn">Abonar a Orden</button><button class="wf-btn primary">+ Nuevo Ingreso</button></div>
+          <div class="wf-actions"><div class="wf-input" style="width:165px">Buscar movimiento...<span class="sel">🔍</span></div><button class="wf-btn sm">Buscar</button><button class="wf-btn sm">Ver todos</button><button class="wf-btn sm">Comprobante Mov.</button><button class="wf-btn sm">PDF Listado</button><button class="wf-btn primary sm">Abonar a Orden</button><button class="wf-btn sm">Cerrar</button></div>
         </div>
         <div class="wf-grid g3">
           <div class="wf-kpi"><small>Saldo disponible</small><b>$7,842.75</b><span>Ingresos menos egresos</span></div>
@@ -653,7 +677,7 @@
       html: app("rep", `
         <div class="wf-head">
           <div><h2>Centro de Reportes</h2><p>Reportes operativos y financieros · exportación PDF/CSV · impresión directa</p></div>
-          <div class="wf-actions"><button class="wf-btn">Generar por período</button><button class="wf-btn primary">Actualizar</button></div>
+          <div class="wf-actions"><button class="wf-btn primary sm">Actualizar</button><button class="wf-btn sm">Vista Previa / PDF General</button><button class="wf-btn sm">Vista Previa Ítem</button><button class="wf-btn sm">PDF Ítem</button><button class="wf-btn sm">Imprimir</button><button class="wf-btn sm">Exportar CSV</button><button class="wf-btn sm">Cerrar</button></div>
         </div>
         <div class="wf-pill-row"><span class="wf-pill">Todos</span><span class="wf-pill">Diario</span><span class="wf-pill">Semanal</span><span class="wf-pill on">Mensual</span><span class="wf-pill">Anual</span><span class="wf-pill">Rango personalizado</span></div>
         <div class="wf-grid g3">
@@ -746,7 +770,7 @@
       html: app("cfg", `
         <div class="wf-head">
           <div><h2>Gestión de Usuarios y Roles</h2><p>Administra cuentas y perfiles de acceso · disponible solo para el Administrador</p></div>
-          <div class="wf-actions"><div class="wf-input" style="width:210px">Buscar usuario...<span class="sel">🔍</span></div><button class="wf-btn primary">+ Registrar Nuevo Usuario</button></div>
+          <div class="wf-actions"><div class="wf-input" style="width:185px">Buscar usuario...<span class="sel">🔍</span></div><button class="wf-btn sm">Buscar</button><button class="wf-btn sm">Ver todos</button><button class="wf-btn sm">Cerrar</button></div>
         </div>
         <div class="split">
           <div class="col">
